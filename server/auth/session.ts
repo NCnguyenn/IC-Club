@@ -14,7 +14,7 @@ export function sameOrigin(request: Request) {
 export function neonAuth(request: Request) {
   const base = process.env.NEON_AUTH_BASE_URL?.trim().replace(/\/$/, "");
   const verification = process.env.NEON_AUTH_REQUIRE_EMAIL_VERIFICATION;
-  if (!base || !/^https:\/\/[a-z0-9-]+\.neonauth\.[a-z0-9-]+\.aws\.neon\.tech\/[\w-]+\/auth$/.test(base)
+  if (!base || !/^https:\/\/[a-z0-9-]+\.neonauth(?:\.c-\d+)?\.[a-z0-9-]+\.aws\.neon\.tech\/[\w-]+\/auth$/.test(base)
     || (verification !== "true" && verification !== "false")) {
     throw new Error("Cấu hình xác thực chưa hợp lệ.");
   }
@@ -49,7 +49,8 @@ export async function signOut(request: Request) {
   const token = readToken(request);
   if (token) {
     const response = await neonAuth(request).call("/sign-out", {}, token);
-    if (!response.ok || (await response.json())?.success !== true) {
+    const expired = response.status === 401 || response.status === 403;
+    if (!expired && (!response.ok || (await response.json())?.success !== true)) {
       return json({ error: "Chưa thể đăng xuất. Vui lòng thử lại." }, 502);
     }
   }
@@ -94,6 +95,6 @@ export async function currentSession(request: Request) {
     || typeof user.email !== "string" || !user.email.trim()
     || typeof user.emailVerified !== "boolean" || (auth.requireVerification && !user.emailVerified)
     || typeof session.expiresAt !== "string" || !(Date.parse(session.expiresAt) > Date.now())) return null;
-  const account = await profile(user.id, user.name, user.email, user.emailVerified);
+  const account = await profile(user.id, user.name, user.email.trim().toLowerCase(), user.emailVerified);
   return account ? { user: account, expiresAt: session.expiresAt } : null;
 }

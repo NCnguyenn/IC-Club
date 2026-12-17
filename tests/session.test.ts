@@ -71,6 +71,21 @@ describe("A01 — chỉ quay về trang nội bộ", () => {
 });
 
 describe("A02 — đăng ký và đăng nhập bằng Neon Auth", () => {
+  it("chấp nhận hostname Neon có cell số và gọi đúng API", async () => {
+    const cell = upstream.replace(".neonauth.", ".neonauth.c-12.");
+    vi.stubEnv("NEON_AUTH_BASE_URL", cell);
+    remote.mockResolvedValueOnce(Response.json(null));
+    expect((await me(request("GET", undefined, cookie))).status).toBe(401);
+    expect(remote.mock.calls[0][0]).toBe(cell + "/get-session");
+  });
+  it("không gửi cookie khi cell sai định dạng hoặc hostname sai hậu tố", async () => {
+    for (const base of [upstream.replace(".neonauth.", ".neonauth.c-x."),
+      upstream.replace(".tech/", ".tech.example.test/"), upstream.replace("https:", "http:")]) {
+      vi.stubEnv("NEON_AUTH_BASE_URL", base);
+      expect((await me(request("GET", undefined, cookie))).status).toBe(503);
+    }
+    expect(remote).not.toHaveBeenCalled();
+  });
   it("giới hạn chung tần suất tại Netlify theo tên miền và IP", () => {
     expect(config.path).toBe("/api/auth");
     expect(config.rateLimit).toMatchObject({ windowLimit: 10, windowSize: 60, aggregateBy: ["ip", "domain"] });
@@ -148,6 +163,31 @@ describe("A02 — đăng ký và đăng nhập bằng Neon Auth", () => {
 });
 
 describe("A03 — xác minh phiên và hồ sơ", () => {
+  it("chuẩn hóa email trước khi tạo, so sánh và cập nhật hồ sơ", async () => {
+    const id = randomUUID();
+    const data = session(id);
+    const email = data.user.email;
+    const load = async (value: string) => {
+      data.user.email = value;
+      remote.mockResolvedValueOnce(Response.json(data));
+      expect((await me(request("GET", undefined, cookie))).status).toBe(200);
+      const [row] = await db.select().from(schema.users).where(eq(schema.users.neonAuthId, id));
+      return row;
+    };
+    const first = await load(" " + email.toUpperCase() + " ");
+    expect(first.email).toBe(email);
+    expect((await load(email)).updatedAt).toEqual(first.updatedAt);
+    const edited = await load("New-" + email.toUpperCase());
+    expect(edited.id).toBe(first.id);
+    expect(edited.email).toBe("new-" + email);
+  });
+  it.each([401, 403])("đăng xuất xóa cookie cả khi Neon báo phiên không còn hợp lệ (%s)", async status => {
+    remote.mockResolvedValueOnce(new Response(null, { status }));
+    const response = await me(request("DELETE", undefined, cookie));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("set-cookie")).toMatch(/^__Host-btec-session=;.*Max-Age=0/);
+    expect(await response.json()).toEqual({ success: true });
+  });
   it("Guest nhận 401, không gọi Neon, không lưu đệm", async () => {
     const response = await me(request());
     expect(response.status).toBe(401);
