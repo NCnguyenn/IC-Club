@@ -1,7 +1,7 @@
 # Kế hoạch triển khai website BTEC IC Club Cần Thơ
 
 **Căn cứ duy nhất về phạm vi** — [Đặc tả sản phẩm hoàn thiện · Bản 1.0 (Đã chốt)](../MO_TA_SAN_PHAM_HOAN_THIEN.md).  
-**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. Phase 1 và Phase 2 đã hoàn tất mã nguồn & kiểm thử cục bộ (`a76a2ee`, `c27b56b`). Cả hai đều đang chờ thao tác đăng nhập dịch vụ cloud từ chủ dự án (push GitHub + mở PR, tạo Neon Free Singapore, kết nối Netlify Deploy Preview) trước khi có thể đánh dấu hoàn tất và sang Phase 3.
+**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. Phase 1 đã **hoàn thành** (đã push `main` và `develop` lên `NCnguyenn/IC-Club.git`). Phase 2 đã hoàn tất mã nguồn, kiểm thử cục bộ (`c27b56b`) và mở [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) (`develop` → `main`, chưa gộp); hiện chỉ còn chờ cấu hình Neon Free Singapore và Netlify Deploy Preview.
 
 ## Bảng tổng hợp tiến độ các Phase
 
@@ -11,8 +11,8 @@
 
 | Phase | Kết quả cần bàn giao | Mã yêu cầu chính | Tiến độ | Chủ dự án duyệt |
 |---|---|---|---|---|
-| [Phase 1](#phase-1) | Kho GitHub mới, nhánh `develop` và bộ khung | A01, B01 | Đạt cục bộ (chặn push GitHub) | Đã duyệt (2026-12-17) |
-| [Phase 2](#phase-2) | Deploy Preview và PostgreSQL sạch | A02, B01, B02, C01 | Đạt cục bộ (chờ Neon/Netlify) | Chưa duyệt |
+| [Phase 1](#phase-1) | Kho GitHub mới, nhánh `develop` và bộ khung | A01, B01 | Hoàn thành | Đã duyệt (2026-12-17) |
+| [Phase 2](#phase-2) | Deploy Preview và PostgreSQL sạch | A02, B01, B02, C01 | Đạt cục bộ, đã mở PR #1 | Chưa duyệt |
 | [Phase 3](#phase-3) | Đăng ký, đăng nhập và phiên cá nhân | A01, A02, A03 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 4](#phase-4) | Admin đầu tiên, phân quyền và danh sách khách | A03, G05 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 5](#phase-5) | Trang chủ, hồ sơ CLB và giao diện chung | B01, B02, B03 | Chưa bắt đầu | Chưa duyệt |
@@ -104,7 +104,7 @@ Tách dự án khỏi kho khách hàng, chuẩn bị giao diện đăng nhập v
 - [x] **Dừng chờ chủ dự án thêm URL GitHub mới.** Không tự suy đoán URL, không thêm lại remote cũ. Sau khi chủ dự án thêm, xác nhận cả URL đọc và ghi của `origin` thuộc đúng kho mới (`https://github.com/NCnguyenn/IC-Club.git`). Chỉ dùng kho mới cho PR và Netlify.
 - [x] Giữ bản demo làm đối chiếu. Thiết lập React, TypeScript, Vite, Tailwind CSS và Functions. Chỉ xuất bản `dist/`. Loại `.env`, dữ liệu cục bộ, bản sao lưu và tệp bí mật khỏi kho.
 - [x] Thiết lập `typecheck` để kiểm tra TypeScript, `lint` để kiểm tra quy tắc mã, `build` để dựng giao diện, `vitest` để chạy `vitest run` và `test:e2e` để chạy `playwright test`. Viết ca kiểm tra trang vào và API trước, ghi nhận lỗi ban đầu rồi tạo khung có chỉ dẫn đăng nhập và `GET /api/health` chỉ trả trạng thái dịch vụ.
-- [ ] Đối chiếu bản dựng, các tệp được theo dõi và phần thay đổi trên `develop`. Chỉ đưa mã lên kho mới khi đã có đúng địa chỉ và được phép. Kiểm tra kho mới có nhánh đích `main` và nhánh làm việc `develop` cùng lịch sử trước khi mở PR. Không gộp vào `main`. *(Chủ dự án đã duyệt push ngày 2026-12-17; đã thử `git push -u origin main` và `develop` nhưng máy chưa lưu thông tin đăng nhập GitHub — `exit 128`, cần chủ dự án đăng nhập và push.)*
+- [x] Đối chiếu bản dựng, các tệp được theo dõi và phần thay đổi trên `develop`. Chỉ đưa mã lên kho mới khi đã có đúng địa chỉ và được phép. Kiểm tra kho mới có nhánh đích `main` và nhánh làm việc `develop` cùng lịch sử trước khi mở PR. Không gộp vào `main`. *(Đã push `main` `4686437` và `develop` `d16deca` lên `https://github.com/NCnguyenn/IC-Club.git` sau khi xác thực `gh auth login`; chưa gộp vào `main`.)*
 
 #### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
 
@@ -129,6 +129,7 @@ Tách dự án khỏi kho khách hàng, chuẩn bị giao diện đăng nhập v
 | 2026-12-17 | UI Guest `1366×768`, `390×844` & SPA fallback | Mở `/`, `/admin`, `/san-pham` trên `http://127.0.0.1:4173/` | PASS | `a76a2ee` — `final_step_12.png`, HTTP 200, 0 lỗi console, 0 form/input/button | Hiện đúng chỉ dẫn đăng nhập tiếng Việt, nền `#F8F6F1`, không lộ dữ liệu riêng |
 | 2026-12-17 | UI Guest `320×568` (lần chạy cuối) | Reload `http://127.0.0.1:4173/` với `index-Cuiu1Ukk.css` | PASS | `a76a2ee` — `final_step_18.png`, `html=body=main=304.67px`, `regionBox.x` giữ nguyên `16` | Hết tràn ngang hoàn toàn |
 | 2026-12-17 | Push `main` và `develop` lên kho mới | `git push -u origin main` & `git push -u origin develop` | FAIL (chặn xác thực) | `d97f269` — exit 128, `Cannot prompt because user interactivity has been disabled` | Máy chưa có credential GitHub (`gh` chưa đăng nhập); cần chủ dự án tự push hoặc đăng nhập `gh auth login` |
+| 2026-12-17 | Push `main` và `develop` lên kho mới (lần 2) | `gh auth status`, `git push -u origin main`, `git push -u origin develop`, `git ls-remote --heads origin` | PASS | `main`=`4686437ba8f78dae62b9185ea69f037ac186340f`, `develop`=`d16deca6cc6614ec13fc935e297c4cadd0dfcb55` | Sau khi chủ dự án đăng nhập `NCnguyenn` qua `gh auth login`; exit 0, không push lên kho cũ |
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
@@ -152,7 +153,7 @@ Có môi trường thử riêng trên Netlify và Neon cùng bộ dữ liệu m�
 
 #### 3) Các bước triển khai cụ thể
 
-- [ ] Khi có kho mới và được phép kết nối, cấu hình `main` là nhánh phát hành, mở PR `develop` vào `main` để có Deploy Preview. Kiểm tra thiết lập xuất bản trước khi kết nối, tránh đưa bản demo cũ hoặc cả thư mục gốc lên mạng. *(Chờ chủ dự án push, mở PR và kết nối Netlify.)*
+- [ ] Khi có kho mới và được phép kết nối, cấu hình `main` là nhánh phát hành, mở PR `develop` vào `main` để có Deploy Preview. Kiểm tra thiết lập xuất bản trước khi kết nối, tránh đưa bản demo cũ hoặc cả thư mục gốc lên mạng. *(Đã mở PR #1 `https://github.com/NCnguyenn/IC-Club/pull/1` — chưa gộp; chờ kết nối Netlify.)*
 - [ ] Tạo môi trường Neon Free mới, ưu tiên Singapore. Tách biến môi trường, danh tính, PostgreSQL và vùng ảnh thử khỏi bản phát hành. Không truyền khóa thật cho bản xem trước hay PR chưa tin cậy. *(Chờ chủ dự án tạo project Neon Free và cung cấp `DATABASE_URL` Preview vào `.env`.)*
 - [x] Viết kiểm tra cấu trúc trống. Dùng Drizzle tạo cấu trúc ban đầu cho `roles`, `users`, `members`, `achievements`, `settings`, `categories`, `products`, `product_images`. Bổ sung bảng khác tại Phase sử dụng. *(Đã sinh `drizzle/0000_init_core_tables.sql` kèm FK, UNIQUE, CHECK và chỉ mục.)*
 - [x] Nạp ba vai trò, nội dung và danh mục mẫu từ nguồn dự án với mã ổn định. Không mở, nhập, sửa hay xóa `data/shop.sqlite`. Không nhập khách, đơn, giá ghi đè, phiên hoặc phiếu từ máy cũ. *(Đã tạo `scripts/fixtures/club.ts`, `scripts/seed-demo.ts` dùng `ON CONFLICT DO NOTHING` và lập `clubImageManifest`.)*
@@ -177,7 +178,8 @@ Có môi trường thử riêng trên Netlify và Neon cùng bộ dữ liệu m�
 | 2026-12-17 | Vitest toàn bộ (gồm Phase 1 & 2) | `npm run vitest` | PASS | `c27b56b` — exit 0, 14/14 test pass (`foundation`: 6, `database-preview`: 8) | Chạy migration + seed 2 lần + kiểm tra FK/UNIQUE/CHECK/giữ giá `esp32=199000` trên PostgreSQL rỗng qua `@electric-sql/pglite` (dev-only) |
 | 2026-12-17 | Dừng an toàn khi thiếu env | `npm run db:seed` (không có `.env`) | PASS | `c27b56b` — exit 1, báo `Thiếu biến môi trường DATABASE_URL_DIRECT hoặc DATABASE_URL` | Không kết nối hay rơi về SQLite |
 | 2026-12-17 | Migration & seed trên Neon Free thật | `npm run db:migrate && npm run db:seed` (2 lần) | CHỜ CẤU HÌNH | Chưa có `.env` / `DATABASE_URL` môi trường Preview | Cần chủ dự án tạo Neon Free Singapore |
-| 2026-12-17 | Deploy Preview trên Netlify | Mở PR `develop` → `main` & truy cập URL Preview | CHỜ CẤU HÌNH | Chưa push được lên GitHub & chưa kết nối Netlify | Cần chủ dự án push, mở PR, kết nối Netlify |
+| 2026-12-17 | Mở PR `develop` → `main` | `gh pr create --base main --head develop` | PASS | `https://github.com/NCnguyenn/IC-Club/pull/1` | Trạng thái OPEN (DO NOT MERGE), sẵn sàng cho Deploy Preview |
+| 2026-12-17 | Deploy Preview trên Netlify | Kết nối kho `NCnguyenn/IC-Club` & truy cập URL Preview của PR #1 | CHỜ CẤU HÌNH | PR #1 đã mở; chưa kết nối site Netlify | Cần chủ dự án kết nối Netlify Free (hoặc cài plugin Netlify) |
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
