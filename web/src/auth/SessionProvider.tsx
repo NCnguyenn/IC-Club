@@ -14,6 +14,7 @@ export function SessionProvider() {
   const pending = useRef<AbortController | null>(null);
   const channel = useRef<BroadcastChannel | null>(null);
   const leaving = useRef(false);
+  const hadSession = useRef(false);
 
   const begin = useCallback(() => {
     pending.current?.abort();
@@ -24,6 +25,7 @@ export function SessionProvider() {
   const clear = useCallback(() => {
     pending.current?.abort();
     leaving.current = false;
+    hadSession.current = false;
     showLogin(true);
     setSession({ state: "guest" });
   }, []);
@@ -36,13 +38,16 @@ export function SessionProvider() {
     try {
       const data = await api("/api/me", signal);
       if (signal.aborted) return;
-      if (!data) {
+      const expires = Date.parse(data?.expiresAt);
+      if (!data || expires <= Date.now()) {
+        if (hadSession.current) channel.current?.postMessage("expired");
+        hadSession.current = false;
         showLogin();
         setSession({ state: "guest" });
         return;
       }
-      const expires = Date.parse(data.expiresAt);
-      if (!data.user || !(expires > Date.now())) throw new Error();
+      if (!data.user || !Number.isFinite(expires)) throw new Error();
+      hadSession.current = true;
       showAccount();
       setSession({ state: "active", user: data.user, expires });
     } catch {
@@ -105,6 +110,10 @@ export function SessionProvider() {
       }
       if (data === "changed") {
         leaving.current = false;
+        void check();
+      }
+      if (data === "expired" && !guestForm()) {
+        hadSession.current = false;
         void check();
       }
     };

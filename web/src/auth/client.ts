@@ -15,7 +15,7 @@ function destination() {
     return safeDestination(pathname + search + hash);
   }
   const next = safeDestination(new URLSearchParams(search).get("tiep"));
-  return hash && next !== "/" ? next.split("#")[0] + hash : next;
+  return hash ? next.split("#")[0] + hash : next;
 }
 
 // Giữ phần sau dấu # ở trình duyệt, kể cả khi người dùng tải lại trang đăng nhập.

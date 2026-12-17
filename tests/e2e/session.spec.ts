@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page, type Route } from "@playwright/test";
 
 const local = "http://localhost:5173";
 const destination = "/theo-doi-yeu-cau.html?nguon=a#ma=abc";
@@ -137,6 +137,58 @@ test("đổi tài khoản trong tab khác, bỏ qua phản hồi cũ và kiểm 
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
   await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
   await expect(page.getByText(userB.email)).toHaveCount(0);
+});
+
+test("A01 giữ hash của trang gốc qua đăng nhập", async ({ page }) => {
+  let loggedIn = false;
+  await page.route("**/api/auth", route => {
+    loggedIn = true;
+    return route.fulfill({ json: { ok: true } });
+  });
+  await page.route("**/api/me", route => loggedIn
+    ? route.fulfill({ json: { user: profile, expiresAt: new Date(Date.now() + 60000).toISOString() } })
+    : route.fulfill({ status: 401, json: {} }));
+  await page.goto(local + "/#muc");
+  await expect(page).toHaveURL(local + "/dang-nhap#muc");
+  await submitLogin(page);
+  await expect(page.getByText(profile.email)).toBeVisible();
+  await expect(page).toHaveURL(local + "/#muc");
+});
+
+test("A01 phiên đã hết hạn khi nhận phản hồi vẫn giữ đích đăng nhập", async ({ page }) => {
+  await page.route("**/api/me", route => route.fulfill({
+    json: { user: profile, expiresAt: new Date(Date.now() - 1000).toISOString() },
+  }));
+  await page.goto(local + destination);
+  await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
+  await expect(page).toHaveURL(local + "/dang-nhap?tiep=%2Ftheo-doi-yeu-cau.html%3Fnguon%3Da#ma=abc");
+  await expect(page.getByText(profile.email)).toHaveCount(0);
+});
+
+test("A01 thu hồi phiên ở một tab buộc tab kia ẩn hồ sơ ngay khi kiểm tra lại", async ({ page, context }) => {
+  const other = await context.newPage();
+  await context.route("**/api/me", route => route.fulfill({
+    json: { user: profile, expiresAt: new Date(Date.now() + 60000).toISOString() },
+  }));
+  for (const tab of [page, other]) {
+    await tab.goto(local + destination);
+    await expect(tab.getByText(profile.email)).toBeVisible();
+  }
+  let pending!: Route;
+  await other.route("**/api/me", route => { pending = route; });
+  let checks = 0;
+  await page.route("**/api/me", route => {
+    checks++;
+    return route.fulfill({ status: 401, json: {} });
+  });
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+  await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
+  await expect(other.getByText(profile.email)).toHaveCount(0);
+  await expect.poll(() => Boolean(pending)).toBe(true);
+  await pending.fulfill({ status: 401, json: {} });
+  await expect(other.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
+  await expect(other).toHaveURL(page.url());
+  expect(checks).toBe(1);
 });
 
 test("hết phiên tự xóa hồ sơ và giữ đích khi đăng nhập lại", async ({ page }) => {
