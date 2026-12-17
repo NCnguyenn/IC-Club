@@ -1,0 +1,1169 @@
+# Kế hoạch triển khai website BTEC IC Club Cần Thơ
+
+**Căn cứ duy nhất về phạm vi** — [Đặc tả sản phẩm hoàn thiện · Bản 1.0 (Đã chốt)](../MO_TA_SAN_PHAM_HOAN_THIEN.md).  
+**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. Phase 1 đã đạt toàn bộ kiểm thử cục bộ (chờ chủ dự án duyệt push lên kho mới và sang Phase 2). Phase 2 đang dừng do thiếu cấu hình Neon/Netlify và chờ duyệt.
+
+## Bảng tổng hợp tiến độ các Phase
+
+**P0 trước, P1 sau.** Chọn số Phase để tới nội dung chi tiết. Chỉ cập nhật tiến độ theo kết quả thực tế và quyết định của chủ dự án. P2 được tách khỏi kế hoạch này.
+
+### Cụm Phase P0 · Hoàn thành và vận hành online
+
+| Phase | Kết quả cần bàn giao | Mã yêu cầu chính | Tiến độ | Chủ dự án duyệt |
+|---|---|---|---|---|
+| [Phase 1](#phase-1) | Kho GitHub mới, nhánh `develop` và bộ khung | A01, B01 | Đạt kiểm thử cục bộ (chờ push) | Chưa duyệt |
+| [Phase 2](#phase-2) | Deploy Preview và PostgreSQL sạch | A02, B01, B02, C01 | Chặn — thiếu Neon/Netlify | Chưa duyệt |
+| [Phase 3](#phase-3) | Đăng ký, đăng nhập và phiên cá nhân | A01, A02, A03 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 4](#phase-4) | Admin đầu tiên, phân quyền và danh sách khách | A03, G05 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 5](#phase-5) | Trang chủ, hồ sơ CLB và giao diện chung | B01, B02, B03 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 6](#phase-6) | Cửa hàng, tìm kiếm và chi tiết sản phẩm | C01, C02 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 7](#phase-7) | Thêm, sửa, đổi giá và ẩn sản phẩm | G02, C01, C02 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 8](#phase-8) | Giỏ hàng, yêu thích và cách ly tài khoản | A03, C03, C04, C05, D01 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 9](#phase-9) | Chốt giá, tạo đơn và xuất PDF tiếng Việt | D01, D02, D03, G01 (đọc chi tiết) | Chưa bắt đầu | Chưa duyệt |
+| [Phase 10](#phase-10) | Tiếp nhận và xử lý đơn hàng | D04, G01 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 14](#phase-14) | Sao lưu, phục hồi và duyệt bản P0 trên Preview | A01–A03, B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 15](#phase-15) | Phát hành P0 và xác nhận chạy ổn định | Hồi quy P0 và vận hành | Chưa bắt đầu | Chưa duyệt |
+
+### Cụm Phase P1 · Chỉ sau khi P0 ổn định và được duyệt
+
+| Phase | Kết quả cần bàn giao | Mã yêu cầu chính | Tiến độ | Chủ dự án duyệt |
+|---|---|---|---|---|
+| [Phase 16](#phase-16) | Nhật ký và giao diện cấp quyền Phó Admin | G10, G11 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 17](#phase-17) | Quản lý danh mục | G07, C01, G02 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 18](#phase-18) | Thành viên CLB, thành tích và liên hệ | B04, G08, G09 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 19](#phase-19) | Hồ sơ cá nhân và khôi phục mật khẩu | A04, A05 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 20](#phase-20) | Tài khoản đa thiết bị, lịch sử đơn và tải lại PDF | A06, C06, D05 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 21](#phase-21) | Dashboard và các bước giao nhận | G06, D06 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 22](#phase-22) | Nghiệm thu P1 và chuẩn bị mở bán | A04–A06, B04, C06, D05–D06, G06–G11 | Chưa bắt đầu | Chưa duyệt |
+
+## Cách thực hiện và ghi nhận nghiệm thu
+
+- **Phạm vi** — Làm từng Phase theo thứ tự. Các đường dẫn dự kiến tính từ `D:\Personal_Project\wedclb`. Mỗi Phase dùng kết quả đã duyệt của Phase trước, bộ dữ liệu thử riêng có thể tạo lại và một tập kiểm tra chạy độc lập. Không sửa bản đã phát hành để thử tính năng.
+- **Công nghệ** — React, Vite, TypeScript, Tailwind CSS, Node.js trên Netlify Functions, Drizzle và Neon PostgreSQL, Neon Auth, Neon Object Storage và jsPDF. Phía quản trị dùng API ngắn. Không triển khai Neon Realtime Beta hoặc SSE.
+- **Người thực hiện** — Đọc đúng Phase đã được chủ dự án duyệt. Khi thực hiện bằng Codex, dùng `executing-plans` để theo dõi từng bước trong Phase đó. Viết kiểm thử tái hiện trước khi triển khai logic, xác nhận kiểm thử bắt được trường hợp sai, thực hiện thay đổi nhỏ rồi chạy lại. Ghi nhận từng thay đổi cục bộ trên `develop`. Chỉ đưa mã lên kho mới sau khi chủ dự án đã thêm đích và cho phép.
+- **Đánh giá** — Kiểm tra tự động và kiểm tra theo vai trò đều bắt buộc. Các script npm ghi trong kế hoạch sẽ được định nghĩa ở Phase 1. `npm run vitest` chạy Vitest một lượt và nhận đường dẫn sau `--`. Lệnh `npm run test:e2e` dùng Playwright cho các hành trình tích hợp. Chỉ chạy trên dữ liệu và môi trường đã cho phép. Không ghi PASS khi chưa có kết quả thật.
+- **Bằng chứng** — Mỗi lệnh và kịch bản có một dòng riêng trong bảng của Phase. Sao chép thêm dòng trống khi cần. Ghi ngày, môi trường, commit, kết quả mong đợi và thực tế, đường dẫn log hoặc ảnh đã che thông tin cá nhân. Không đưa khóa, mật khẩu, mã xác minh, URL đặt lại mật khẩu, dữ liệu đơn hoặc bản sao DB vào Git.
+- **Điểm dừng** — Thiếu cấu hình, chưa kiểm tra hoặc còn FAIL đều phải dừng. Khi sửa, giữ lịch sử thất bại và thêm kết quả chạy lại cho bản sửa. Báo cáo phạm vi đã làm, bằng chứng, lỗi còn lại và yêu cầu duyệt rõ Phase tiếp theo. Không tự chuyển Phase, kể cả khi tất cả kiểm tra đã PASS.
+
+### Mốc nghiệm thu ba lỗi bắt buộc ở Mục 6.2
+
+| Điều kiện | Phase nghiệm thu dứt điểm P0 | Bằng chứng quyết định | Kiểm tra lại |
+|---|---|---|---|
+| 6.2(1) · Hai tài khoản cùng trình duyệt | **Phase 8** | A → đăng xuất → B, gồm tab cũ, giỏ, yêu thích, tên, điện thoại và địa chỉ. B chỉ thấy dữ liệu B. | 14, 15, 19, 20, 22 |
+| 6.2(2) · Giá đổi lúc đặt | **Phase 9** | 120.000đ → 160.000đ. Trước xác nhận 0 đơn mới, sau xác nhận đúng 1 đơn. Giá dòng, tổng, dữ liệu quản trị và PDF trùng nhau. | 10, 14, 15, 20, 22 |
+| 6.2(3) · Chủ phiếu | **Phase 12** | Cả YC và HT. Khách khác không đọc hoặc nhắn được. Phó Admin trả lời được khi còn quyền, không được xóa. Chỉ Admin chính xóa sau xác nhận. | 14, 15, 16, 22 |
+
+### Môi trường, chi phí và dữ liệu
+
+| Hạng mục | Áp dụng |
+|---|---|
+| GitHub và Netlify | Dùng kho GitHub mới của chủ dự án. Làm việc trên `develop`. Dùng PR vào `main` để tạo [Deploy Preview](https://docs.netlify.com/deploy/deploy-types/deploy-previews/). Kiểm tra đúng commit đã duyệt trước khi gộp. Nếu chủ dự án chưa thêm URL kho mới, không được thay bằng kho cũ. |
+| Ngân sách | [Netlify Free](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/how-credits-work/) có 300 credits/tháng. Deploy Preview dùng 0 credits cho lần triển khai, các lượt truy cập, Functions và băng thông vẫn được tính. Mỗi lần phát hành chính thức thành công dùng 15 credits. Không phát hành để thử hay bật nâng cấp tự động. |
+| Neon Free | Ưu tiên Singapore. Theo dõi [100 CU-giờ/tháng, 1 GB PostgreSQL, 5 GB Object Storage và 5 GB egress/tháng](https://neon.com/docs/introduction/plans). Nén WebP, ảnh nhỏ và cache theo phiên bản. Chỉ polling trên tab quản trị đang hiển thị và có mạng. |
+| Ranh giới dữ liệu | Tạo sạch bằng Drizzle. Chỉ đọc mẫu từ `catalog.js`, `index.html` và `assets/`. Không lấy dữ liệu từ `data/shop.sqlite`. Tách dữ liệu Preview, P0 chạy thử và dữ liệu vận hành thật. Không ghi đè môi trường đang phục vụ khi nạp lại mẫu hoặc thử phục hồi. |
+| Đội kiểm thử | Guest không có phiên, hai tài khoản khách A và B, một Phó Admin và một Admin chính. Mỗi ca bắt đầu với dữ liệu thử xác định trước. Vai trò dùng cho kiểm thử được chuẩn bị ở Phase 3–4. Dùng dữ liệu giả và hộp thư thử do đội kiểm thử kiểm soát. |
+
+### Cấu hình gửi email trên Neon Auth Free
+
+Trong Neon Console, kiểm tra **Settings → Better Auth** theo đúng môi trường. Gói Free có hạn mức người dùng, không đồng nghĩa có hạn mức gửi thư sản xuất không giới hạn.
+
+| Mốc và mục đích | Thiết lập cần làm và cách xác nhận |
+|---|---|
+| P0 · Phase 3 và 15, demo chưa có SMTP riêng | Bật **Sign-up with Email**, tắt **Verify at Sign-up** trong môi trường demo. Không chờ gửi email, không tự đánh dấu đã xác minh. Mô phỏng kênh thư hỏng, khách vẫn đăng ký và đăng nhập bằng mật khẩu. Đây là cấu hình riêng của môi trường, không xử lý bằng cách bỏ qua lỗi xác minh ở ứng dụng. |
+| P0 · Phase 4, Admin đầu tiên | Dùng `INITIAL_ADMIN_EMAIL` phía máy chủ và đối chiếu ID với chủ dự án ngoài form đăng ký. Nếu email chưa xác minh thì chỉ dùng tài khoản được cấp riêng và đã đối chiếu độc lập. Thiếu bằng chứng thì dừng. Không dùng `setupCode` hay suy ra quyền từ địa chỉ người dùng tự khai. |
+| P1 · Phase 19, xác minh và quên mật khẩu | Kênh SMTP dùng chung của Neon dành cho thử nghiệm, có giới hạn gửi. Mã xác minh bằng số dùng được với kênh chung hoặc riêng. Liên kết xác minh đăng ký cần nhà cung cấp riêng. Đặt lại mật khẩu có thể dùng cả hai. Thử trên hộp thư kiểm soát được và bật **Revoke sessions on password reset** để vô hiệu phiên cũ. |
+| P1 · Phase 22, trước mở bán | Ưu tiên SMTP do CLB quản lý. Xác nhận hạn mức và chi phí trước khi chọn. Cấu hình máy chủ, cổng, TLS, tài khoản, bí mật và người gửi ở nhà cung cấp, kiểm tra miền tin cậy và đúng URL trở về. Tắt **Allow Localhost** trên môi trường thật. Thử nhận, gửi lại, hết hạn và lỗi dịch vụ. Nếu bật xác minh và gửi lỗi, cho thử lại, không tự bỏ yêu cầu xác minh. |
+
+Đối chiếu [xác minh email](https://neon.com/docs/auth/guides/email-verification), [cấu hình SMTP và tên miền](https://neon.com/docs/auth/production-checklist) và [đặt lại mật khẩu](https://neon.com/docs/auth/guides/password-reset) khi thiết lập. Chi phí dịch vụ ngoài và khả năng gửi thực tế phải được xác nhận bằng cấu hình sử dụng.
+
+## Chi tiết các Phase P0
+
+<a id="phase-1"></a>
+
+### Phase 1 — Kho GitHub mới, nhánh `develop` và bộ khung
+
+#### 1) Mục tiêu & mã yêu cầu liên kết
+
+**Liên kết** — A01, B01 · Mục 2.1–2.2 và quyết định 2 ở Mục 7.
+
+Tách dự án khỏi kho khách hàng, chuẩn bị giao diện đăng nhập và điểm kiểm tra API có thể chạy thử độc lập. Đây là nền tảng của A01 và B01, chưa mở nội dung CLB.
+
+#### 2) Phạm vi file/module dự kiến tạo hoặc sửa
+
+- Dự kiến tạo `package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`, `eslint.config.js`, `vitest.config.ts`, `netlify.toml` và `.env.example`. Bổ sung quy tắc loại trừ vào `.gitignore`.
+- Tạo `web/index.html`, `web/src/main.tsx`, `web/src/styles.css` và `netlify/functions/health.ts`. Vite dùng gốc `web/` và xuất `dist/` ở gốc dự án, tách khỏi tệp HTML demo cũ.
+- Kiểm thử tự động tại `tests/foundation.test.ts`.
+
+#### 3) Các bước triển khai cụ thể
+
+- [x] **Gỡ remote GitHub cũ `origin` sau khi được duyệt bắt đầu Phase 1.** Tại `D:\Personal_Project\wedclb` đối chiếu `git remote -v`. Chỉ khi `origin` trỏ đúng kho cũ `Khanglm0802/wedclb` mới chạy `git remote remove origin`. Xác nhận địa chỉ cũ không còn ở cả chiều fetch và push. Nếu đã gỡ, ghi nhận và bỏ qua. Nếu trỏ nơi khác, giữ nguyên và báo chủ dự án. Không push lên kho cũ.
+- [x] **Tạo nhánh `develop`** từ `main` hiện tại bằng `git switch -c develop`. Nếu đã có nhánh này, kiểm tra đúng lịch sử trước khi dùng, không tạo lại hay ghi đè.
+- [x] **Dừng chờ chủ dự án thêm URL GitHub mới.** Không tự suy đoán URL, không thêm lại remote cũ. Sau khi chủ dự án thêm, xác nhận cả URL đọc và ghi của `origin` thuộc đúng kho mới (`https://github.com/NCnguyenn/IC-Club.git`). Chỉ dùng kho mới cho PR và Netlify.
+- [x] Giữ bản demo làm đối chiếu. Thiết lập React, TypeScript, Vite, Tailwind CSS và Functions. Chỉ xuất bản `dist/`. Loại `.env`, dữ liệu cục bộ, bản sao lưu và tệp bí mật khỏi kho.
+- [x] Thiết lập `typecheck` để kiểm tra TypeScript, `lint` để kiểm tra quy tắc mã, `build` để dựng giao diện, `vitest` để chạy `vitest run` và `test:e2e` để chạy `playwright test`. Viết ca kiểm tra trang vào và API trước, ghi nhận lỗi ban đầu rồi tạo khung có chỉ dẫn đăng nhập và `GET /api/health` chỉ trả trạng thái dịch vụ.
+- [ ] Đối chiếu bản dựng, các tệp được theo dõi và phần thay đổi trên `develop`. Chỉ đưa mã lên kho mới khi đã có đúng địa chỉ và được phép. Kiểm tra kho mới có nhánh đích `main` và nhánh làm việc `develop` cùng lịch sử trước khi mở PR. Không gộp vào `main`. *(Đã đối chiếu và commit cục bộ `a76a2ee` trên `develop`; chưa push lên `origin` — chờ chủ dự án cho phép.)*
+
+#### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
+
+- **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/foundation.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
+- **Vitest và API** — Kiểm tra `/api/health` trả 200, không chứa biến môi trường. Gói `dist/` không có `server.js` cũ, SQLite, `.env` hay nội dung riêng. Không có luồng đăng nhập giả cấp quyền.
+- **Chủ dự án** đối chiếu `git branch --show-current` và `git remote -v` sau khi thêm kho mới. Kết quả phải là `develop` và chỉ kho mới làm đích. Xác nhận không có thao tác đẩy lên kho cũ.
+- **Guest** mở bản dựng trên máy, thấy lối vào đăng nhập và không có dữ liệu hội viên, đơn hoặc phiếu.
+
+#### 5) Bảng ghi nhận kết quả test
+
+| Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
+|---|---|---|---|---|---|
+| 2026-12-17 | TDD RED (trước khi tạo mã nguồn) | `npm run vitest -- tests/foundation.test.ts` | FAIL (kỳ vọng) | Trước `a76a2ee` — exit 1, `Cannot find module '../netlify/functions/health'` | Xác nhận test bắt được trường hợp thiếu module |
+| 2026-12-17 | Typecheck (lần 1) | `npm run typecheck` | FAIL | Trước `a76a2ee` — exit 2, `TS2882` import `./styles.css` | Đã sửa bằng thêm `vite/client` vào `tsconfig.json` |
+| 2026-12-17 | UI Guest `320×568` (lần 1) | Mở `http://127.0.0.1:4173/` (`vite preview`), `mouse.wheel(200, 0)` | FAIL | Tràn ngang ~15,33 px (`html=304.67`, `body=320`) | Do `body { min-width: 320px }` + thanh cuộn dọc Windows; đã gỡ dòng này |
+| 2026-12-17 | Typecheck (lần chạy cuối) | `npm run typecheck` | PASS | `a76a2ee` — exit 0, 0 lỗi | Môi trường Windows, Node `v24.15.0` |
+| 2026-12-17 | Lint | `npm run lint` | PASS | `a76a2ee` — exit 0, 0 lỗi, 0 cảnh báo | ESLint `10.17.0` flat config ESM |
+| 2026-12-17 | Build | `npm run build` | PASS | `a76a2ee` — exit 0, 119 ms (`dist/index.html`, `dist/assets/index-Cuiu1Ukk.css`, `dist/assets/index-CbP2A2av.js`) | Chỉ xuất 3 tệp, không có file demo/SQLite/`.env` |
+| 2026-12-17 | Vitest & API `/api/health` | `npm run vitest -- tests/foundation.test.ts` | PASS | `a76a2ee` — exit 0, 6/6 test pass (33 ms) | Kiểm tra GET 200 không lộ env, POST 405, Guest UI, `netlify.toml`, `.gitignore`, `dist/` |
+| 2026-12-17 | Playwright CLI (`test:e2e`) | `npx playwright --version` | PASS | `a76a2ee` — `Version 1.66.0` | Script `test:e2e` đã sẵn sàng (chưa tải binary trình duyệt cho tới Phase 14) |
+| 2026-12-17 | Git branch & remote | `git branch --show-current` & `git remote -v` | PASS | `develop`; `origin` = `https://github.com/NCnguyenn/IC-Club.git` (fetch/push) | Đã gỡ kho cũ `Khanglm0802/wedclb.git`; chưa push, chờ duyệt |
+| 2026-12-17 | UI Guest `1366×768`, `390×844` & SPA fallback | Mở `/`, `/admin`, `/san-pham` trên `http://127.0.0.1:4173/` | PASS | `a76a2ee` — `final_step_12.png`, HTTP 200, 0 lỗi console, 0 form/input/button | Hiện đúng chỉ dẫn đăng nhập tiếng Việt, nền `#F8F6F1`, không lộ dữ liệu riêng |
+| 2026-12-17 | UI Guest `320×568` (lần chạy cuối) | Reload `http://127.0.0.1:4173/` với `index-Cuiu1Ukk.css` | PASS | `a76a2ee` — `final_step_18.png`, `html=body=main=304.67px`, `regionBox.x` giữ nguyên `16` | Hết tràn ngang hoàn toàn |
+
+#### 6) Điều kiện qua Phase (Stop Gate)
+
+100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 2.**
+
+<a id="phase-2"></a>
+
+### Phase 2 — Deploy Preview và PostgreSQL sạch
+
+#### 1) Mục tiêu & mã yêu cầu liên kết
+
+**Liên kết** — A02, B01, B02, C01 · Mục 2, 6.1, 6.4.
+
+Có môi trường thử riêng trên Netlify và Neon cùng bộ dữ liệu mẫu có thể nạp lặp an toàn.
+
+#### 2) Phạm vi file/module dự kiến tạo hoặc sửa
+
+- Tạo `drizzle.config.ts`, `server/db/client.ts`, `server/db/schema.ts`, `drizzle/`, `scripts/seed-demo.ts` và `scripts/fixtures/club.ts`. Cập nhật `netlify.toml`, `.env.example` và cấu hình môi trường Netlify.
+- Đối chiếu `catalog.js`, `index.html`, `assets/`. Bước này chỉ lập danh sách ảnh và khóa tương ứng. Phase 5 và 7 xử lý tệp.
+- Kiểm thử tự động tại `tests/database-preview.test.ts`.
+
+#### 3) Các bước triển khai cụ thể
+
+- [ ] Khi có kho mới và được phép kết nối, cấu hình `main` là nhánh phát hành, mở PR `develop` vào `main` để có Deploy Preview. Kiểm tra thiết lập xuất bản trước khi kết nối, tránh đưa bản demo cũ hoặc cả thư mục gốc lên mạng.
+- [ ] Tạo môi trường Neon Free mới, ưu tiên Singapore. Tách biến môi trường, danh tính, PostgreSQL và vùng ảnh thử khỏi bản phát hành. Không truyền khóa thật cho bản xem trước hay PR chưa tin cậy.
+- [ ] Viết kiểm tra cấu trúc trống. Dùng Drizzle tạo cấu trúc ban đầu cho `roles`, `users`, `members`, `achievements`, `settings`, `categories`, `products`, `product_images`. Bổ sung bảng khác tại Phase sử dụng.
+- [ ] Nạp ba vai trò, nội dung và danh mục mẫu từ nguồn dự án với mã ổn định. Không mở, nhập, sửa hay xóa `data/shop.sqlite`. Không nhập khách, đơn, giá ghi đè, phiên hoặc phiếu từ máy cũ.
+- [ ] Chạy lại bước nạp trên môi trường thử sau khi sửa một giá mẫu. Đối chiếu số bản ghi và bảo toàn chỉnh sửa. Kiểm tra bản Preview không đọc dữ liệu phát hành.
+
+#### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
+
+- **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/database-preview.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
+- **Vitest và API** — Tạo cấu trúc từ database rỗng rồi nạp mẫu hai lần. Còn đúng 4 danh mục, 10 sản phẩm, 6 hồ sơ, ba vai trò và 0 tài khoản nhập từ demo. Ràng buộc khóa và quan hệ hợp lệ, giá vừa sửa không bị đặt lại. Thiếu biến môi trường phải dừng an toàn.
+- **Chủ dự án** mở đúng URL Deploy Preview của PR trong kho mới, kiểm tra cấu hình môi trường và xác nhận `main` chưa được gộp.
+- **Guest** chỉ thấy giao diện vào và trạng thái dịch vụ. Người vận hành kiểm tra qua công cụ quản trị rằng không có dữ liệu khách thật và việc nạp mẫu không cần tệp SQLite.
+
+#### 5) Bảng ghi nhận kết quả test
+
+| Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+
+#### 6) Điều kiện qua Phase (Stop Gate)
+
+100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 3.**
+
+<a id="phase-3"></a>
+
+### Phase 3 — Đăng ký, đăng nhập và phiên cá nhân
+
+#### 1) Mục tiêu & mã yêu cầu liên kết
+
+**Liên kết** — A01, A02, A03 · Mục 2.5, 5.a, 6.3.
+
+Cho phép khách đăng ký demo không phụ thuộc việc nhận email, đăng nhập và đăng xuất an toàn.
+
+#### 2) Phạm vi file/module dự kiến tạo hoặc sửa
+
+- Tạo `server/auth/session.ts`, `netlify/functions/me.ts`, `web/src/auth/client.ts`, `web/src/auth/SessionProvider.tsx`, `web/src/pages/Login.tsx` và `web/src/pages/Account.tsx`.
+- Cập nhật `web/src/main.tsx`, cấu hình Neon Auth và URL theo môi trường. Đối chiếu hành vi `account.js` và `account-icon.js`.
+- Kiểm thử tự động tại `tests/session.test.ts`.
+
+#### 3) Các bước triển khai cụ thể
+
+- [ ] Viết kiểm tra phiên chưa đăng nhập, hết hạn và chuyển tiếp sau đăng nhập. Chỉ lưu URL nội bộ hợp lệ, gồm cả đích theo dõi phiếu. Không chuyển ra trang ngoài.
+- [ ] Cấu hình đăng ký email và mật khẩu cho demo theo bảng email ở đầu kế hoạch. Kiểm tra tình huống không có SMTP riêng trước khi bật quy trình gửi thư.
+- [ ] Liên kết một ID Neon Auth với đúng một hồ sơ Customer. Không nhận vai trò từ form. Áp dụng giới hạn tần suất và bảo vệ thao tác ghi theo phiên.
+- [ ] Tạo màn hình đăng ký, đăng nhập, biểu tượng tài khoản, tên, email, vai trò và đăng xuất. Mục “Yêu cầu của tôi” hiển thị trạng thái trống cho đến Phase 11. Chặn dữ liệu riêng ở cả giao diện lẫn API.
+- [ ] Khi đổi phiên, hủy truy vấn cũ và xóa dữ liệu riêng. Đồng bộ đăng xuất với tab khác và kiểm tra lại phiên khi dùng nút Quay lại.
+
+#### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
+
+- **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/session.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
+- **Vitest và API** — Kiểm tra Guest bị từ chối dữ liệu riêng, một danh tính không tạo hai hồ sơ, người mới luôn là Customer. Kiểm tra hai cấu hình xác minh email. Khi demo tắt xác minh, lỗi nhà cung cấp thư không chặn đăng ký. Khi bật xác minh, chưa xác minh không được bỏ qua bước này.
+- **Guest** tạo tài khoản thử khi chưa cài SMTP riêng, đăng nhập và mở lại trang đích. Đăng ký sai hoặc trùng có hướng dẫn phù hợp.
+- **Customer** xem đúng hồ sơ, đăng xuất rồi mở lại bằng lịch sử và tab thứ hai. Không còn dữ liệu riêng. Tài khoản đăng ký bằng email giống biến khởi tạo cũng không tự được cấp Admin.
+
+#### 5) Bảng ghi nhận kết quả test
+
+| Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+
+#### 6) Điều kiện qua Phase (Stop Gate)
+
+100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 4.**
+
+<a id="phase-4"></a>
+
+### Phase 4 — Admin đầu tiên, phân quyền và danh sách khách
+
+#### 1) Mục tiêu & mã yêu cầu liên kết
+
+**Liên kết** — A03, G05 · Mục 4, 5.a, 6.3.
+
+Thiết lập quyền máy chủ dùng chung và kiểm tra bốn vai trò. Giao diện cấp quyền G10 thuộc P1.
+
+#### 2) Phạm vi file/module dự kiến tạo hoặc sửa
+
+- Tạo `scripts/initial-admin.ts`, `server/auth/permissions.ts`, `server/auth/roles.ts`, `netlify/functions/admin-customers.ts` và `web/src/admin/Customers.tsx`.
+- Cập nhật `.env.example`, `web/src/pages/Account.tsx` và `netlify.toml`. Đối chiếu vai trò ở `database.js`, không dùng luồng tạo mã trong `server.js`.
+- Kiểm thử tự động tại `tests/roles.test.ts`.
+
+#### 3) Các bước triển khai cụ thể
+
+- [ ] Viết ma trận kiểm tra quyền theo mục 4. Mặc định từ chối. API đọc quyền hiện hành theo ID đã xác thực cho từng lần gọi.
+- [ ] Chuẩn bị tài khoản do chủ dự án kiểm soát, đối chiếu ID độc lập nếu chưa xác minh được qua thư. Chạy bước khởi tạo một lần trên máy chủ với `INITIAL_ADMIN_EMAIL` đúng môi trường. Không có màn hình tự nhận quyền, không in `setupCode`.
+- [ ] Chỉ gán khi duy nhất một danh tính tin cậy khớp và chưa có Admin. Khóa thao tác đồng thời, kiểm tra chạy lại không đổi quyền và gỡ biến sau khi hoàn thành.
+- [ ] Cho phép duy nhất Admin chính cấp hoặc thu hồi quyền Phó Admin qua thao tác máy chủ có xác thực ở P0, không cho tự nâng quyền. Chuẩn bị hai tài khoản khách thử, một Phó Admin và một Admin.
+- [ ] Bổ sung trang danh sách khách phân trang, chỉ trả tên, email và ngày đăng ký cho Admin chính. Áp dụng giới hạn quyền cho dữ liệu và chỉ số đếm.
+
+#### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
+
+- **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/roles.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
+- **Vitest và API** — Thử thiếu email, sai ID, chưa xác nhận chủ sở hữu, chạy hai lần và chạy đồng thời. Mỗi môi trường có đúng một Admin khởi tạo. Guest nhận 401, Customer và Phó Admin nhận 403 ở API danh sách khách. Chỉ Admin chính có quyền quản lý Phó Admin.
+- **Admin chính** đăng nhập, xem danh sách khách, cấp và thu hồi Phó Admin thử. Xác nhận lần gọi kế tiếp áp dụng quyền mới dù phiên cũ vẫn còn.
+- **Phó Admin** không thấy danh sách hoặc số lượng khách và không thể cấp quyền. **Customer** không vào được trang quản trị. **Guest** phải đăng nhập.
+
+#### 5) Bảng ghi nhận kết quả test
+
+| Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+
+#### 6) Điều kiện qua Phase (Stop Gate)
+
+100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 5.**
+
+<a id="phase-5"></a>
+
+### Phase 5 — Trang chủ, hồ sơ CLB và giao diện chung
+
+#### 1) Mục tiêu & mã yêu cầu liên kết
+
+**Liên kết** — B01, B02, B03 · Mục 1.3, 2.3, 3.b.
+
+Hiển thị nhận diện và sáu hồ sơ mẫu sau đăng nhập, chuẩn bị cơ chế lưu ảnh dùng chung.
+
+#### 2) Phạm vi file/module dự kiến tạo hoặc sửa
+
+- Tạo `web/src/layout/Header.tsx`, `web/src/pages/Home.tsx`, `web/src/components/MemberCard.tsx`, `web/src/components/SnowToggle.tsx`, `netlify/functions/club.ts`, `server/storage/images.ts` và `scripts/seed-images.ts`.
+- Cập nhật `web/src/styles.css` và `web/public/assets/`. Đọc logo, ảnh nền và ảnh thành viên từ `assets/`, giữ nguyên bản gốc.
+- Kiểm thử tự động tại `tests/club-home.test.ts`.
+
+#### 3) Các bước triển khai cụ thể
+
+- [ ] Viết kiểm tra thứ tự nhóm, liên kết tên và ảnh thay thế. Dùng dữ liệu mẫu đã nạp, không yêu cầu CLB cung cấp ảnh thật trong Phase này.
+- [ ] Bố trí logo, banner vi mạch, giới thiệu, địa chỉ, số bấm gọi và điều hướng bằng tiếng Việt. Chỉ bật lối vào module đã hoạt động.
+- [ ] Hiển thị Mentor trước Ban Chủ nhiệm. Bấm tên đến đúng hồ sơ. Đóng mở thành tích độc lập. Dùng ảnh thay thế cho Phó CLB và giữ hai mục “Đang cập nhật”.
+- [ ] Đưa logo và ảnh nền được duyệt công khai vào gói tĩnh. Chuyển ảnh hồ sơ sang WebP, tạo ảnh nhỏ, lưu vào Object Storage theo khóa phiên bản và cấp quyền xem có hạn.
+- [ ] Kiểm tra chế độ giảm chuyển động, nút tuyết, bàn phím, tiêu điểm và cách bố trí trên điện thoại.
+
+#### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
+
+- **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/club-home.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
+- **Vitest và API** — API bảo vệ dữ liệu CLB. Kiểm tra 3 Mentor rồi 3 thành viên Ban Chủ nhiệm, 5 ảnh có sẵn và 1 ảnh thay thế. Thay ảnh làm đổi khóa cache. Tùy chọn tuyết không lưu thông tin khách.
+- **Customer** thử bấm tên cả sáu người, xem chức vụ, bấm mở và đóng thành tích bằng bàn phím. Tắt tuyết, tải lại và kiểm tra lựa chọn.
+- **Guest** mở liên kết hồ sơ phải đăng nhập. **Ban Chủ nhiệm** kiểm tra trang ở 320, 390, 768 và 1366 px, đúng màu kem–cam và địa chỉ demo Cần Thơ.
+
+#### 5) Bảng ghi nhận kết quả test
+
+| Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+
+#### 6) Điều kiện qua Phase (Stop Gate)
+
+100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 6.**
+
+<a id="phase-6"></a>
+
+### Phase 6 — Cửa hàng, tìm kiếm và chi tiết sản phẩm
+
+#### 1) Mục tiêu & mã yêu cầu liên kết
+
+**Liên kết** — C01, C02 · Mục 2.3, 3.c.
+
+Khách phân biệt sản phẩm bán theo giá với hàng cần báo giá và tìm được sản phẩm phù hợp.
+
+#### 2) Phạm vi file/module dự kiến tạo hoặc sửa
+
+- Tạo `server/catalog/read.ts`, `netlify/functions/products.ts`, `web/src/pages/Shop.tsx`, `web/src/components/ProductCard.tsx` và `web/src/components/ProductDetail.tsx`.
+- Cập nhật `scripts/seed-images.ts`, `web/src/layout/Header.tsx` và tuyến vào cửa hàng. Đối chiếu `app.js`, `catalog.js` và `assets/`.
+- Kiểm thử tự động tại `tests/catalog.test.ts`.
+
+#### 3) Các bước triển khai cụ thể
+
+- [ ] Viết kiểm tra bộ lọc, thứ tự, sản phẩm bị ẩn và giá trống. Nạp ảnh sản phẩm mẫu đã tối ưu, phân biệt ảnh minh họa.
+- [ ] Tạo API danh sách có tham số tìm tên, danh mục, thứ tự, phân trang và tổng kết quả. API chi tiết chỉ trả sản phẩm khách được xem.
+- [ ] Dựng lưới thẻ, tìm kiếm, lọc, đặt lại, giá tăng/giảm và tên tiếng Việt. Để sản phẩm cần báo giá ở cuối khi sắp theo giá.
+- [ ] Hiện mô tả, giá và ảnh lớn khi chọn sản phẩm. Xác định hành động phù hợp cho hàng bán và hàng cần báo giá. Kiểm thử thông tin chuyển sang F02 bằng dữ liệu giả lập, nối biểu mẫu thật ở Phase 11.
+- [ ] Thu gọn banner trên điện thoại, thêm trạng thái đang tải, trống, mất mạng và thử lại.
+
+#### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
+
+- **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/catalog.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
+- **Vitest và API** — Kiểm tra bốn danh mục, sáu sản phẩm chưa có giá và bốn giá minh họa trên dữ liệu mẫu gốc. Hàng ẩn không có trong danh sách hay chi tiết khách. Giá trống không hiển thị 0 ₫, không cho đặt mua.
+- **Customer** tìm ESP32, chọn Bo mạch, đổi thứ tự theo giá và tên, mở ảnh lớn rồi đóng bằng bàn phím. Từ khóa không khớp có nút bỏ lọc.
+- **Guest** bị chặn khi mở đường dẫn sản phẩm. **Customer** ở 390 px phân biệt được giá minh họa và mục hỏi báo giá, không tràn ngang.
+
+#### 5) Bảng ghi nhận kết quả test
+
+| Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+
+#### 6) Điều kiện qua Phase (Stop Gate)
+
+100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 7.**
+
+<a id="phase-7"></a>
+
+### Phase 7 — Thêm, sửa, đổi giá và ẩn sản phẩm
+
+#### 1) Mục tiêu & mã yêu cầu liên kết
+
+**Liên kết** — G02, C01, C02 · Mục 5.d, 6.3.
+
+Admin và Phó Admin vận hành cửa hàng qua giao diện. Chỉ chọn được danh mục đã có trong P0.
+
+#### 2) Phạm vi file/module dự kiến tạo hoặc sửa
+
+- Tạo `server/catalog/write.ts`, `netlify/functions/admin-products.ts`, `web/src/admin/Products.tsx` và `web/src/admin/ProductForm.tsx`.
+- Cập nhật `server/storage/images.ts`, `server/auth/permissions.ts` và `web/src/pages/Shop.tsx`.
+- Kiểm thử tự động tại `tests/product-editor.test.ts`.
+
+#### 3) Các bước triển khai cụ thể
+
+- [ ] Viết ca sửa đồng thời và lỗi lưu ảnh. Yêu cầu tên, danh mục hợp lệ, ảnh khi tạo mới, mô tả, giá nguyên không âm hoặc để trống để báo giá.
+- [ ] Kiểm tra loại tệp thực JPG, PNG, WebP, tối đa 2 MB. Nén WebP, tạo ảnh nhỏ, lưu khóa mới. Lỗi cập nhật giữ ảnh cũ và dọn tệp tạm chưa dùng.
+- [ ] Lưu nội dung và phiên bản giá có kiểm tra xung đột. Đổi giá không tải lại ảnh hay thay khóa ảnh. Cho phép ẩn và hiện lại sản phẩm.
+- [ ] Bảo vệ cả giao diện lẫn API. Phó Admin chỉ được chọn danh mục đã công bố, không sửa danh mục.
+- [ ] Kiểm tra cửa hàng đọc đúng bản mới sau làm mới mà không cần phát hành lại website.
+
+#### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
+
+- **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/product-editor.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
+- **Vitest và API** — Vitest/API kiểm tra giá trống, giá âm, tệp sai loại, ảnh quá lớn và ghi phiên bản cũ. Hai phiên sửa cùng bản chỉ một lần ghi thành công. Đối chiếu phản hồi ảnh và cache theo phiên bản.
+- **Phó Admin** tạo mặt hàng thử, đổi giá, thay ảnh rồi ẩn. **Customer** thấy giá và ảnh mới sau tải lại, không thể xem hàng đã ẩn.
+- **Admin chính** mở lại sản phẩm rồi cùng Phó Admin sửa từ một phiên bản. Người lưu sau được yêu cầu kiểm tra lại. Customer bị chặn thao tác quản trị.
+
+#### 5) Bảng ghi nhận kết quả test
+
+| Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+
+#### 6) Điều kiện qua Phase (Stop Gate)
+
+100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 8.**
+
+<a id="phase-8"></a>
+
+### Phase 8 — Giỏ hàng, yêu thích và cách ly tài khoản
+
+#### 1) Mục tiêu & mã yêu cầu liên kết
+
+**Liên kết** — A03, C03, C04, C05, D01 · Mục 6.2(1).
+
+Nghiệm thu dứt điểm lỗi thứ nhất. Cả dữ liệu đã lưu và thông tin nhận hàng đang nhập phải tách giữa hai tài khoản trên cùng trình duyệt.
+
+#### 2) Phạm vi file/module dự kiến tạo hoặc sửa
+
+- Thêm `favorites`, `cart_items` vào `server/db/schema.ts` và bản cập nhật trong `drizzle/`. Tạo `netlify/functions/cart.ts`, `netlify/functions/favorites.ts`, `web/src/components/CartDrawer.tsx` và `web/src/pages/Checkout.tsx`.
+- Cập nhật `web/src/auth/SessionProvider.tsx`, `web/src/pages/Shop.tsx` và `web/src/components/ProductDetail.tsx`. Đối chiếu các khóa cũ trong `app.js`.
+- Kiểm thử tự động tại `tests/account-isolation.test.ts`.
+
+#### 3) Các bước triển khai cụ thể
+
+- [ ] Viết ca A đăng xuất rồi B đăng nhập cùng trình duyệt. Kiểm tra cả phản hồi chậm của A đến sau khi B đã vào.
+- [ ] Lưu theo ID từ phiên, ràng buộc duy nhất cho từng cặp người dùng và sản phẩm. Bỏ các khóa giỏ, yêu thích và người mua dùng chung của demo trên cùng nguồn web. Không nhập dữ liệu cũ cho người đăng nhập kế tiếp.
+- [ ] Thêm hoặc bỏ yêu thích, lọc đã lưu, gộp dòng trùng, đổi số lượng, xóa dòng và tính tổng tạm. Tạo giỏ trượt cạnh phải có thể thao tác bằng bàn phím.
+- [ ] Tạo lối “Mua ngay” giữ nguyên giỏ. Kiểm tra họ tên, điện thoại 9–15 chữ số, giao tận nơi cần địa chỉ, nhận tại CLB hiện địa điểm và ghi chú phí chưa chốt. Chỉ dùng dữ liệu tạm của phiên hiện tại.
+- [ ] Dừng yêu cầu cũ và xóa biểu mẫu, dữ liệu tạm, bộ nhớ đệm của tài khoản khi hết phiên hoặc đăng xuất. Bắt buộc kiểm tra phiên khi hiện lại tab hay quay lại lịch sử.
+
+#### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
+
+- **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/account-isolation.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
+- **Vitest và API** — Kiểm tra đọc/ghi đúng chủ, gộp hàng, giới hạn 1–99 đơn vị/dòng và tối đa 50 dòng. Mua ngay không xóa giỏ. Phản hồi chậm, dữ liệu lưu cũ và đổi phiên không điền thông tin A vào giao diện B.
+- **Mục 6.2(1) · Customer A** lưu một món, một yêu thích, nhập tên, số điện thoại và địa chỉ ở bước nhận hàng. Giữ một tab cũ, đăng xuất rồi đăng nhập **Customer B** trong cùng trình duyệt.
+- **Customer B** kiểm tra giỏ, yêu thích, cả hai hình thức nhận, nút Quay lại, tải lại và chuyển sang tab cũ. Không thấy bất kỳ thông tin nào của A. Đăng nhập lại **A** phải còn giỏ và yêu thích của A. Ghi bằng chứng riêng cho hai tài khoản.
+
+#### 5) Bảng ghi nhận kết quả test
+
+| Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+
+#### 6) Điều kiện qua Phase (Stop Gate)
+
+100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 9.**
+
+<a id="phase-9"></a>
+
+### Phase 9 — Chốt giá, tạo đơn và xuất PDF tiếng Việt
+
+#### 1) Mục tiêu & mã yêu cầu liên kết
+
+**Liên kết** — D01, D02, D03, G01 (đọc chi tiết) · Mục 5.b, 6.2(2).
+
+Nghiệm thu dứt điểm lỗi thứ hai. Mức giá khách đồng ý phải khớp từng dòng trên đơn đã lưu và PDF.
+
+#### 2) Phạm vi file/module dự kiến tạo hoặc sửa
+
+- Bổ sung `orders` và `order_items` trong `server/db/schema.ts` và `drizzle/`. Tạo `server/orders/create.ts`, `netlify/functions/orders.ts`, phần đọc đơn của `netlify/functions/admin-orders.ts` và `web/src/orders/receipt.ts`.
+- Cập nhật `web/src/pages/Checkout.tsx`. Tạo `web/src/pages/OrderSuccess.tsx` và thêm phông hỗ trợ tiếng Việt tại `web/src/orders/fonts/`.
+- Kiểm thử tự động tại `tests/order-price.test.ts`.
+
+#### 3) Các bước triển khai cụ thể
+
+- [ ] Viết kiểm thử giá thay đổi giữa lúc xem và lúc gửi, hàng bị ẩn, mất mạng sau khi ghi và bấm hai lần.
+- [ ] Kiểm tra độc lập mọi trường nhận hàng, mã sản phẩm và số lượng. Tra lại giá và phiên bản trong giao dịch, khóa dòng hoặc kiểm tra phiên bản lúc ghi. Không dùng tổng tiền do trình duyệt quyết định.
+- [ ] Nếu thay đổi, hiển thị giá cũ, giá mới và tổng mới, để khách bỏ đặt hoặc xác nhận lại. Hàng ẩn hay cần báo giá phải được loại khỏi đơn trước khi tiếp tục.
+- [ ] Lưu một đơn `PENDING` và các dòng hàng cùng giao dịch. Cố định tên, giá nguyên theo đồng, số lượng, ghi chú và thông tin nhận hàng. Khóa lần gửi theo tài khoản. Chỉ dọn các dòng thực sự mua từ giỏ sau khi lưu.
+- [ ] Dùng jsPDF tạo phiếu từ đúng phản hồi đã lưu, gồm mã, thời điểm, thông tin CLB, người nhận, cách nhận, từng dòng, ghi chú và tổng. Nhúng phông tiếng Việt. Cho thử tải lại nếu lỗi tạo tệp, không gửi lại đơn.
+- [ ] Cho nhân sự quản trị đọc chi tiết đã lưu để đối chiếu với PDF. Chưa yêu cầu trang lịch sử của P1.
+
+#### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
+
+- **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/order-price.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
+- **Vitest và API** — Kiểm tra không tạo đơn hay dòng mồ côi khi xung đột, giao dịch lỗi hoặc giá cũ. Gửi lại cùng mã và nội dung trả cùng đơn, mã trùng khác nội dung bị từ chối. Kiểm tra dữ liệu đưa vào PDF giống bản lưu. API khách từ chối đọc phiếu của người khác.
+- **Mục 6.2(2) · Customer A** chọn một món giá **120.000 ₫**. **Phó Admin** đổi thành **160.000 ₫** khi A đang nhập thông tin. A gửi lần đầu, phải thấy giá chênh và **0 đơn mới**. Hủy lần xác nhận cũng để nguyên 0 đơn.
+- **A** đồng ý giá mới, gửi hai lần hoặc thử lại sau gián đoạn. Chỉ có **1 mã đơn**, giá dòng, tổng, dữ liệu API **Admin** và PDF đều là **160.000 ₫**. Kiểm tra cả giao hàng và nhận tại CLB, tên có dấu, ký hiệu ₫, nhiều trang, không lộ số điện thoại trong tên tệp.
+
+#### 5) Bảng ghi nhận kết quả test
+
+| Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+
+#### 6) Điều kiện qua Phase (Stop Gate)
+
+100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 10.**
+
+<a id="phase-10"></a>
+
+### Phase 10 — Tiếp nhận và xử lý đơn hàng
+
+#### 1) Mục tiêu & mã yêu cầu liên kết
+
+**Liên kết** — D04, G01 · Mục 3.d, 5.b, 6.2(2).
+
+Hai vai trò quản trị tra cứu, xác nhận và kết thúc đơn theo quy trình P0.
+
+#### 2) Phạm vi file/module dự kiến tạo hoặc sửa
+
+- Tạo `server/orders/status.ts`, `web/src/admin/Orders.tsx` và `web/src/admin/OrderDetail.tsx`.
+- Mở rộng `netlify/functions/admin-orders.ts` và cập nhật `server/auth/permissions.ts`. Dùng dữ liệu chốt ở Phase 9.
+- Kiểm thử tự động tại `tests/order-operations.test.ts`.
+
+#### 3) Các bước triển khai cụ thể
+
+- [ ] Viết ca kiểm tra chuyển trạng thái, lọc kết hợp và thao tác cạnh tranh giữa hai người trực.
+- [ ] Phân trang và lọc trên máy chủ theo mã, tên, điện thoại, địa chỉ và trạng thái. Hiện thông tin cần liên hệ, mặt hàng, tổng và cách nhận.
+- [ ] Cho phép chờ xác nhận → đã xác nhận → hoàn thành, hoặc hủy đơn chưa hoàn thành sau xác nhận. Giữ chờ khi chưa liên hệ được, khóa trạng thái kết thúc.
+- [ ] Mô tả bước gọi hoặc nhắn Zalo thủ công. Không gửi tới người thật trong buổi thử. Từ chối sửa tiền, xóa đơn hoặc ghi đè phiên bản mới.
+- [ ] Bổ sung **Làm mới** để tải lại dữ liệu theo bộ lọc. Phase 13 dùng cùng cơ chế đọc cho lịch 60 giây.
+
+#### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
+
+- **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/order-operations.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
+- **Vitest và API** — Kiểm thử API bằng đơn nhiều trang, trạng thái hợp lệ và không hợp lệ, quyền Customer, bỏ qua cập nhật cũ, chặn thay giá sau chốt. Chạy lại ca giá Phase 9 và so cả giao diện quản trị.
+- **Phó Admin** tìm đơn bằng số liên hệ giả, mô phỏng xác nhận qua điện thoại hoặc Zalo. **Admin chính** bấm Làm mới, xem tổng và hoàn thành đơn.
+- **Admin chính** hủy một đơn khác và mở lại để xác nhận lịch sử còn nguyên. **Customer** không thấy danh sách đơn quản trị. Kiểm tra hai người thao tác cùng lúc không làm mất thay đổi.
+
+#### 5) Bảng ghi nhận kết quả test
+
+| Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+
+#### 6) Điều kiện qua Phase (Stop Gate)
+
+100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 11.**
+
+<a id="phase-11"></a>
+
+### Phase 11 — Đặt làm riêng và tạo phiếu hỗ trợ
+
+#### 1) Mục tiêu & mã yêu cầu liên kết
+
+**Liên kết** — A01, A03, C02, E01, F01, F02 · Mục 5.c, 6.2(3).
+
+Khách gửi được hai loại yêu cầu, có mã riêng, liên kết theo dõi và danh sách của mình ngay trong P0.
+
+#### 2) Phạm vi file/module dự kiến tạo hoặc sửa
+
+- Thêm `requests` và khóa chủ sở hữu trong `server/db/schema.ts`, `drizzle/`. Tạo `server/requests/ownership.ts`, `netlify/functions/requests.ts`, `web/src/pages/CustomRequest.tsx`, `web/src/pages/Support.tsx` và `web/src/pages/MyRequests.tsx`.
+- Cập nhật `web/src/pages/Account.tsx`, `web/src/components/ProductDetail.tsx`, điều hướng và URL trở về sau đăng nhập.
+- Kiểm thử tự động tại `tests/request-intake.test.ts`.
+
+#### 3) Các bước triển khai cụ thể
+
+- [ ] Viết ca hai loại phiếu cùng một chủ và yêu cầu bị gửi hai lần. Dùng ID từ phiên để gắn chủ. Email liên hệ chỉ phục vụ trao đổi.
+- [ ] Biểu mẫu đặt làm riêng nhận tên sản phẩm, 1–999 đơn vị, mô tả và liên kết mẫu tùy chọn. Chỉ chấp nhận liên kết HTTP hoặc HTTPS hợp lệ.
+- [ ] Tạo hướng dẫn nhanh và form hỗ trợ đủ điện tử, bài thực hành, đồ án, thông tin và giá sản phẩm. Kết nối nút hỏi báo giá với tên sản phẩm có sẵn.
+- [ ] Trả mã theo từng loại, ví dụ `YC-0001` hoặc `HT-0002` cùng liên kết. Giữ nội dung hợp lệ nếu gặp lỗi. Lần gửi lại cùng khóa trả đúng kết quả đã lưu.
+- [ ] Đưa cả hai loại vào “Yêu cầu của tôi”. Mở liên kết sau đăng nhập phải kiểm tra lại chủ trước khi hiển thị. Khách không có polling 60 giây.
+
+#### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
+
+- **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/request-intake.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
+- **Vitest và API** — Kiểm tra dữ liệu thiếu, số lượng ngoài giới hạn, tham chiếu không hợp lệ, nhập email khác, trùng lần gửi và danh sách theo chủ. Hai loại lưu đúng trạng thái NEW. Liên kết sai hay không thuộc chủ không tiết lộ nội dung.
+- **Customer A** gửi yêu cầu số lượng 2 có ảnh mẫu dạng liên kết và phiếu hỏi giá từ cửa hàng. Kiểm tra hai mã, dữ liệu và URL theo dõi đúng loại trong tài khoản.
+- **Guest** mở liên kết được yêu cầu đăng nhập. Đăng nhập **A** mở đúng phiếu. **B** không thấy phiếu này trong danh sách hay ở cùng URL. Phase 12 kiểm tra tiếp quyền nhắn tin và xóa.
+
+#### 5) Bảng ghi nhận kết quả test
+
+| Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+
+#### 6) Điều kiện qua Phase (Stop Gate)
+
+100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 12.**
+
+<a id="phase-12"></a>
+
+### Phase 12 — Trao đổi, trạng thái và xóa phiếu
+
+#### 1) Mục tiêu & mã yêu cầu liên kết
+
+**Liên kết** — E02, F03, G03 · Mục 4, 5.c, 6.2(3).
+
+Nghiệm thu dứt điểm lỗi thứ ba. Mỗi hội thoại chỉ mở cho chủ phiếu và nhân sự còn quyền. Chỉ Admin chính được xóa.
+
+#### 2) Phạm vi file/module dự kiến tạo hoặc sửa
+
+- Thêm `messages`, trạng thái, phiên bản và `deleted_at` trong `server/db/schema.ts`, `drizzle/`. Mở rộng `server/requests/ownership.ts`.
+- Tạo `netlify/functions/messages.ts`, `netlify/functions/admin-requests.ts`, `web/src/components/RequestThread.tsx` và `web/src/admin/Requests.tsx`. Nối `web/src/pages/MyRequests.tsx`.
+- Kiểm thử tự động tại `tests/thread-owner.test.ts`.
+
+#### 3) Các bước triển khai cụ thể
+
+- [ ] Viết ca kiểm tra cả CUSTOM và SUPPORT với Guest, hai khách độc lập, Phó Admin và Admin chính. Dùng lại một quy tắc truy cập cho danh sách, chi tiết và gửi tin.
+- [ ] Kiểm tra chủ hoặc quyền quản trị, phiên và tình trạng chưa xóa tại mỗi lượt đọc và ghi. Tác giả lấy từ phiên. Chống gửi trùng và giữ thứ tự tin.
+- [ ] Bổ sung lọc theo loại và trạng thái, lịch sử hai chiều. Phản hồi đầu của CLB chuyển sang đang trao đổi. Cho hoàn tất và mở lại khi khách nhắn tiếp.
+- [ ] Dành nút xóa và API xóa riêng cho Admin chính. Hiện mã và hậu quả, cho hủy. Kiểm tra lại quyền và phiên bản khi xác nhận. Xóa mềm bằng `deleted_at` và chặn liên kết cũ.
+- [ ] Xử lý phiếu bị xóa hoặc tài khoản vừa mất quyền từ một tab khác. Không khôi phục dữ liệu đã thu hồi khi đồng bộ.
+
+#### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
+
+- **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/thread-owner.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
+- **Vitest và API** — Chạy kiểm tra đọc, nhắn, đổi trạng thái và xóa cho cả hai loại. Ma trận gồm chủ, người khác, Guest, Phó Admin, người bị thu hồi quyền và Admin chính. Phó Admin gọi API xóa bị từ chối. Phiếu đã xóa không nhận thêm tin hoặc lộ tiêu đề.
+- **Mục 6.2(3) · A** tạo cả YC và HT. **Guest** bị yêu cầu đăng nhập. **B** có liên kết nhưng không đọc hoặc gửi được. **A** đọc và nhắn qua cả danh sách lẫn liên kết.
+- **Phó Admin** nhận, phản hồi và đổi trạng thái. Kiểm tra gửi tiếp sau hoàn tất. Không có nút xóa, API từ chối xóa. Sau khi **Admin chính** thu hồi quyền, tab cũ của Phó Admin không thể đọc hoặc nhắn tiếp trong phiếu của A.
+- **Admin chính** thử hủy hộp thoại rồi xác nhận xóa đúng mã. Cả danh sách, liên kết và tab đang mở đều bị chặn ở lần đọc hoặc gửi tiếp. Không có tin mới được ghi.
+
+#### 5) Bảng ghi nhận kết quả test
+
+| Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+
+#### 6) Điều kiện qua Phase (Stop Gate)
+
+100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 13.**
+
+<a id="phase-13"></a>
+
+### Phase 13 — Làm mới, polling 60 giây và thông báo
+
+#### 1) Mục tiêu & mã yêu cầu liên kết
+
+**Liên kết** — G04, G01, G03 · Mục 2.4, 5.b–5.c, 6.3.
+
+Đơn và phiếu mới xuất hiện trên trang quản trị theo lịch đã chốt, không giữ kết nối dài hay tiêu tài nguyên ở nền.
+
+#### 2) Phạm vi file/module dự kiến tạo hoặc sửa
+
+- Tạo `notifications` và chỉ mục theo mốc thay đổi trong `server/db/schema.ts`, `drizzle/`. Tạo `netlify/functions/admin-changes.ts`, `web/src/admin/useAdminPolling.ts` và `web/src/admin/NotificationToggle.tsx`.
+- Cập nhật thao tác ghi đơn, yêu cầu, tin nhắn, `web/src/admin/Orders.tsx` và `web/src/admin/Requests.tsx`.
+- Kiểm thử tự động tại `tests/admin-poll.test.ts`.
+
+#### 3) Các bước triển khai cụ thể
+
+- [ ] Viết kiểm thử bằng đồng hồ giả cho mốc 0, 59, 60 và 120 giây, khi ẩn tab, mất mạng, quay lại và đăng xuất.
+- [ ] Ghi mốc thay đổi cùng giao dịch. API xác minh quyền hiện hành, trả phần đã đổi sau mốc gần nhất. Phản hồi không đổi phải nhỏ. Xử lý được nhiều thay đổi cùng thời điểm, gồm cả xóa phiếu.
+- [ ] Tải một lần khi vào trang. Chỉ đặt một lịch 60 giây/lần nếu đang ở trang Admin, tab hiển thị, có mạng và phiên có quyền. **Làm mới** đồng bộ ngay và đặt lại chu kỳ. Không có Neon Realtime Beta, SSE hay lịch nền trên trang khách.
+- [ ] Hủy lịch khi ẩn, mất mạng, rời trang hoặc hết quyền. Khi trở lại, hợp nhất các sự kiện thành một lượt đồng bộ, không chồng yêu cầu. Lỗi giữ mốc cũ, báo giờ đồng bộ cuối. Không lặp thông báo đã nhận.
+- [ ] Cho người trực chủ động bật thông báo trình duyệt. Từ chối hoặc thiếu hỗ trợ vẫn hiện cảnh báo trong trang. Không đưa thông tin cá nhân vào thông báo.
+
+#### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
+
+- **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/admin-poll.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
+- **Vitest và API** — Sau lần đầu, trước giây 60 không có truy vấn định kỳ, đến giây 60 có đúng một. Qua 120 giây ẩn hoặc offline có 0 lần gọi mới. Quay lại chỉ đồng bộ một lần. Kiểm tra chu kỳ sau bấm tay, đáp ứng chậm, thu hồi quyền, lấy bù sau lỗi và loại trùng.
+- **Admin chính** mở tab hiển thị. **A** tạo đơn và phiếu. Chờ một chu kỳ, ghi thời gian nhận. **Phó Admin** bấm Làm mới để thấy thay đổi ngay và kiểm tra bộ lọc còn nguyên.
+- Ẩn tab và thử mất mạng trên **Phó Admin** trong hai chu kỳ. Quan sát mạng, quay lại và kiểm tra đủ dữ liệu không trùng. Thử cấp và từ chối quyền thông báo. **Customer** ở trang theo dõi không gọi API polling quản trị.
+
+#### 5) Bảng ghi nhận kết quả test
+
+| Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+
+#### 6) Điều kiện qua Phase (Stop Gate)
+
+100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 14.**
+
+<a id="phase-14"></a>
+
+### Phase 14 — Sao lưu, phục hồi và duyệt bản P0 trên Preview
+
+#### 1) Mục tiêu & mã yêu cầu liên kết
+
+**Liên kết** — A01–A03, B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 · Mục 6.2–6.5.
+
+Chốt phiên bản P0 để kiểm thử cùng bằng chứng trước phát hành. Phase này dừng ở bản xem trước và chưa gộp nhánh.
+
+#### 2) Phạm vi file/module dự kiến tạo hoặc sửa
+
+- Dự kiến tạo `scripts/backup.ts`, `scripts/verify-backup.ts`, `tests/e2e/p0.spec.ts`, `tests/e2e/p0-online.spec.ts` và `tests/p0-online.test.ts`. Rà soát cấu hình Netlify, kết nối Neon và quyền của tài khoản vận hành.
+- Dùng kho lưu sao lưu riêng ngoài Git. Ghi thông tin kiểm tra đã che dữ liệu trong bảng Phase này, không đính kèm bản dump.
+- Kiểm thử tự động tại `tests/p0-restore.test.ts`.
+
+#### 3) Các bước triển khai cụ thể
+
+- [ ] Viết kiểm thử phát hiện bản thiếu ảnh, sai mã kiểm tra, mất chủ phiếu hoặc sai tổng. Chạy diễn tập ở nơi biệt lập, không phục hồi đè bản đang chạy.
+- [ ] Thiết lập lịch, người chịu trách nhiệm và người đối soát theo quy trình dưới đây. Tạo bản sao SQL và tệp ảnh từ đúng cùng một mốc thử, mã hóa và kiểm tra tính toàn vẹn.
+- [ ] Khôi phục sang database rỗng và kho ảnh thử riêng. Đối chiếu số lượng, quyền, liên kết, tổng tiền, PDF, ảnh, hội thoại và các mốc đồng bộ.
+- [ ] Chạy toàn bộ hồi quy P0 trên Deploy Preview ứng với đúng commit dự kiến phát hành. Lưu bằng chứng ba ca mục 6.2, quyền xóa phiếu, lịch polling và kiểm thử trên điện thoại. Chuẩn bị và chạy thử bộ kiểm tra sau phát hành của Phase 15 ngay ở Preview.
+- [ ] Hoàn thành phần trước khi gộp của checklist Go-Live P0. Nếu có sửa, kiểm tra lại đúng commit mới. Trình chủ dự án kết quả và phương án quay lui, chờ phê duyệt phát hành riêng.
+
+#### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
+
+- **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/p0-restore.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
+- **Vitest và API** — Chạy toàn bộ Vitest, API và `npm run test:e2e -- tests/e2e/p0.spec.ts`. Bản tốt phục hồi thành công, bản hỏng bị phát hiện. Ba lỗi 6.2 không tái xuất. Kiểm chứng cache WebP, phân trang và không phát sinh truy vấn khi tab Admin bị ẩn.
+- **Guest, hai Customer, Admin và Phó Admin** chạy lại hành trình đặt hàng, nhận PDF, hai loại phiếu và kiểm tra quyền. Chụp bằng chứng đã che thông tin ở 320, 390, 768 và 1366 px.
+- **Người vận hành và Admin chính** đối soát bản phục hồi, kiểm tra tài khoản thử, phông PDF, số đơn, giá và danh sách ảnh. **Chủ dự án** đối chiếu URL Preview, mã commit và bảng kết quả trước khi quyết định cho gộp.
+
+#### 5) Bảng ghi nhận kết quả test
+
+| Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+
+#### 6) Điều kiện qua Phase (Stop Gate)
+
+100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt Phase 14 và cho phép phát hành trước khi sang Phase 15.** Chưa được gộp nhánh.
+
+<a id="phase-15"></a>
+
+### Phase 15 — Phát hành P0 và xác nhận chạy ổn định
+
+#### 1) Mục tiêu & mã yêu cầu liên kết
+
+**Liên kết** — A01–A03, B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 · Mục 1.2, 2.4, 6.2–6.5 và 7.
+
+Đưa P0 lên Netlify sau khi được duyệt, kiểm tra vận hành bằng dữ liệu mẫu và lấy xác nhận ổn định trước P1.
+
+#### 2) Phạm vi file/module dự kiến tạo hoặc sửa
+
+- Đối chiếu `netlify.toml`, `.env.example`, `drizzle/`, `scripts/seed-demo.ts` và `scripts/initial-admin.ts` với bản đã duyệt. Dùng lại `tests/e2e/p0-online.spec.ts` từ Phase 14. Phase này chỉ cấu hình vận hành và kiểm tra, không thêm tệp nguồn.
+- Thao tác ở kho GitHub mới, Netlify và Neon của bản P0. Không chỉnh mã trực tiếp trên `main`.
+- Dùng lại bộ kiểm tra đã duyệt ở Phase 14 tại `tests/p0-online.test.ts`.
+
+#### 3) Các bước triển khai cụ thể
+
+- [ ] Xác nhận chủ dự án duyệt rõ việc phát hành, kiểm tra lại checklist và commit Phase 14. Nếu khác commit, quay lại Preview để kiểm thử, không gộp khi còn sai lệch.
+- [ ] Chuẩn bị môi trường phát hành P0 sạch, riêng với Preview. Kiểm tra URL tin cậy Neon Auth, tải mẫu, khởi tạo Admin chính một lần và chạy kiểm tra sẵn sàng. Chỉ sau đó gộp PR `develop` vào `main` của kho mới theo duyệt.
+- [ ] Xác nhận Netlify phát hành đúng bản, HTTPS, dấu hiệu dữ liệu mẫu và khả năng truy cập khi máy lập trình tắt. Ghi URL thật, commit, thời gian và trạng thái triển khai.
+- [ ] Chạy phần sau phát hành của checklist Go-Live. Kiểm tra từ phiên mới, mạng khác, sau khi database nghỉ và lúc kết nối lại. Đối chiếu dữ liệu bảo toàn bằng lần triển khai lại đã kiểm tra ở Preview, tránh phát hành thừa.
+- [ ] Đo logs lỗi, số lượt API, credits, CU-giờ và egress qua các ca sử dụng mẫu, khoảng không hoạt động và lần sao lưu theo lịch. Lỗi nghiêm trọng phải xử lý theo phương án sự cố, không tiếp nhận đơn thật.
+- [ ] Gửi báo cáo vận hành thực tế. P1 chưa được khởi động nếu chủ dự án chưa xác nhận P0 online ổn định và cho phép sang Phase 16.
+
+#### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
+
+- **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/p0-online.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
+- **Vitest và API** — Chạy lại bộ Vitest/API trên môi trường thử từ đúng phiên bản phát hành. Dùng `npm run test:e2e -- tests/e2e/p0-online.spec.ts` với dữ liệu mẫu kiểm soát trên URL P0. Không chạy thao tác xóa dữ liệu hàng loạt hoặc phục hồi trên môi trường đang phục vụ.
+- **Guest** mở HTTPS từ điện thoại. **A và B** thử đăng ký, đổi phiên, đặt đơn, nhận PDF và mở phiếu. **Admin và Phó Admin** thấy đúng dữ liệu qua Làm mới và chu kỳ tự động. Xác nhận Phó Admin không xóa phiếu hay xem danh sách khách.
+- **Người vận hành** kiểm tra dữ liệu còn sau khi trở lại, sao lưu thành công, không có lỗi chặn luồng hoặc vượt hạn mức. **Chủ dự án** duyệt kết quả ổn định và quyết định riêng việc bắt đầu P1.
+
+#### 5) Bảng ghi nhận kết quả test
+
+| Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+
+#### 6) Điều kiện qua Phase (Stop Gate)
+
+100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án xác nhận P0 online ổn định và duyệt trước khi sang Phase 16 (P1).**
+
+## Chi tiết các Phase P1
+
+<a id="phase-16"></a>
+
+### Phase 16 — Nhật ký và giao diện cấp quyền Phó Admin
+
+#### 1) Mục tiêu & mã yêu cầu liên kết
+
+**Liên kết** — G10, G11 · Mục 4, 5.a, 6.2(3), 6.3.
+
+Sau khi P0 chạy ổn định và được duyệt, đưa thao tác quản lý Phó Admin lên giao diện của Admin chính và ghi nhận các thay đổi quan trọng.
+
+#### 2) Phạm vi file/module dự kiến tạo hoặc sửa
+
+- Bổ sung `audit_logs` vào `server/db/schema.ts` và `drizzle/`. Tạo `server/audit/write.ts`, `netlify/functions/admin-roles.ts`, `netlify/functions/admin-audit.ts`, `web/src/admin/Roles.tsx` và `web/src/admin/Audit.tsx`.
+- Cập nhật `server/auth/roles.ts`, `web/src/admin/useAdminPolling.ts` và các nghiệp vụ ghi đã có. Giữ nguyên cách khởi tạo một lần ở P0.
+- Kiểm thử tự động tại `tests/roles-audit.test.ts`.
+
+#### 3) Các bước triển khai cụ thể
+
+- [ ] Kiểm tra biên bản chủ dự án đã duyệt P0 ổn định. Tiếp tục làm trên `develop` của kho mới, dùng Preview riêng cho P1.
+- [ ] Viết kiểm tra không thể cấp quyền cho chính mình, thay quyền Admin cuối cùng, cấp cho danh tính chưa đối chiếu hoặc cho Phó Admin xem nhật ký.
+- [ ] Ghi nhật ký cùng thao tác đổi giá, trạng thái, xóa phiếu, thay đổi quyền và công bố nội dung. Giới hạn trường lưu để loại mật khẩu, mã phiên, mã theo dõi và toàn văn tin nhắn.
+- [ ] Tạo giao diện chọn tài khoản, hiển thị vai trò hiện tại, yêu cầu xác nhận cấp/thu hồi. Dùng cùng quy tắc phía máy chủ ở Phase 4. Không cấp quyền khi sửa hồ sơ CLB.
+- [ ] Bổ sung lọc nhật ký theo người, thời gian và thao tác. Chỉ cho Admin chính đọc. Không có chức năng tự sửa hoặc xóa nhật ký.
+
+#### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
+
+- **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/roles-audit.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
+- **Vitest và API** — Kiểm thử quyền theo phiên hiện hành, thay đổi đồng thời, từ chối người không đủ quyền và bảo toàn quyền Admin cuối cùng. Đối chiếu mỗi thao tác thành công với đúng một nhật ký đã loại dữ liệu nhạy cảm. Chạy lại ca thu hồi ở Phase 12.
+- **Admin chính** cấp quyền cho một Customer đã xác minh. Người đó xử lý một phiếu mẫu. Thu hồi quyền khi tab vẫn mở, kiểm tra lần gọi kế tiếp bị chặn, polling dừng và dữ liệu quản trị bị gỡ.
+- **Phó Admin** không thể cấp quyền, xem nhật ký hoặc xóa phiếu. **Admin chính** tra được người thực hiện, hành động và thời điểm, không thấy bí mật.
+
+#### 5) Bảng ghi nhận kết quả test
+
+| Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+
+#### 6) Điều kiện qua Phase (Stop Gate)
+
+100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 17.**
+
+<a id="phase-17"></a>
+
+### Phase 17 — Quản lý danh mục
+
+#### 1) Mục tiêu & mã yêu cầu liên kết
+
+**Liên kết** — G07, C01, G02 · Mục 4, 5.d.
+
+Admin chính sửa danh mục độc lập với sản phẩm và giữ nguyên lịch sử các đơn đã tạo.
+
+#### 2) Phạm vi file/module dự kiến tạo hoặc sửa
+
+- Tạo `netlify/functions/admin-categories.ts`, `server/catalog/categories.ts` và `web/src/admin/Categories.tsx`.
+- Cập nhật `web/src/admin/ProductForm.tsx`, `server/catalog/read.ts`, `web/src/pages/Shop.tsx` và `server/audit/write.ts`.
+- Kiểm thử tự động tại `tests/categories.test.ts`.
+
+#### 3) Các bước triển khai cụ thể
+
+- [ ] Viết ca danh mục trống, còn hàng đang bán, bị sửa đồng thời và người không đủ quyền.
+- [ ] Cho Admin chính thêm tên, sửa, sắp xếp, ẩn hoặc hiện. Kiểm tra dữ liệu hợp lệ và phiên bản khi lưu.
+- [ ] Nếu còn hàng đang bán, yêu cầu chuyển hàng hoặc xác nhận ẩn cùng danh mục. Áp dụng trong một giao dịch. Không sửa đơn cũ.
+- [ ] Cập nhật tùy chọn khi chỉnh sản phẩm, bộ lọc cửa hàng và nhật ký ở lần đọc sau.
+
+#### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
+
+- **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/categories.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
+- **Vitest và API** — Kiểm tra quyền đọc công khai sau đăng nhập khác quyền ghi danh mục. Xác nhận không có sản phẩm bị bỏ liên kết, giao dịch bị hủy không thay đổi dữ liệu và giá lịch sử giữ nguyên.
+- **Admin chính** tạo, đổi thứ tự, thử ẩn một nhóm đang có hàng, hủy rồi xác nhận phương án chuyển hàng. **Customer** thấy đúng bộ lọc mới khi tải lại.
+- **Phó Admin** chỉ chọn danh mục có sẵn khi sửa sản phẩm. API từ chối thêm, sửa hoặc ẩn danh mục. Nhật ký ghi đúng thay đổi của Admin.
+
+#### 5) Bảng ghi nhận kết quả test
+
+| Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+
+#### 6) Điều kiện qua Phase (Stop Gate)
+
+100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 18.**
+
+<a id="phase-18"></a>
+
+### Phase 18 — Thành viên CLB, thành tích và liên hệ
+
+#### 1) Mục tiêu & mã yêu cầu liên kết
+
+**Liên kết** — B04, G08, G09 · Mục 3.b, 5.d, quyết định 4 ở Mục 7.
+
+Ban Chủ nhiệm cập nhật hồ sơ, ảnh, thành tích và nơi nhận hàng qua tài khoản Admin chính, không sửa mã.
+
+#### 2) Phạm vi file/module dự kiến tạo hoặc sửa
+
+- Tạo `netlify/functions/admin-members.ts`, `netlify/functions/admin-settings.ts`, `web/src/admin/Members.tsx` và `web/src/admin/Settings.tsx`.
+- Cập nhật `server/storage/images.ts`, `netlify/functions/club.ts`, `web/src/pages/Home.tsx`, `web/src/layout/Header.tsx` và `web/src/pages/Checkout.tsx`.
+- Kiểm thử tự động tại `tests/club-editor.test.ts`.
+
+#### 3) Các bước triển khai cụ thể
+
+- [ ] Viết ca ẩn hồ sơ, nội dung dài, đổi ảnh thất bại, chuyển nhóm và thay địa chỉ sau khi đã có đơn.
+- [ ] Cho Admin chính chỉnh sửa, sắp thứ tự, xem trước và công bố hồ sơ. Cho thêm hoặc gỡ thành tích. Đồng bộ trạng thái thẻ với danh sách tên trong sơ đồ.
+- [ ] Dùng lại quy tắc WebP, khóa phiên bản, ảnh thay thế và quyền xem. Ghi nhật ký thay đổi.
+- [ ] Cập nhật giới thiệu, liên hệ và địa điểm nhận hàng tại một nguồn. Lần đọc mới lấy cấu hình mới. Đơn đã chốt giữ địa điểm cũ.
+- [ ] Diễn tập thay ảnh Phó CLB, hai mục thành tích Mentor và số liên hệ bằng dữ liệu thử. Nội dung thật do Admin chính cập nhật trước mở bán.
+
+#### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
+
+- **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/club-editor.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
+- **Vitest và API** — Kiểm tra quyền Admin ở tất cả thao tác quản lý thành viên và liên hệ, thứ tự nhóm, hồ sơ ẩn không có liên kết, kiểm tra khóa ảnh mới và giữ ảnh cũ khi ghi lỗi. Chức vụ CLB không làm thay đổi quyền tài khoản.
+- **Admin chính** sửa một hồ sơ, thành tích và nơi nhận. **Customer** xem nội dung mới ở trang chủ, liên hệ và bước nhận hàng. Kiểm tra PDF đơn cũ giữ nguyên.
+- **Phó Admin** không thấy trình chỉnh sửa và không thể thay nội dung qua API. **Ban Chủ nhiệm** kiểm tra bằng điện thoại và máy tính, xác nhận Mentor luôn ở trước.
+
+#### 5) Bảng ghi nhận kết quả test
+
+| Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+
+#### 6) Điều kiện qua Phase (Stop Gate)
+
+100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 19.**
+
+<a id="phase-19"></a>
+
+### Phase 19 — Hồ sơ cá nhân và khôi phục mật khẩu
+
+#### 1) Mục tiêu & mã yêu cầu liên kết
+
+**Liên kết** — A04, A05 · Mục 2.5, 5.a, 6.2(1).
+
+Khách tự cập nhật thông tin mặc định, đổi hoặc đặt lại mật khẩu. Xác nhận quy trình gửi thư trước khi phục vụ người thật.
+
+#### 2) Phạm vi file/module dự kiến tạo hoặc sửa
+
+- Cập nhật `netlify/functions/me.ts`, `web/src/auth/client.ts` và `web/src/pages/Account.tsx`. Tạo `web/src/pages/PasswordRecovery.tsx` và `web/src/pages/ResetPassword.tsx`.
+- Kiểm tra cấu hình gửi thư, miền tin cậy và thu hồi phiên ở Neon Auth theo từng môi trường. Không lưu thông tin đăng nhập SMTP trong Git.
+- Kiểm thử tự động tại `tests/profile-recovery.test.ts`.
+
+#### 3) Các bước triển khai cụ thể
+
+- [ ] Viết kiểm tra email không tồn tại, liên kết đã dùng hay hết hạn, lỗi gửi thư và trường hợp đổi tài khoản trên cùng thiết bị.
+- [ ] Cho cập nhật tên, số điện thoại, địa chỉ mặc định và xóa thông tin mặc định. Chỉ cho người sở hữu thao tác. Dùng để điền đơn mới, giữ nguyên các đơn cũ.
+- [ ] Cấu hình môi trường thử để kiểm tra gửi, nhận, gửi lại mã hoặc liên kết theo bảng email. Xác minh địa chỉ gửi, URL quay về, hạn mức và hành vi nếu nhà cung cấp từ chối.
+- [ ] Xử lý quên mật khẩu bằng thông báo chung, đặt lại qua liên kết một lần và đổi mật khẩu khi đang đăng nhập. Bật thu hồi phiên khi đặt lại. Yêu cầu đăng nhập lại.
+- [ ] Kiểm tra cả luồng email được bật và luồng đăng ký demo độc lập email. Không tự bỏ qua bước xác minh thật khi có sự cố.
+
+#### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
+
+- **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/profile-recovery.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
+- **Vitest và API** — Thử hồ sơ không thuộc tài khoản, email sai, token không hợp lệ, hết hạn, đã dùng, phiên cũ sau đặt lại và trường hợp thư gửi lỗi. Kiểm tra không lộ tài khoản hay mã khôi phục ở URL báo cáo và log ứng dụng. Chạy lại mục 6.2(1).
+- **Customer A** sửa địa chỉ và tạo đơn mới. Đơn cũ giữ nguyên địa chỉ. **B** không tìm thấy thông tin A ở tài khoản hay lúc nhận hàng.
+- **Guest** thử khôi phục bằng hộp thư kiểm thử được kiểm soát. Kiểm tra nhận thư thực, đặt mật khẩu mới và đăng nhập lại. Mở liên kết lần hai bị từ chối. **A** kiểm tra phiên cũ đã kết thúc.
+
+#### 5) Bảng ghi nhận kết quả test
+
+| Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+
+#### 6) Điều kiện qua Phase (Stop Gate)
+
+100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 20.**
+
+<a id="phase-20"></a>
+
+### Phase 20 — Tài khoản đa thiết bị, lịch sử đơn và tải lại PDF
+
+#### 1) Mục tiêu & mã yêu cầu liên kết
+
+**Liên kết** — A06, C06, D05 · Mục 5.b, 6.2(1)–(2).
+
+Khách dùng thiết bị thứ hai để tiếp tục mua sắm, đọc yêu cầu, xem lịch sử và nhận lại đúng phiếu đã chốt.
+
+#### 2) Phạm vi file/module dự kiến tạo hoặc sửa
+
+- Tạo `web/src/pages/MyOrders.tsx` và `web/src/pages/MyOrderDetail.tsx`. Mở rộng `netlify/functions/orders.ts` và `web/src/pages/Account.tsx`.
+- Cập nhật `netlify/functions/cart.ts`, `netlify/functions/favorites.ts`, `web/src/components/CartDrawer.tsx` và `web/src/orders/receipt.ts`.
+- Kiểm thử tự động tại `tests/customer-history.test.ts`.
+
+#### 3) Các bước triển khai cụ thể
+
+- [ ] Viết ca hai thiết bị cập nhật cùng giỏ, tải PDF sau đổi giá hoặc ẩn sản phẩm, thử đọc đơn khác chủ.
+- [ ] Tổ chức “Đơn hàng của tôi”, “Yêu thích” và “Yêu cầu của tôi” trong tài khoản. Phân trang theo chủ và ưu tiên dữ liệu mới nhất. Có trạng thái trống.
+- [ ] Lấy phiên bản giỏ và yêu thích từ máy chủ khi đăng nhập hay quay lại trang. Phát hiện thay đổi đồng thời và cho khách đối chiếu trước khi ghi đè. Không chạy polling trên trang khách.
+- [ ] Lịch sử hiển thị mã, ngày, tiền và trạng thái. Dùng lại dữ liệu đơn đã chốt và bộ tạo PDF ở Phase 9. Lỗi tải chỉ thử lại thao tác tải.
+
+#### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
+
+- **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/customer-history.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
+- **Vitest và API** — Kiểm tra giới hạn theo chủ ở danh sách, chi tiết và dữ liệu cấp cho PDF. Chạy các ca 6.2(1) và 6.2(2) với phiên thứ hai, kiểm tra chống ghi đè và không sinh đơn khi tải lại.
+- **Customer A** thêm hàng và yêu thích trên máy tính, đăng nhập điện thoại, kiểm tra và cập nhật. Quay lại máy tính để thấy bản mới. **B** trên cùng máy chỉ thấy dữ liệu B.
+- **Phó Admin** đổi giá hoặc ẩn mặt hàng sau ca 120.000 ₫ → 160.000 ₫. **A** tải lại PDF trên thiết bị khác, vẫn đúng 160.000 ₫ và cùng mã đơn. **B** bị chặn ở liên kết riêng của A.
+
+#### 5) Bảng ghi nhận kết quả test
+
+| Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+
+#### 6) Điều kiện qua Phase (Stop Gate)
+
+100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 21.**
+
+<a id="phase-21"></a>
+
+### Phase 21 — Dashboard và các bước giao nhận
+
+#### 1) Mục tiêu & mã yêu cầu liên kết
+
+**Liên kết** — G06, D06 · Mục 3.d, 3.g, 4.
+
+Cho người trực mở đúng danh sách việc cần xử lý và cập nhật tiến độ theo hình thức nhận.
+
+#### 2) Phạm vi file/module dự kiến tạo hoặc sửa
+
+- Tạo `netlify/functions/admin-overview.ts` và `web/src/admin/Dashboard.tsx`. Cập nhật `server/orders/status.ts`, `web/src/admin/Orders.tsx`, `web/src/admin/Requests.tsx`, `web/src/admin/useAdminPolling.ts` và `web/src/pages/MyOrderDetail.tsx`.
+- Nếu cần, mở rộng ràng buộc trạng thái trong `server/db/schema.ts` và `drizzle/`, giữ dữ liệu P0.
+- Kiểm thử tự động tại `tests/dashboard-delivery.test.ts`.
+
+#### 3) Các bước triển khai cụ thể
+
+- [ ] Viết kiểm tra số lượng sau đơn mới, tin khách, xóa phiếu và đổi trạng thái. Không đưa tổng khách hàng hay liên kết riêng của Admin chính vào dữ liệu Phó Admin.
+- [ ] Tạo thẻ chờ xác nhận, phiếu mới, chờ CLB trả lời và hàng cần báo giá. Bấm thẻ mở danh sách đã lọc. Tận dụng cùng lịch đồng bộ 60 giây.
+- [ ] Bổ sung PROCESSING sau xác nhận. Giao tận nơi đi qua SHIPPING. Nhận tại CLB đi qua READY_FOR_PICKUP. Chặn nhầm nhánh hoặc thay đổi đơn đã hoàn thành hay hủy.
+- [ ] Đồng bộ nhãn tiến độ trong lịch sử khách, lưu người cập nhật và kiểm tra số liệu khi hai người cùng trực.
+
+#### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
+
+- **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/dashboard-delivery.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
+- **Vitest và API** — So số lượng trên thẻ với truy vấn đã lọc theo vai trò. Phiếu đã xóa không bị tính lại. Kiểm thử tất cả chuyển trạng thái hợp lệ, sai nhánh và dữ liệu P0 có sẵn. Không khởi tạo bộ hẹn giờ thứ hai.
+- **Admin chính và Phó Admin** mở từng thẻ để đối chiếu danh sách. Phó Admin vẫn không xem khách hàng, nhật ký hoặc xóa phiếu.
+- **Customer** có hai đơn khác cách nhận. Nhân sự quản trị xử lý qua hai nhánh. Khách thấy đúng tiến độ khi xem lại. Kiểm tra màn hình nhỏ và trường hợp hai quản trị viên sửa cùng lúc.
+
+#### 5) Bảng ghi nhận kết quả test
+
+| Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+
+#### 6) Điều kiện qua Phase (Stop Gate)
+
+100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 22.**
+
+<a id="phase-22"></a>
+
+### Phase 22 — Nghiệm thu P1 và chuẩn bị mở bán
+
+#### 1) Mục tiêu & mã yêu cầu liên kết
+
+**Liên kết** — A04–A06, B04, C06, D05–D06, G06–G11 · Mục 6.2–6.5, 7.
+
+Xác nhận P1 không làm hỏng P0 và Admin chính có thể chuẩn bị nội dung thật. Nghiệm thu kỹ thuật và quyết định mở bán là hai việc riêng.
+
+#### 2) Phạm vi file/module dự kiến tạo hoặc sửa
+
+- Dự kiến tạo `tests/e2e/p1.spec.ts`. Rà soát `netlify.toml`, `drizzle/`, `scripts/backup.ts`, `scripts/verify-backup.ts`, các màn hình G02 và G06–G11.
+- Thay nội dung thật qua giao diện trong môi trường vận hành được phép. Không ghi thông tin khách, mật khẩu hoặc bản sao dữ liệu vào kho mã.
+- Kiểm thử tự động tại `tests/p1-acceptance.test.ts`.
+
+#### 3) Các bước triển khai cụ thể
+
+- [ ] Chạy hồi quy P0 và P1 trên Preview, đối chiếu 4 vai trò, 3 ca mục 6.2, toàn bộ màn hình di động và hạn mức. Kiểm tra nâng cấp từ cấu trúc P0 cùng phương án quay lui.
+- [ ] Tạo bản sao mới và diễn tập phục hồi riêng. Báo cáo kết quả Preview, dừng chờ duyệt bản phát hành P1 trước bất kỳ lần gộp nào vào `main`.
+- [ ] Chỉ sau duyệt phát hành P1, đối chiếu commit, đưa P1 lên môi trường được phép và kiểm tra lại. Không đưa đơn, tài khoản hoặc phiếu thử vào dữ liệu vận hành thật.
+- [ ] Admin chính đăng nhập, dùng G02, G07, G08 và G09 để thay giá và ảnh thật, bổ sung ảnh Phó CLB và thành tích Mentor, duyệt danh mục, liên hệ, nơi nhận và ghi chú phí. Ẩn nội dung chưa được phép công bố.
+- [ ] Kiểm tra lại kênh gửi email, tài khoản quản trị, sao lưu, hạn mức và liên hệ bàn giao. Trình danh sách nội dung đã duyệt cho chủ dự án. Không tự mở bán hay bắt đầu P2.
+
+#### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
+
+- **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/p1-acceptance.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
+- **Vitest và API** — Chạy toàn bộ Vitest/API cùng `npm run test:e2e -- tests/e2e/p0.spec.ts tests/e2e/p1.spec.ts` trên môi trường thử. Kiểm chứng dữ liệu lịch sử, quyền sau nâng cấp, quy trình tách mẫu và khôi phục. Không đưa minh chứng chứa dữ liệu thật vào Git.
+- **Admin chính và Ban Chủ nhiệm** đối chiếu giá, ảnh, sáu hồ sơ, thành tích, số liên hệ và địa điểm nhận với nội dung đã duyệt. **Phó Admin** thao tác đúng giới hạn.
+- **Guest và hai Customer thử** chạy lại hành trình trên môi trường thử, gồm đăng nhập, cả hai cách nhận, PDF, đặt riêng, hỗ trợ và lịch sử. **Người vận hành** xác nhận dữ liệu thật tách biệt và có bằng chứng khôi phục trước khi xin phép mở bán.
+
+#### 5) Bảng ghi nhận kết quả test
+
+| Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+|  |  |  |  |  |  |
+
+#### 6) Điều kiện qua Phase (Stop Gate)
+
+100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt kết thúc P1.** Không tự mở bán, chuyển sang Phase kế tiếp hoặc triển khai P2.
+
+## Quy trình sao lưu và phục hồi dùng tại Phase 14, 15 và 22
+
+| Thời điểm | Người chịu trách nhiệm và thao tác | Bằng chứng cần giữ |
+|---|---|---|
+| Trước lần phát hành đầu | Chủ dự án chỉ định người thực hiện, người kiểm tra và nơi lưu mã hóa độc lập. Chọn lịch hằng ngày theo giờ Việt Nam, thời gian lưu giữ và kênh báo lỗi. Kiểm tra dung lượng và hạn mức truyền ra. | Lịch thực tế, người phụ trách, phạm vi được truy cập và lần chạy thử đầu. |
+| Hằng ngày và ngay trước thay đổi lớn | Người vận hành dùng [`pg_dump` qua kết nối trực tiếp, không qua pool](https://neon.com/docs/manage/backup-pg-dump) để xuất nhất quán các bảng nghiệp vụ. Ghi phiên bản cấu trúc, thời điểm, môi trường và mốc đối soát. Lưu riêng hướng dẫn khôi phục quyền Neon Auth. | Tệp mã hóa bên ngoài Git, mã kiểm tra, số dòng, số đơn, tổng tiền và số phiếu. Không lưu mật khẩu hoặc mã phiên trong biên bản. |
+| Cùng kỳ với SQL | Chụp danh sách khóa và phiên bản ảnh mà bản SQL tham chiếu. Sao chép ảnh mới hoặc thay đổi, giữ các bản được mốc phục hồi cũ tham chiếu. Đối chiếu tệp, tránh tải lặp toàn bộ kho hết 5 GB egress. | Danh mục phiên bản, số tệp, dung lượng, kết quả kiểm tra toàn vẹn và vị trí bản tốt gần nhất. |
+| Trước lên mạng, trước mở bán và hằng tháng | Khôi phục vào database và kho ảnh thử trống. Kiểm tra liên kết tài khoản, quyền, một PDF, giá trên đơn, một ảnh, một hội thoại và đủ hai loại phiếu. Tách email và thông báo khỏi người thật. | Biên bản so trước/sau, thời gian phục hồi, kết quả đối soát của cả hai người và đường dẫn bằng chứng đã che dữ liệu. |
+| Sao lưu lỗi hoặc có sự cố | Báo người phụ trách, giữ bản tốt, sửa và chạy bù. Khi có rủi ro mất dữ liệu, tạm ngừng ghi, giữ hiện trạng, phục hồi sang môi trường riêng và đối soát giao dịch phát sinh. Chờ chủ dự án duyệt chuyển lại. | Thời gian, dữ liệu ảnh hưởng, mốc phục hồi, sai lệch và quyết định xử lý. |
+
+## Checklist Go-Live P0
+
+**Mốc bắt buộc** — Hoàn tất phần A ở Phase 14 trước khi gộp `develop` vào `main`. Phần B chỉ thực hiện ở Phase 15 sau duyệt phát hành. Phần C là điều kiện để đề nghị bắt đầu P1. Ghi bằng chứng tương ứng vào bảng kiểm thử của Phase 14 và 15. Đánh dấu khi thực sự đã đạt.
+
+### A. Trước khi gộp nhánh · Phase 14
+
+- [ ] Đúng kho GitHub mới, đúng PR `develop` → `main` và commit cần phát hành. Không có đích đẩy về kho cũ. Preview hiển thị đúng bản, chỉ xuất bản thư mục giao diện đã dựng.
+- [ ] Phase 1–13 đã có bảng kiểm thử và duyệt. Toàn bộ kiểm tra tự động, kiểm thử thực tế, hồi quy P0 và khôi phục tại Phase 14 đều đạt trên cùng bản. Không tự ghi PASS cho lần phát hành chưa chạy.
+- [ ] Ba ca **6.2(1), 6.2(2), 6.2(3)** có bằng chứng A/B, đổi giá 120.000đ → 160.000đ với đúng một đơn và PDF, quyền đọc/nhắn YC và HT.
+- [ ] Guest phải đăng nhập. Chỉ Admin chính xem danh sách khách và xóa phiếu sau xác nhận. Phó Admin không xóa được, không quản lý danh mục, thành viên, liên hệ, cấp quyền hay xem nhật ký. Không đưa màn hình P1 vào điều kiện hoàn thành P0.
+- [ ] Kiểm tra đủ bốn vai trò, hai kiểu nhận, giỏ và Mua ngay, PDF tiếng Việt, thử lại sau gián đoạn, đổi trạng thái, xóa phiếu và chặn gửi trùng.
+- [ ] Kiểm tra giao diện màu kem–cam, hồ sơ Mentor trước, thẻ, tìm kiếm, lọc, tuyết, giỏ bên cạnh, điều hướng bàn phím và các chiều rộng 320/390/768/1366 px.
+- [ ] Nút **Làm mới** hoạt động. Mỗi tab quản trị hiển thị và có mạng chỉ có một lịch 60 giây. Ẩn tab, rời trang, mất mạng và mất quyền đều dừng. Quay lại đồng bộ ngay, không trùng. Không có kết nối Realtime, SSE hay lịch nền của khách.
+- [ ] PostgreSQL sạch trên Neon Free, ưu tiên Singapore. Đủ khóa ngoại và chỉ mục, không chuyển SQLite. Cấu hình Auth, API và Storage của Preview tách khỏi môi trường phát hành.
+- [ ] Biến kết nối và quyền máy chủ không lộ qua Git, gói giao diện hoặc log. Đã diễn tập khởi tạo Admin an toàn và gỡ `INITIAL_ADMIN_EMAIL` sau khi dùng. Không dùng mã thiết lập ở console.
+- [ ] Đăng ký demo hoạt động khi chưa có SMTP riêng. Không nâng quyền dựa trên email chưa đối chiếu. URL đăng nhập trở về đúng môi trường.
+- [ ] Ảnh mẫu nén WebP, cache theo phiên bản, quyền đọc và lỗi thay ảnh đã kiểm tra. Khách biết rõ đây là dữ liệu mẫu. Không có quy trình giao hàng thật khi thử.
+- [ ] Kiểm tra hạn mức 300 credits/tháng, 100 CU-giờ/tháng và 5 GB egress/tháng trên tài khoản thực. Đủ ngân sách cho lần phát hành và kiểm thử sau phát hành. Không bật trả phí tự động.
+- [ ] Có bản sao mã hóa và diễn tập khôi phục SQL, tệp ảnh thành công. Đã thử triển khai lại trên Preview để xác nhận đơn, thông tin giá và hội thoại không mất.
+- [ ] Có người trực và phương án quay lui. Xác định bản ổn định tương thích, hoặc phương án tạm dừng nhận dữ liệu nếu chưa có bản trước. Báo cáo kết quả và dừng ở Stop Gate Phase 14.
+
+### B. Phát hành có phê duyệt · Phase 15
+
+- [ ] Ghi nhận chủ dự án đã duyệt Phase 14 và cho phép phát hành đúng commit. Nếu PR đã thay đổi, quay lại Phase 14. Chưa có phê duyệt thì không gộp.
+- [ ] Kiểm tra cấu hình phát hành, dữ liệu mẫu tách biệt và quyền Admin chính. Gộp duy nhất PR được duyệt vào `main` trên kho mới. Theo dõi Netlify và đối chiếu phiên bản, mã triển khai, URL HTTPS.
+- [ ] Thử từ điện thoại và trình duyệt mới khi máy phát triển tắt. Kiểm tra liên kết sâu sau đăng nhập, hồ sơ, ảnh, giá, giỏ, đặt hàng, PDF, cả hai loại phiếu, trả lời và nút Làm mới.
+- [ ] Xác nhận không có thông báo gửi người thật. Kiểm tra phân quyền, mốc cập nhật sau 60 giây, phục hồi sau gián đoạn, đơn và hội thoại đã lưu.
+- [ ] Nếu có sự cố nghiêm trọng, dừng phát hành tiếp, bảo toàn bản ghi, báo chủ dự án và áp dụng phương án quay lui đã duyệt. Không ghi đè database để quay lại giao diện.
+
+### C. Xác nhận ổn định trước P1 · Cuối Phase 15
+
+- [ ] Ghi khoảng quan sát, kết quả khi đang có người dùng, khi tab bị ẩn và khi truy cập lại sau thời gian nghỉ. Không còn lỗi chặn đăng nhập, đặt trùng, sai tiền, sai quyền hay mất dữ liệu.
+- [ ] Có số liệu credits, CU-giờ, egress, nhật ký lỗi đã che dữ liệu và kết quả lần sao lưu định kỳ. Đối chiếu các mốc với ngân sách Free.
+- [ ] Điền bảng kết quả thật, báo cáo URL và trạng thái bản P0. Chờ chủ dự án xác nhận P0 online ổn định và cho phép bắt đầu Phase 16. Việc này không thay thế quyết định mở bán sau khi có dữ liệu thật.
