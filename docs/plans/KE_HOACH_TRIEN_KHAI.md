@@ -1,7 +1,7 @@
 # Kế hoạch triển khai website BTEC IC Club Cần Thơ
 
 **Căn cứ duy nhất về phạm vi** — [Đặc tả sản phẩm hoàn thiện · Bản 1.0 (Đã chốt)](../MO_TA_SAN_PHAM_HOAN_THIEN.md).  
-**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1 đã hoàn thành** (đã duyệt). **Phase 2 đã đạt toàn bộ kiểm thử tự động, Neon Free nhánh `preview` (Singapore) và Netlify Deploy Preview** tại https://deploy-preview-1--btec-ic-club.netlify.app ([PR #1](https://github.com/NCnguyenn/IC-Club/pull/1), `OPEN`, chưa gộp `main`); đang **dừng chờ chủ dự án duyệt Phase 2** trước khi sang Phase 3.
+**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1 và Phase 2 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**; Deploy Preview hoạt động tại https://deploy-preview-1--btec-ic-club.netlify.app ([PR #1](https://github.com/NCnguyenn/IC-Club/pull/1), `OPEN`, chưa gộp `main`). Sẵn sàng bàn giao sang **Phase 3**.
 
 ## Bảng tổng hợp tiến độ các Phase
 
@@ -12,7 +12,7 @@
 | Phase | Kết quả cần bàn giao | Mã yêu cầu chính | Tiến độ | Chủ dự án duyệt |
 |---|---|---|---|---|
 | [Phase 1](#phase-1) | Kho GitHub mới, nhánh `develop` và bộ khung | A01, B01 | Hoàn thành | Đã duyệt (2026-12-17) |
-| [Phase 2](#phase-2) | Deploy Preview và PostgreSQL sạch | A02, B01, B02, C01 | Đạt kiểm thử (chờ duyệt) | Chưa duyệt |
+| [Phase 2](#phase-2) | Deploy Preview và PostgreSQL sạch | A02, B01, B02, C01 | Hoàn thành | Đã duyệt (2026-12-17) |
 | [Phase 3](#phase-3) | Đăng ký, đăng nhập và phiên cá nhân | A01, A02, A03 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 4](#phase-4) | Admin đầu tiên, phân quyền và danh sách khách | A03, G05 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 5](#phase-5) | Trang chủ, hồ sơ CLB và giao diện chung | B01, B02, B03 | Chưa bắt đầu | Chưa duyệt |
@@ -181,6 +181,7 @@ Có môi trường thử riêng trên Netlify và Neon cùng bộ dữ liệu m�
 | 2026-12-17 | Mở PR `develop` → `main` | `gh pr create --base main --head develop` | PASS | `https://github.com/NCnguyenn/IC-Club/pull/1` | Trạng thái OPEN (DO NOT MERGE), sẵn sàng cho Deploy Preview |
 | 2026-12-17 | Deploy Preview trên Netlify (PR #1) | Kiểm tra `gh pr view 1`, mở `https://deploy-preview-1--btec-ic-club.netlify.app/` trên trình duyệt và kiểm tra HTTP `/`, `/api/health` (GET/POST), `/api/does-not-exist`, `/server.js`, `/catalog.js`, `/.env`, `/assets/profile-luong-minh-khang.jpg` | PASS | Commit `c1d32d9`, deploy `6b237c4773d1eb3af053af95` (`SUCCESS`); `GET /api/health` → 200 `{"status":"ok","service":"btec-ic-club"}` (`no-store`); `POST` → 405; `/api/does-not-exist` → 404; `/server.js`, `/catalog.js`, `/.env`, `/assets/profile-*` đều trả SPA HTML 859 B (`hasLeak: false`) | Header `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin` hoạt động; trình duyệt xác nhận chỉ hiện giao diện Guest |
 | 2026-12-17 | Kiểm tra an toàn nhánh `main` / Production | `GET https://btec-ic-club.netlify.app/` & trạng thái PR #1 | PASS | HTTP 404 (`hasDemo: false`); PR #1 trạng thái `OPEN`, `main` giữ nguyên `4686437` | Không xuất bản nhầm thư mục demo cũ, không tốn 15 credits |
+| 2026-12-17 | Chủ dự án xác nhận Deploy Preview & duyệt Phase 2 | Mở `https://deploy-preview-1--btec-ic-club.netlify.app/`, đối chiếu PR #1 (`OPEN`) và biến env Netlify `Deploy Previews` | PASS | Ảnh chụp trực tiếp từ chủ dự án; PR #1 commit `64d6686` (`deploy-preview: SUCCESS`, `Header rules: SUCCESS`, `Redirect rules: SUCCESS`) | Chủ dự án duyệt chốt Phase 2, giữ `@electric-sql/pglite` trong `devDependencies` cho test cục bộ |
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
