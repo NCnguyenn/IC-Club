@@ -130,6 +130,14 @@ Tách dự án khỏi kho khách hàng, chuẩn bị giao diện đăng nhập v
 | 2026-12-17 | UI Guest `320×568` (lần chạy cuối) | Reload `http://127.0.0.1:4173/` với `index-Cuiu1Ukk.css` | PASS | `a76a2ee` — `final_step_18.png`, `html=body=main=304.67px`, `regionBox.x` giữ nguyên `16` | Hết tràn ngang hoàn toàn |
 | 2026-12-17 | Push `main` và `develop` lên kho mới | `git push -u origin main` & `git push -u origin develop` | FAIL (chặn xác thực) | `d97f269` — exit 128, `Cannot prompt because user interactivity has been disabled` | Máy chưa có credential GitHub (`gh` chưa đăng nhập); cần chủ dự án tự push hoặc đăng nhập `gh auth login` |
 | 2026-12-17 | Push `main` và `develop` lên kho mới (lần 2) | `gh auth status`, `git push -u origin main`, `git push -u origin develop`, `git ls-remote --heads origin` | PASS | `main`=`4686437ba8f78dae62b9185ea69f037ac186340f`, `develop`=`d16deca6cc6614ec13fc935e297c4cadd0dfcb55` | Sau khi chủ dự án đăng nhập `NCnguyenn` qua `gh auth login`; exit 0, không push lên kho cũ |
+| 2026-12-17 | Đối chiếu Git | `git status -sb`, `git branch --show-current`, `git remote -v` | PASS | `2cb9921` trước sửa, cây làm việc sạch, `develop` cùng mốc `origin/develop`, `main` ở `4686437` | Chỉ có NCnguyenn/IC-Club cho cả fetch và push. Hai tài liệu được theo dõi, `.env` bị bỏ qua |
+| 2026-12-17 | Kiểm tra bổ sung header trên Preview | GET và POST `/api/health` | FAIL | PR #1 tại `2cb9921`, HTTP 200 và 405 nhưng cả hai thiếu `Referrer-Policy` | Trang HTML có header, phản hồi Function thiếu |
+| 2026-12-17 | TDD RED cho header | `npm run vitest -- tests/foundation.test.ts` | FAIL (kỳ vọng) | Trên nền `2cb9921`, 6 đạt, 3 lỗi GET/HEAD/POST, exit 1 | Handler trực tiếp thiếu nosniff và same-origin |
+| 2026-12-17 | TDD GREEN cho header | `npm run vitest -- tests/foundation.test.ts` | PASS | Bản sửa `server/http.ts` trên nền `2cb9921`, 9/9, exit 0 | GET/HEAD/POST có nosniff, no-store, same-origin. HEAD không trả nội dung |
+| 2026-12-17 | Kiểm tra kiểu | `npm run typecheck` | PASS | Windows, Node 24.15.0, trước và sau sửa header, exit 0 | Không có lỗi |
+| 2026-12-17 | Kiểm tra quy tắc mã | `npm run lint` | PASS | Trước và sau sửa header, exit 0 | Không có lỗi |
+| 2026-12-17 | Dựng giao diện | `npm run build` | PASS | Trước và sau sửa header, exit 0, 3 tệp | Chỉ HTML, CSS, JS của Vite |
+| 2026-12-17 | Hồi quy Phase 1–2 | `npm run vitest` | PASS | `2cb9921` đạt 14/14, sau sửa đạt 17/17, 2 tệp, exit 0 | Gồm 8 ca PostgreSQL trên PGlite |
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
@@ -182,6 +190,8 @@ Có môi trường thử riêng trên Netlify và Neon cùng bộ dữ liệu m�
 | 2026-12-17 | Deploy Preview trên Netlify (PR #1) | Kiểm tra `gh pr view 1`, mở `https://deploy-preview-1--btec-ic-club.netlify.app/` trên trình duyệt và kiểm tra HTTP `/`, `/api/health` (GET/POST), `/api/does-not-exist`, `/server.js`, `/catalog.js`, `/.env`, `/assets/profile-luong-minh-khang.jpg` | PASS | Commit `c1d32d9`, deploy `6b237c4773d1eb3af053af95` (`SUCCESS`); `GET /api/health` → 200 `{"status":"ok","service":"btec-ic-club"}` (`no-store`); `POST` → 405; `/api/does-not-exist` → 404; `/server.js`, `/catalog.js`, `/.env`, `/assets/profile-*` đều trả SPA HTML 859 B (`hasLeak: false`) | Header `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin` hoạt động; trình duyệt xác nhận chỉ hiện giao diện Guest |
 | 2026-12-17 | Kiểm tra an toàn nhánh `main` / Production | `GET https://btec-ic-club.netlify.app/` & trạng thái PR #1 | PASS | HTTP 404 (`hasDemo: false`); PR #1 trạng thái `OPEN`, `main` giữ nguyên `4686437` | Không xuất bản nhầm thư mục demo cũ, không tốn 15 credits |
 | 2026-12-17 | Chủ dự án xác nhận Deploy Preview & duyệt Phase 2 | Mở `https://deploy-preview-1--btec-ic-club.netlify.app/`, đối chiếu PR #1 (`OPEN`) và biến env Netlify `Deploy Previews` | PASS | Ảnh chụp trực tiếp từ chủ dự án; PR #1 commit `64d6686` (`deploy-preview: SUCCESS`, `Header rules: SUCCESS`, `Redirect rules: SUCCESS`) | Chủ dự án duyệt chốt Phase 2, giữ `@electric-sql/pglite` trong `devDependencies` cho test cục bộ |
+| 2026-12-17 | Kiểm tra độc lập nhánh Preview | `gh pr view 1` và HTTP trên URL PR | PASS | `2cb9921`, PR OPEN, Netlify SUCCESS. GET / 200, health GET 200 chỉ status và service, POST 405, API chưa tồn tại 404 | `/server.js`, `/catalog.js`, `/.env` và ảnh chân dung trả cùng HTML như /, không lộ nội dung tệp. Thiếu header Function ghi riêng ở Phase 1 |
+| 2026-12-17 | Đối chiếu Neon Preview | SELECT chỉ đọc số lượng và giá mẫu | PASS | `2cb9921`, roles 3, users 0, members 6, achievements 7, settings 13, categories 4, products 10, product_images 10 | ESP32 125.000 ₫, phiên bản giá 1. Không chạy lại migration hoặc seed trên Neon |
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 

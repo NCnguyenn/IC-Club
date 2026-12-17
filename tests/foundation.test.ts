@@ -56,7 +56,21 @@ describe("Phase 1 — API /api/health", () => {
   it("từ chối phương thức không phải GET/HEAD bằng HTTP 405", async () => {
     const response = await healthHandler(new Request("https://example.test/api/health", { method: "POST" }));
     expect(response.status).toBe(405);
-    expect(response.headers.get("allow")).toContain("GET");
+    expect(response.headers.get("allow")).toBe("GET, HEAD");
+  });
+
+  it.each(["GET", "HEAD", "POST"])("trả đủ header bảo vệ cho %s", async (method) => {
+    const response = await healthHandler(new Request("https://example.test/api/health", { method }));
+    if (method === "HEAD") {
+      expect(response.status).toBe(200);
+      expect(response.body).toBeNull();
+    }
+
+    expect(Object.fromEntries(response.headers)).toMatchObject({
+      "cache-control": "no-store",
+      "referrer-policy": "same-origin",
+      "x-content-type-options": "nosniff",
+    });
   });
 });
 
