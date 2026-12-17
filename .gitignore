@@ -1,1 +1,16 @@
 /data/
+node_modules/
+dist/
+.netlify/
+.vite/
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-*
+*.db
+*.dump
+*.sql.gz
+backups/
+test-results/
+playwright-report/
