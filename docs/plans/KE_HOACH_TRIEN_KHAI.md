@@ -339,11 +339,15 @@ Thiết lập quyền máy chủ dùng chung và kiểm tra bốn vai trò. Giao
 
 #### 3) Các bước triển khai cụ thể
 
-- [ ] Viết ma trận kiểm tra quyền theo mục 4. Mặc định từ chối. API đọc quyền hiện hành theo ID đã xác thực cho từng lần gọi.
+- [x] Viết ma trận kiểm tra quyền theo mục 4. Mặc định từ chối. API đọc quyền hiện hành theo ID đã xác thực cho từng lần gọi.
 - [ ] Chuẩn bị tài khoản do chủ dự án kiểm soát, đối chiếu ID độc lập nếu chưa xác minh được qua thư. Chạy bước khởi tạo một lần trên máy chủ với `INITIAL_ADMIN_EMAIL` đúng môi trường. Không có màn hình tự nhận quyền, không in `setupCode`.
 - [ ] Chỉ gán khi duy nhất một danh tính tin cậy khớp và chưa có Admin. Khóa thao tác đồng thời, kiểm tra chạy lại không đổi quyền và gỡ biến sau khi hoàn thành.
 - [ ] Cho phép duy nhất Admin chính cấp hoặc thu hồi quyền Phó Admin qua thao tác máy chủ có xác thực ở P0, không cho tự nâng quyền. Chuẩn bị hai tài khoản khách thử, một Phó Admin và một Admin.
-- [ ] Bổ sung trang danh sách khách phân trang, chỉ trả tên, email và ngày đăng ký cho Admin chính. Áp dụng giới hạn quyền cho dữ liệu và chỉ số đếm.
+- [x] Bổ sung trang danh sách khách phân trang, chỉ trả tên, email và ngày đăng ký cho Admin chính. Áp dụng giới hạn quyền cho dữ liệu và chỉ số đếm.
+
+**Triển khai P0** — Trang `/admin/khach-hang` đọc 10 khách mỗi trang. API chỉ trả dữ liệu sau khi xác thực phiên và kiểm tra quyền hiện hành. Chu kỳ 60 giây dùng ETag để tránh gửi lại trang không đổi. Nút Làm mới tải lại ngay. Khi tab ẩn, hết phiên hoặc mất quyền, giao diện hủy yêu cầu và xóa dữ liệu. Khi mất mạng, bảng bị ẩn, chỉ hiện lại sau khi máy chủ xác nhận. Không dùng Realtime hoặc thêm bảng.
+
+**Thao tác giới hạn phía máy chủ** — Trước khi khởi tạo, chủ dự án đối chiếu UUID ở Neon Auth với UUID liên kết hồ sơ đúng nhánh. Chỉ truyền thông tin đã xác nhận cho tiến trình khởi tạo, gỡ ngay sau khi chạy. Script kiểm tra môi trường, mã nhánh, khóa giao dịch, email và ID duy nhất ở cả hai nguồn. Không tạo API khởi tạo. Với phiên Admin chính, POST `/api/admin-roles` chỉ nhận hành động cấp hoặc thu hồi, ID hồ sơ và mốc cập nhật đã đối chiếu trên máy chủ. Phiên bản cũ trả 409. Không có giao diện G10 trong P0.
 
 #### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
 
@@ -356,13 +360,47 @@ Thiết lập quyền máy chủ dùng chung và kiểm tra bốn vai trò. Giao
 
 | Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
+| 2026-12-17 | Nền tảng | Kiểm tra Git, PR và truy vấn chỉ đọc trước triển khai | PASS | `27b6e12`, develop đồng bộ, main `4686437`, PR #1 OPEN. Neon Preview có 8 bảng nghiệp vụ, 5 Customer và 0 Admin | Giữ nguyên dữ liệu Phase 3. Đã cập nhật duyệt Phase 3 trong `4e43197` |
+| 2026-12-17 | TDD RED ban đầu | `npm run vitest -- tests/roles.test.ts` | FAIL | Nền `4e43197`, chưa nạp được admin-customers, 0 ca chạy | Bộ thử được viết trước phần triển khai |
+| 2026-12-17 | TDD RED với hàm rỗng | `npm run vitest -- tests/roles.test.ts` | FAIL | 29 lỗi, 2 đạt trong 31 ca, exit 1 lúc 16:15 | Chưa có quyền và API thực |
+| 2026-12-17 | TDD RED giao diện | Playwright customers.spec.ts, timeout 8 giây | FAIL | 10/10 ca lỗi lúc 16:15–16:16, chưa có đích, thông báo chặn hoặc bảng | Sau triển khai đầu đạt 10/10 trong 7,3 giây |
+| 2026-12-17 | TDD RED đổi quyền | Vitest lọc Origin và cấp quyền đồng thời | FAIL | 2/2 lỗi, nhận 501 khi chỉ có hàm rỗng | Sau sửa kiểm tra nguồn, dung lượng, khóa và tự đổi quyền đạt 3/3 |
+| 2026-12-17 | TDD GREEN bước đầu | Vitest cho khởi tạo và ma trận, sau đó toàn bộ tệp roles | PASS | 15/15 ca khởi tạo và ma trận, 33/33 ca roles lúc 16:18 | PostgreSQL trong bộ nhớ PGlite |
+| 2026-12-17 | TDD RED phiên đang hoạt động | Vitest lọc đăng nhập chồng | FAIL | 0/1, gọi tiếp nhà cung cấp và nhận 503 thay vì 403 | Chỉ Guest được vào luồng đăng ký và đăng nhập |
+| 2026-12-17 | TDD GREEN API | `npm run vitest -- tests/roles.test.ts tests/session.test.ts` | PASS | 75/75 lúc 16:19 | Không gọi đăng ký hay đăng nhập khi đang có phiên |
+| 2026-12-17 | TDD RED bổ sung giao diện | Playwright lọc ngày đăng ký và chu kỳ làm mới | FAIL | Hai ca lỗi, ngày sai làm hỏng bảng và sự kiện online lặp gây 5 lượt đọc thay vì 4 | Đã kiểm tra dữ liệu trước khi hiển thị và tránh đăng ký lặp |
+| 2026-12-17 | Hồi quy bước đầu | `npm run test:e2e` | PASS | 25/25, gồm 11 ca danh sách khách, 14 ca phiên lúc 16:20 | Dữ liệu giao diện mô phỏng trên Chrome |
+| 2026-12-17 | Hồi quy bước đầu | Typecheck, lint, build, Vitest nhóm quyền và toàn bộ | PASS | 16:20, cả 5 lệnh exit 0, 34/34 ca quyền, 92/92 toàn bộ | Bản trước khi bổ sung kiểm tra sau rà soát |
+| 2026-12-17 | TDD RED khi mở lại tab | Playwright ẩn tab, mất mạng, hiện tab, có mạng | FAIL | 16:22, không tự kiểm tra phiên và tải lại danh sách | Sau sửa kiểm tra đúng một lần |
+| 2026-12-17 | TDD RED thay đổi số khách | Playwright mô phỏng 11 khách giảm còn 10 | FAIL | 16:22, đang ở trang 2 hiện 2 / 1 | Sau sửa tự tải trang hợp lệ cuối cùng |
+| 2026-12-17 | TDD RED API sau rà soát | Vitest lọc phát lại, tạo hồ sơ muộn, trả 304 | FAIL | 3 lỗi lúc 16:23, yêu cầu có phiên bản trả 400, ngày đăng ký sai và chưa trả ETag | Đã bổ sung kiểm tra dữ liệu nguồn, phiên bản và mốc theo trang |
+| 2026-12-17 | TDD RED phát lại lệnh | Vitest cấp, thu hồi rồi gửi lại lệnh cấp cũ | FAIL | Sau khi nhận trường phiên bản, trả 200 thay vì 409 | Kiểm tra thời điểm cập nhật dưới khóa hàng, không để lệnh cũ cấp lại quyền |
+| 2026-12-17 | TDD GREEN API sau rà soát | `npm run vitest -- tests/roles.test.ts tests/session.test.ts` | PASS | 78/78 lúc 16:23 | Phiên bản cũ bị chặn, đối chiếu ngày tạo danh tính và quyền trước khi trả 304 |
+| 2026-12-17 | TDD RED kiểm tra thay đổi | Playwright kiểm tra ETag và mất quyền | FAIL | Hai ca thiếu If-None-Match lúc 16:23 | Đã giữ mốc trong bộ nhớ theo trang, kết quả không đổi dùng 304 |
+| 2026-12-17 | TDD GREEN giao diện | Playwright customers.spec.ts | PASS | 15/15 lúc 16:24, gồm hai ca 304 rồi bị từ chối 401 hoặc 403 | Không cho phép dùng mốc bỏ qua đăng nhập |
+| 2026-12-17 | TDD RED lỗi mạng giữa lúc kiểm tra | Playwright ngắt mạng trong lúc chờ GET /api/me | FAIL | 0/1, không tự tải khi có lại mạng | Sửa để chờ sự kiện online đúng một lần, chạy lại 1/1 |
+| 2026-12-17 | Bộ thử trước push | Typecheck, lint, build, Vitest và Playwright | PASS | `8246bfb`, 37/37 ca quyền, 95/95 Vitest, 30/30 Playwright, exit 0 lúc 16:28 | Kiểm tra bí mật trong diff và dist đạt |
+| 2026-12-17 | HTTP Preview lần đầu | GET đường dẫn Function mặc định cho danh sách | FAIL | `8246bfb`, dự kiến 404 nhưng nhận 200 | Đối chiếu lại bên dưới để xác định loại phản hồi |
+| 2026-12-17 | Phân biệt HTML và API | So sánh toàn văn phản hồi GET với trang chủ | PASS | `8246bfb`, 3 đường dẫn mặc định cho danh sách, đổi quyền và khởi tạo đều chỉ trả HTML giống hệt trang chủ | Điều chỉnh phép kiểm tra theo fallback SPA. Không có API tự nhận Admin |
+| 2026-12-17 | TDD RED giữ mốc ngoại tuyến | Playwright lọc mốc cũ | FAIL | `8246bfb`, 0/1, thiếu If-None-Match sau khi kết nối lại | Ẩn bảng, giữ mốc và dữ liệu trong bộ nhớ phiên đến khi API kiểm tra quyền lại. Sau sửa 1/1 |
+| 2026-12-17 | Kiểu tĩnh | `npm run typecheck` | PASS | `49cabf9`, exit 0 | Windows cục bộ |
+| 2026-12-17 | ESLint | `npm run lint` | PASS | `49cabf9`, exit 0 | Không còn lỗi |
+| 2026-12-17 | Bản dựng | `npm run build` | PASS | `49cabf9`, Vite 8.4.4, index-CUN_KVPF.js, gzip 74,66 kB, exit 0 | 5 tệp |
+| 2026-12-17 | Phân quyền | `npm run vitest -- tests/roles.test.ts` | PASS | `49cabf9`, 37/37, exit 0 lúc 16:31 | PGlite và HTTP Neon Auth mô phỏng |
+| 2026-12-17 | Khởi tạo một lần | Thiếu email hoặc bằng chứng, sai ID, khác nhánh, trùng, chạy lặp, hai lời gọi cùng lúc | PASS | `49cabf9`, giả lập trong bộ nhớ. Chỉ một Admin khi có bằng chứng hợp lệ. Xóa biến tạm | Một PGlite tuần tự hóa giao dịch. Chưa chứng minh đồng thời giữa hai kết nối Neon |
+| 2026-12-17 | Quyền và phiên | Kiểm tra ma trận 4 vai trò, cấp và thu hồi bằng cùng cookie | PASS | `49cabf9`, 401 Guest, 403 Customer và Phó Admin. Admin xem đúng 3 trường, cấp và thu hồi, quyền mới có hiệu lực ở lần gọi kế tiếp | Chặn tự đổi, hạ Admin, sai nguồn và ghi đè khi đã đổi phiên bản |
+| 2026-12-17 | Hồi quy | `npm run vitest` | PASS | `49cabf9`, 95/95, 4 tệp, exit 0 | Bao gồm 58 ca của Phase 1–3 |
+| 2026-12-17 | Trình duyệt | `npm run test:e2e` | PASS | `49cabf9`, 31/31 trong 13,2 giây, exit 0 | 17 ca giao diện khách hàng mô phỏng và 14 ca hồi quy phiên |
+| 2026-12-17 | Hiển thị | Kiểm tra 320, 390, 768, 1366 px | PASS | Playwright không tràn ngang, kiểm tra trực quan ở 320 và 1366 px bằng dữ liệu giả | Dạng danh sách trên màn hình nhỏ, bảng 3 cột trên máy tính |
+| 2026-12-17 | Kiểm tra bí mật | Kiểm tra Git, diff từ 27b6e12 và 5 tệp dist | PASS | `49cabf9`, không phát hiện giá trị bí mật, tệp môi trường thật không được Git theo dõi | Không ghi giá trị vào log |
+| 2026-12-17 | Deploy Preview | GitHub PR #1 và Netlify | PASS | `49cabf9`, [Deploy 6b23abffa328ed37cc2c7878](https://app.netlify.com/projects/btec-ic-club/deploys/6b23abffa328ed37cc2c7878) SUCCESS | PR OPEN, main vẫn ở 4686437 |
+| 2026-12-17 | Đường dẫn Preview | GET trang quản trị, GET health, POST đường dẫn khởi tạo và kiểm tra phương thức | PASS | `49cabf9`, HTML quản trị 200 no-store và noindex, health 200, POST khởi tạo 404. Phương thức sai 405 | Không có dữ liệu riêng trong HTML |
+| 2026-12-17 | Guest thật | GET /api/admin-customers và POST /api/admin-roles | PASS | `49cabf9`, cả hai 401, chỉ trường lỗi, đủ no-store, nosniff và same-origin | URL quản trị về đăng nhập, giữ query và hash |
+| 2026-12-17 | Customer thật | Đăng ký riêng A và B bằng Chrome trên Preview, truy cập thẳng và thử cả hai API | PASS | `49cabf9`, cả hai tài khoản đều nhận 403, không lộ tổng, không có nút, không gọi dữ liệu từ trang bị chặn | Thử lại đăng nhập khi đang có phiên cũng nhận 403. Đăng xuất cả hai trả 200 |
+| 2026-12-17 | Đối chiếu Neon Preview | SELECT kiểm tra ngày đăng ký, vai trò và số bảng | PASS | 7 Customer gồm 5 hồ sơ cũ và 2 hồ sơ thử mới, 0 Admin, 8 bảng nghiệp vụ | Ngày đăng ký theo giờ Việt Nam trùng ngày tạo danh tính cho cả hai tài khoản mới. Không xóa dữ liệu cũ |
+|  | Đối chiếu và khởi tạo thật | Chủ dự án kiểm soát tài khoản, xác nhận ID độc lập, hai kết nối và chạy lại | Chưa chạy | Chờ chủ dự án xác nhận | Không chạy script trên Preview trước khi xác nhận |
+|  | Admin thật | Đăng nhập, danh sách phân trang, ETag, cấp và thu hồi | Chưa chạy | Cần phiên của Admin đã xác nhận | Không chia sẻ thông tin đăng nhập |
+|  | Phó Admin thật | Giữ phiên cũ khi đổi quyền, kiểm tra API và URL, không xem được dữ liệu khách | Chưa chạy | Cần Admin cấp quyền cho tài khoản thử riêng | Chưa đạt Stop Gate |
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
