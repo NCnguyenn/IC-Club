@@ -1,7 +1,7 @@
 # Kế hoạch triển khai website BTEC IC Club Cần Thơ
 
 **Căn cứ duy nhất về phạm vi** — [Đặc tả sản phẩm hoàn thiện · Bản 1.0 (Đã chốt)](../MO_TA_SAN_PHAM_HOAN_THIEN.md).  
-**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1 và Phase 2 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. **Phase 3** chờ cấu hình Neon Auth trên nhánh `preview` và kiểm tra tích hợp thực tế.
+**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1 và Phase 2 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. **Phase 3** đã đạt các kiểm thử bắt buộc trên máy và Deploy Preview ngày 2026-12-17. Chờ chủ dự án duyệt trước khi chuyển sang Phase 4.
 
 ## Bảng tổng hợp tiến độ các Phase
 
@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | [Phase 1](#phase-1) | Kho GitHub mới, nhánh `develop` và bộ khung | A01, B01 | Hoàn thành | Đã duyệt (2026-12-17) |
 | [Phase 2](#phase-2) | Deploy Preview và PostgreSQL sạch | A02, B01, B02, C01 | Hoàn thành | Đã duyệt (2026-12-17) |
-| [Phase 3](#phase-3) | Đăng ký, đăng nhập và phiên cá nhân | A01, A02, A03 | Đang triển khai | Chưa duyệt |
+| [Phase 3](#phase-3) | Đăng ký, đăng nhập và phiên cá nhân | A01, A02, A03 | Đạt kiểm thử, chờ duyệt | Chưa duyệt |
 | [Phase 4](#phase-4) | Admin đầu tiên, phân quyền và danh sách khách | A03, G05 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 5](#phase-5) | Trang chủ, hồ sơ CLB và giao diện chung | B01, B02, B03 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 6](#phase-6) | Cửa hàng, tìm kiếm và chi tiết sản phẩm | C01, C02 | Chưa bắt đầu | Chưa duyệt |
@@ -217,12 +217,12 @@ Cho phép khách đăng ký demo không phụ thuộc việc nhận email, đăn
 #### 3) Các bước triển khai cụ thể
 
 - [x] Viết kiểm tra phiên chưa đăng nhập, hết hạn và chuyển tiếp sau đăng nhập. Chỉ lưu URL nội bộ hợp lệ, gồm cả đích theo dõi phiếu. Không chuyển ra trang ngoài.
-- [ ] Cấu hình đăng ký email và mật khẩu cho demo theo bảng email ở đầu kế hoạch. Kiểm tra tình huống không có SMTP riêng trước khi bật quy trình gửi thư.
-- [ ] Liên kết một ID Neon Auth với đúng một hồ sơ Customer. Không nhận vai trò từ form. Áp dụng giới hạn tần suất và bảo vệ thao tác ghi theo phiên.
+- [x] Cấu hình đăng ký email và mật khẩu cho demo theo bảng email ở đầu kế hoạch. Kiểm tra tình huống không có SMTP riêng trước khi bật quy trình gửi thư.
+- [x] Liên kết một ID Neon Auth với đúng một hồ sơ Customer. Không nhận vai trò từ form. Áp dụng giới hạn tần suất và bảo vệ thao tác ghi theo phiên.
 - [x] Tạo màn hình đăng ký, đăng nhập, biểu tượng tài khoản, tên, email, vai trò và đăng xuất. Mục “Yêu cầu của tôi” hiển thị trạng thái trống cho đến Phase 11. Chặn dữ liệu riêng ở cả giao diện lẫn API.
 - [x] Khi đổi phiên, hủy truy vấn cũ và xóa dữ liệu riêng. Đồng bộ đăng xuất với tab khác và kiểm tra lại phiên khi dùng nút Quay lại.
 
-**Cấu hình Phase 3** — Chủ dự án chốt mật khẩu tối thiểu 15 ký tự ngày 2026-12-17. Netlify Functions chuyển tiếp các thao tác được phép tới Managed Better Auth, dùng cookie phiên HttpOnly, Secure và SameSite=Lax. Hai biến phía máy chủ là `NEON_AUTH_BASE_URL` của nhánh `preview` và `NEON_AUTH_REQUIRE_EMAIL_VERIFICATION` khớp với **Verify at Sign-up** (demo đặt `false`). Khi chạy cục bộ, khởi động lại Vite sau khi cập nhật `.env`. Trên Netlify chỉ đặt trong **Deploy Previews**. [Quy tắc Netlify](https://docs.netlify.com/manage/security/secure-access-to-sites/rate-limiting/) cho `/api/auth` dùng chung 10 yêu cầu mỗi 60 giây theo IP và tên miền. Không thêm bảng. Cần kiểm tra HTTP 429 trên Preview.
+**Cấu hình Phase 3** — Chủ dự án chốt mật khẩu tối thiểu 15 ký tự ngày 2026-12-17. Netlify Functions chuyển tiếp các thao tác được phép tới Managed Better Auth, dùng cookie phiên HttpOnly, Secure và SameSite=Lax. Hai biến phía máy chủ là `NEON_AUTH_BASE_URL` của nhánh `preview` và `NEON_AUTH_REQUIRE_EMAIL_VERIFICATION` khớp với **Verify at Sign-up** (demo đặt `false`). Khi chạy cục bộ, khởi động lại Vite sau khi cập nhật `.env`. Trên Netlify chỉ đặt trong **Deploy Previews**. [Quy tắc Netlify](https://docs.netlify.com/manage/security/secure-access-to-sites/rate-limiting/) cho `/api/auth` dùng chung 10 yêu cầu mỗi 60 giây theo IP và tên miền. Không thêm bảng. Đã xác nhận HTTP 429 trên Preview ở hai bản triển khai.
 
 #### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
 
@@ -263,12 +263,63 @@ Cho phép khách đăng ký demo không phụ thuộc việc nhận email, đăn
 | 2026-12-17 | Đổi tài khoản và hết phiên | Trả phản hồi A sau B, 401 khi hết hạn | PASS | `cefe606`, vẫn thấy B sau khi trả A, khi hết hạn chỉ hiện đăng nhập | Đã thử giữ hash đích |
 | 2026-12-17 | Gián đoạn đăng xuất | Mất mạng và đóng tab giữa DELETE | PASS | `cefe606`, cả hai tab ẩn dữ liệu, có thể thử lại | Không báo thành công khi không thể thu hồi phiên |
 | 2026-12-17 | Kích thước màn hình | Đăng nhập khi mạng lỗi ở 320, 390, 768, 1366 px | PASS | `cefe606`, không cuộn ngang và nút đăng nhập khả dụng | Chrome cục bộ |
-|  | Cấu hình Neon Preview | Đăng ký không SMTP riêng, thông tin sai và trùng, đăng nhập, vai trò và hồ sơ thật | Chưa chạy | Chờ chủ dự án bật Managed Better Auth | Không dùng production |
-|  | Deploy Preview PR #1 | Kiểm tra API, cookie, đăng xuất, đổi tab, lịch sử và giới hạn 429 | Chưa chạy | Chờ thiết lập biến phía máy chủ và push Phase 3 | Chưa đủ điều kiện nghiệm thu |
+| 2026-12-17 | Kiểm tra môi trường | Đối chiếu hostname Auth và DB, kiểm tra schema chỉ đọc | PASS | `2706ca1`, nhánh preview có `neon_auth.user`, 0 hồ sơ trước thử, Auth có cell số, cấu hình demo khớp | Không xuất URL, mật khẩu hoặc giá trị bí mật |
+| 2026-12-17 | TDD RED cho ba điều chỉnh | `npm run vitest -- tests/session.test.ts` | FAIL | Nền `2706ca1`, 37 đạt, 4 lỗi, exit 1 lúc 15:31 | Cell hợp lệ bị từ chối 503, email chưa chuẩn hóa, đăng xuất 401 và 403 cùng thành 502 |
+| 2026-12-17 | TDD GREEN cho ba điều chỉnh | `npm run vitest -- tests/session.test.ts` | PASS | `9ef0ba5`, 41/41, exit 0 lúc 15:31 và 15:32 | Nhận cả hai dạng hostname, từ chối cell sai và hậu tố lạ, lưu email chữ thường, xóa cookie khi gặp 401 hoặc 403 |
+| 2026-12-17 | Kiểu tĩnh | `npm run typecheck` | PASS | `9ef0ba5`, exit 0 | Windows cục bộ |
+| 2026-12-17 | ESLint | `npm run lint` | PASS | `9ef0ba5`, exit 0 | Không còn lỗi |
+| 2026-12-17 | Bản dựng | `npm run build` | PASS | `9ef0ba5`, 5 tệp, exit 0 | Đối chiếu dist và diff, không phát hiện chuỗi kết nối hoặc URL Auth thật |
+| 2026-12-17 | Hồi quy Vitest | `npm run vitest` | PASS | `9ef0ba5`, 58/58, 3 tệp, exit 0 | Gồm 17 ca nền tảng và 41 ca phiên |
+| 2026-12-17 | Hồi quy trình duyệt | `npm run test:e2e` | PASS | `9ef0ba5`, Chrome 9/9, 10,2 giây, exit 0 | API cục bộ và luồng mô phỏng |
+| 2026-12-17 | Neon thật qua localhost | Guest, sai Origin, mật khẩu 14 ký tự | PASS | `9ef0ba5`, GET 401, POST khác nguồn 403, POST không hợp lệ 400 | DELETE khác nguồn cũng trả 403 |
+| 2026-12-17 | Neon thật qua localhost | Đăng ký thử với email trùng biến khởi tạo Admin cục bộ, gửi cả quyền và cờ xác minh giả | PASS | `9ef0ba5`, đăng ký 200, 3 GET đồng thời đều 200. JOIN theo UUID ở Neon trả 1 hồ sơ CUSTOMER, email chữ thường, chưa xác minh | Biến khởi tạo chỉ đặt trong tiến trình thử. Không tạo quyền quản trị |
+| 2026-12-17 | Kiểm tra cờ xác minh | Bật yêu cầu xác minh chỉ trong tiến trình thử với phiên thật chưa xác minh | PASS | `9ef0ba5`, GET 401. Chế độ demo trả 200 cho cùng danh tính | Không đổi cấu hình trên Neon. Đường gửi thư khi bắt buộc xác minh kiểm tra bằng Vitest |
+| 2026-12-17 | Neon thật qua localhost | Đăng xuất, đăng ký trùng, sai mật khẩu, đăng nhập lại | PASS | `9ef0ba5`, DELETE 200, cookie cũ 401, Neon từ chối trùng 422, API trả 400. Sai mật khẩu 401, đúng 200 | Hồ sơ giữ nguyên ID, lần đăng xuất cuối trả 200 |
+| 2026-12-17 | Triển khai PR #1 | Kiểm tra GitHub và Netlify | PASS | `9ef0ba5`, [Deploy 6b239e6a606202f9c533ee96](https://app.netlify.com/projects/btec-ic-club/deploys/6b239e6a606202f9c533ee96) SUCCESS | PR OPEN, main ở `4686437` |
+| 2026-12-17 | HTTP Preview | Trang chính, health, API lạ, Guest, tệp nhạy cảm | PASS | `9ef0ba5`, / 200, health 200 và 405, API lạ 404, GET /api/me 401. API JSON có đủ header bảo vệ | server.js, catalog.js, .env chỉ trả trang HTML của ứng dụng |
+| 2026-12-17 | Định tuyến Preview | GET và POST JSON rỗng tới /api/auth, thử đường dẫn Function mặc định | PASS | `9ef0ba5`, GET 405, POST 400, POST /.netlify/functions/auth 404 | Quy tắc /api/* không tạo đường đăng ký thay thế |
+| 2026-12-17 | Giới hạn tần suất thật | POST {} tuần tự cùng IP và tên miền tới /api/auth, dừng ngay khi gặp 429 | PASS | `9ef0ba5`, 11 lần 400 rồi 429 trong 9,766 giây. Mã yêu cầu Netlify `01MA1J77FZ6TRX3YYX3825YBMN` | Dữ liệu sai bị chặn trước Neon. [Netlify đếm bất đồng bộ](https://docs.netlify.com/manage/security/secure-access-to-sites/rate-limiting/#enforcement-timing), có thể trễ đến 10 giây |
+| 2026-12-17 | Chrome trên Preview | Đăng ký tài khoản A không cần SMTP riêng, quay về đích theo dõi | PASS | `9ef0ba5`, POST 200, giữ query và hash. Cookie HttpOnly, Secure, SameSite=Lax, Path=/ | Đúng tên, email, Khách hàng và danh sách yêu cầu trống. 3 GET trả cùng ID chưa xác minh |
+| 2026-12-17 | Chrome trên Preview | Tài khoản ở 320, 390, 768 và 1366 px | PASS | `9ef0ba5`, cả 4 kích thước không tràn ngang | Trang tài khoản thật |
+| 2026-12-17 | Chrome trên Preview | Đăng xuất từ tab thứ hai, kiểm tra cookie và dữ liệu tab cũ | PASS | `9ef0ba5`, DELETE 200, cookie bị xóa, thử lại cookie cũ 401 | Không còn dữ liệu A trong giao diện hoặc Web Storage |
+| 2026-12-17 | Chrome trên Preview | Đăng ký trùng, sai mật khẩu rồi đăng nhập đúng | PASS | `9ef0ba5`, lần lượt 400, 401 và 200. Có hướng dẫn trên form | Tab còn lại nhận phiên mới |
+| 2026-12-17 | Chrome trên Preview | Đăng xuất khi tab kia đã rời trang, Quay lại và tải lại | PASS | `9ef0ba5`, quay lại và tải lại đều chỉ có form đăng nhập | Chrome tải lại trang trong lần thử này, pageshow.persisted=false |
+| 2026-12-17 | Chrome trên Preview | Đăng ký B sau khi đăng xuất A trong cùng trình duyệt | PASS | `9ef0ba5`, cả hai tab chỉ có B. Neon xác nhận 2 ID riêng, đều Customer chưa xác minh. Đăng xuất xong API 401 | Không có lỗi JavaScript. Kiểm tra giỏ và yêu thích theo kế hoạch Phase 8 |
+| 2026-12-17 | TDD RED sau rà soát | `npm run test:e2e -- -g A01 --timeout=8000 --reporter=list` | FAIL | `9ef0ba5`, 3/3 ca mới lỗi, exit 1 | Mất hash trang gốc, phản hồi đến sau khi phiên hết hạn chưa về đăng nhập, tab khác giữ email khi phát hiện thu hồi |
+| 2026-12-17 | Kiểu tĩnh sau sửa | `npm run typecheck` | PASS | `4ece532`, exit 0 | Windows cục bộ |
+| 2026-12-17 | ESLint sau sửa | `npm run lint` | PASS | `4ece532`, exit 0 | Không có lỗi |
+| 2026-12-17 | Bản dựng sau sửa | `npm run build` | PASS | `4ece532`, Vite 8.4.4, 5 tệp, exit 0 | index-CyTxhxsO.js, gzip 72,90 kB |
+| 2026-12-17 | Phiên sau sửa | `npm run vitest -- tests/session.test.ts` | PASS | `4ece532`, 41/41, exit 0 lúc 15:39 | Hai cấu hình email, Guest, Customer, cookie và chuyển hướng |
+| 2026-12-17 | Hồi quy sau sửa | `npm run vitest` | PASS | `4ece532`, 58/58, 3 tệp, exit 0 | Không bỏ qua ca nào |
+| 2026-12-17 | TDD GREEN và hồi quy giao diện | `npm run test:e2e` | PASS | `4ece532`, Chrome 12/12, 11,9 giây, exit 0 | Giữ hash trang gốc, xử lý phản hồi hết hạn, tab khác ẩn dữ liệu trước khi GET trả kết quả |
+| 2026-12-17 | Hồi quy trên Preview | Kiểm tra PR và các đường dẫn thật sau khi sửa | PASS | `4ece532`, [Deploy 6b239fe5e4d29eb41394930d](https://app.netlify.com/projects/btec-ic-club/deploys/6b239fe5e4d29eb41394930d) SUCCESS, đúng JS. Guest 401, GET /api/auth 405, POST rỗng 400, đường dẫn Function mặc định 404 | Không lộ tệp cục bộ hay biến môi trường |
+| 2026-12-17 | Quay lại từ bfcache thật | Chrome cho phép bfcache, đăng ký C, rời trang, thu hồi qua DELETE ngoài giao diện rồi history.back() | PASS | `4ece532`, pageshow.persisted=true, số phần tử dd chứa hồ sơ ngay tại pageshow là 0, sau đó hiện đăng nhập | Cookie cũ trả 401. Không có tên hoặc email trong DOM và Web Storage |
+| 2026-12-17 | Đồng bộ phiên bị thu hồi trên Preview | Đăng nhập từ /#muc, mở hai tab, thu hồi ngoài giao diện, kích hoạt kiểm tra bằng sự kiện pageshow tại một tab | PASS | `4ece532`, giữ hash, tab còn lại tự kiểm tra và nhận HTTP 401 thật, cả hai không còn hồ sơ | Đăng nhập lại và đăng xuất qua tab thứ hai thành công. Không lỗi JavaScript |
+| 2026-12-17 | TDD RED khi tải lại toàn trang | `npm run test:e2e -- -g "A01 thu" --timeout=8000 --reporter=list` | FAIL | `4ece532`, 1/2 đạt, exit 1 | pageshow đạt nhưng khi tải lại, tab A mất cờ từng có phiên nên tab B vẫn hiển thị email |
+| 2026-12-17 | TDD GREEN khi tải lại toàn trang | `npm run test:e2e` | PASS | Sau sửa trên nền `4ece532`, 13/13, 12,5 giây | Cả pageshow và reload đều ẩn hồ sơ B trong khi chờ. Mỗi tab kiểm tra đúng một lần |
+| 2026-12-17 | Hồi quy trước khi sửa tiêu điểm | `npm run test:e2e` | FAIL | Lần chạy lại trên nền `4ece532` đạt 12/13, exit 1 lúc 15:42 | Ô mật khẩu trống khi nhập nhanh nên báo độ dài thay vì nhập lại không khớp |
+| 2026-12-17 | TDD RED cho tiêu điểm | Playwright lọc giành lại | FAIL | Trước sửa, 0/1. Sau khi chọn ô mật khẩu, tiêu điểm bị trả về ô họ tên ở khung hình kế tiếp | Tái hiện được thao tác nhập nhanh |
+| 2026-12-17 | TDD GREEN cho tiêu điểm | Playwright lặp 5 lần từng ca đổi form và đăng ký kiểm lỗi với 1 worker | PASS | 10/10 trong 11,2 giây, exit 0 | Chuyển tiêu điểm ngay khi đổi form, không đặt lại ở khung hình tiếp theo |
+| 2026-12-17 | Kiểu tĩnh bản nghiệm thu | `npm run typecheck` | PASS | `f9ec572`, tsc --noEmit, exit 0 | Windows cục bộ |
+| 2026-12-17 | ESLint bản nghiệm thu | `npm run lint` | PASS | `f9ec572`, exit 0 | Không còn lỗi |
+| 2026-12-17 | Bản dựng nghiệm thu | `npm run build` | PASS | `f9ec572`, Vite 8.4.4, 5 tệp, exit 0 | index-BXO02Z1i.js, gzip 72,88 kB |
+| 2026-12-17 | Kiểm tra bí mật | So khớp chuỗi kết nối và URL Auth thật trong dist và toàn bộ diff kể từ 34fd8f8 | PASS | `f9ec572`, checkedDiff true, 5 tệp, leaked false | Không xuất giá trị thật |
+| 2026-12-17 | Phiên bản nghiệm thu | `npm run vitest -- tests/session.test.ts` | PASS | `f9ec572`, 41/41, exit 0 lúc 15:43 | 17 ca đích nội bộ và 24 ca API |
+| 2026-12-17 | Vitest bản nghiệm thu | `npm run vitest` | PASS | `f9ec572`, 58/58, 3 tệp, exit 0 lúc 15:43 | Gồm hồi quy Phase 1–2 |
+| 2026-12-17 | Playwright bản nghiệm thu | `npm run test:e2e` | PASS | `f9ec572`, Chrome 14/14 trong 12,7 giây, exit 0 | Bao gồm đổi form, thu hồi phiên khi pageshow và tải lại, mỗi tab chỉ kiểm tra một lần |
+| 2026-12-17 | Netlify Preview bản nghiệm thu | Đối chiếu HEAD, trạng thái PR và tệp JS do Netlify phục vụ | PASS | `f9ec572`, [Deploy 6b23a0efb556b2efc5e9fa76](https://app.netlify.com/projects/btec-ic-club/deploys/6b23a0efb556b2efc5e9fa76) SUCCESS, đúng index-BXO02Z1i.js | PR #1 OPEN, main vẫn ở `4686437` |
+| 2026-12-17 | HTTP bản nghiệm thu | GET /, GET và POST health, GET API lạ, GET /api/me | PASS | `f9ec572`, lần lượt 200, 200, 405, 404, 401. Phản hồi API JSON có nosniff, no-store và same-origin | Tệp demo và .env chỉ trả cùng HTML SPA |
+| 2026-12-17 | Chrome và Neon thật | Đăng ký D trên Preview không yêu cầu nhận thư, đăng nhập lại và kiểm tra chuyển hướng | PASS | `f9ec572`, đăng ký 200, trùng 400, sai mật khẩu 401, đăng nhập đúng 200. Cookie HttpOnly, Secure, SameSite=Lax và Path=/ | Đúng tên, email, Khách hàng và danh sách yêu cầu trống. Giữ query, hash theo dõi và hash trang gốc |
+| 2026-12-17 | Bộ nhớ lịch sử trình duyệt | Rời trang tài khoản, thu hồi phiên qua API, quay lại bằng lịch sử Chrome | PASS | `f9ec572`, pageshow.persisted=true, 0 trường hồ sơ ở thời điểm khôi phục, hiện đăng nhập. Cookie trước thu hồi trả 401 | Không có dữ liệu riêng trong DOM hoặc Web Storage |
+| 2026-12-17 | Thu hồi khi tải lại toàn trang | Hai tab đang hiển thị hồ sơ. Thu hồi phiên thật ngoài giao diện, chỉ tải lại tab đầu | PASS | `f9ec572`, DELETE 200, tab thứ hai tự GET /api/me và nhận 401. Không còn dữ liệu ở cả hai tab | Đăng nhập lại 200 rồi đăng xuất từ tab thứ hai 200, xóa cookie. Guest 401, không lỗi JavaScript |
+| 2026-12-17 | Rate limit trên bản nghiệm thu | Sau hành trình Chrome, kiểm tra GET và POST /api/auth, đường dẫn mặc định, sau đó gửi JSON rỗng tới /api/auth và dừng ở 429 | PASS | `f9ec572`, GET 405, POST rỗng 400, POST /.netlify/functions/auth 404. Loạt tiếp theo có 7 lần 400 rồi 429 trong 5,239 giây, mã Netlify `01MA1JW5WP5VNA7K8EK69Q5F8K` | Đã có lượt gọi trong cửa sổ 60 giây. Không đặt cookie ở 429, không dùng thông tin đăng nhập cho loạt thử giới hạn |
+| 2026-12-17 | Đối chiếu Neon Preview cuối đợt | SELECT đối chiếu public.users với neon_auth.user và đếm phiên thử còn hạn | PASS | `f9ec572`, 5 hồ sơ thử, 5 ID khác nhau, cả 5 là Customer, email chữ thường và chưa xác minh. Không còn phiên thử hoạt động | Giữ lại dữ liệu thử riêng trên preview. Mật khẩu ngẫu nhiên chỉ dùng trong tiến trình thử, không lưu vào Git |
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
 100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 4.**
+
+**Kết quả ngày 2026-12-17** — Các ca bắt buộc A01–A03 đạt sau sửa, bản mã nguồn cuối là `f9ec572`. Các dòng FAIL được giữ lại để đối chiếu. Chủ dự án đã bật đăng ký và đăng nhập bằng email trên Neon `preview`, cho phép localhost và đúng tên miền Deploy Preview, tắt xác minh lúc đăng ký. Đã kiểm tra cả hai chế độ ở API và từ chối phiên thật chưa xác minh khi bật yêu cầu phía máy chủ cục bộ. Không bật gửi thư thật, không thay đổi Production hoặc Realtime. Phần giỏ hàng, giá và quyền truy cập phiếu tại mục 6.2 vẫn theo các mốc nghiệm thu riêng. **Chưa duyệt Phase 3, chưa bắt đầu Phase 4.**
 
 <a id="phase-4"></a>
 
