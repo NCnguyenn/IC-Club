@@ -1,7 +1,7 @@
 # Kế hoạch triển khai website BTEC IC Club Cần Thơ
 
 **Căn cứ duy nhất về phạm vi** — [Đặc tả sản phẩm hoàn thiện · Bản 1.0 (Đã chốt)](../MO_TA_SAN_PHAM_HOAN_THIEN.md).  
-**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. Phase 1 đã **hoàn thành**. Phase 2 đã hoàn tất mã nguồn, kiểm thử cục bộ, mở [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) (`develop` → `main`, chưa gộp) và **migrate + seed 2 lần thành công trên Neon Free nhánh `preview` (Singapore)**; hiện chỉ còn kết nối **Netlify Deploy Preview** và kiểm tra URL Preview.
+**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1 đã hoàn thành** (đã duyệt). **Phase 2 đã đạt toàn bộ kiểm thử tự động, Neon Free nhánh `preview` (Singapore) và Netlify Deploy Preview** tại https://deploy-preview-1--btec-ic-club.netlify.app ([PR #1](https://github.com/NCnguyenn/IC-Club/pull/1), `OPEN`, chưa gộp `main`); đang **dừng chờ chủ dự án duyệt Phase 2** trước khi sang Phase 3.
 
 ## Bảng tổng hợp tiến độ các Phase
 
@@ -12,7 +12,7 @@
 | Phase | Kết quả cần bàn giao | Mã yêu cầu chính | Tiến độ | Chủ dự án duyệt |
 |---|---|---|---|---|
 | [Phase 1](#phase-1) | Kho GitHub mới, nhánh `develop` và bộ khung | A01, B01 | Hoàn thành | Đã duyệt (2026-12-17) |
-| [Phase 2](#phase-2) | Deploy Preview và PostgreSQL sạch | A02, B01, B02, C01 | Xong Neon DB & PR #1 (chờ Netlify) | Chưa duyệt |
+| [Phase 2](#phase-2) | Deploy Preview và PostgreSQL sạch | A02, B01, B02, C01 | Đạt kiểm thử (chờ duyệt) | Chưa duyệt |
 | [Phase 3](#phase-3) | Đăng ký, đăng nhập và phiên cá nhân | A01, A02, A03 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 4](#phase-4) | Admin đầu tiên, phân quyền và danh sách khách | A03, G05 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 5](#phase-5) | Trang chủ, hồ sơ CLB và giao diện chung | B01, B02, B03 | Chưa bắt đầu | Chưa duyệt |
@@ -153,8 +153,8 @@ Có môi trường thử riêng trên Netlify và Neon cùng bộ dữ liệu m�
 
 #### 3) Các bước triển khai cụ thể
 
-- [ ] Khi có kho mới và được phép kết nối, cấu hình `main` là nhánh phát hành, mở PR `develop` vào `main` để có Deploy Preview. Kiểm tra thiết lập xuất bản trước khi kết nối, tránh đưa bản demo cũ hoặc cả thư mục gốc lên mạng. *(Đã mở PR #1 `https://github.com/NCnguyenn/IC-Club/pull/1` — chưa gộp; chờ kết nối Netlify.)*
-- [x] Tạo môi trường Neon Free mới, ưu tiên Singapore. Tách biến môi trường, danh tính, PostgreSQL và vùng ảnh thử khỏi bản phát hành. Không truyền khóa thật cho bản xem trước hay PR chưa tin cậy. *(Đã tạo project `btec-ic-club` vùng `aws-ap-southeast-1` Singapore, tách nhánh `preview` khỏi `production`, lưu `DATABASE_URL`/`DATABASE_URL_DIRECT` nhánh `preview` vào `.env` cục bộ ngoài Git; còn gắn vào scope Deploy Previews trên Netlify ở bước kết nối Netlify.)*
+- [x] Khi có kho mới và được phép kết nối, cấu hình `main` là nhánh phát hành, mở PR `develop` vào `main` để có Deploy Preview. Kiểm tra thiết lập xuất bản trước khi kết nối, tránh đưa bản demo cũ hoặc cả thư mục gốc lên mạng. *(Đã kết nối Netlify project `btec-ic-club` với `Build: npm run build`, `Publish: dist`, `Functions: netlify/functions`; PR #1 `https://github.com/NCnguyenn/IC-Club/pull/1` giữ `OPEN`, Deploy Preview thành công tại `https://deploy-preview-1--btec-ic-club.netlify.app`; production `https://btec-ic-club.netlify.app/` trả `404`, không lộ bản demo cũ.)*
+- [x] Tạo môi trường Neon Free mới, ưu tiên Singapore. Tách biến môi trường, danh tính, PostgreSQL và vùng ảnh thử khỏi bản phát hành. Không truyền khóa thật cho bản xem trước hay PR chưa tin cậy. *(Đã tạo project `btec-ic-club` vùng `aws-ap-southeast-1` Singapore, tách nhánh `preview` khỏi `production`; lưu `DATABASE_URL`/`DATABASE_URL_DIRECT` nhánh `preview` vào `.env` cục bộ ngoài Git và gắn riêng vào scope **Deploy Previews** trên Netlify ở chế độ secret, bỏ trống `Production`.)*
 - [x] Viết kiểm tra cấu trúc trống. Dùng Drizzle tạo cấu trúc ban đầu cho `roles`, `users`, `members`, `achievements`, `settings`, `categories`, `products`, `product_images`. Bổ sung bảng khác tại Phase sử dụng. *(Đã sinh `drizzle/0000_init_core_tables.sql` kèm FK, UNIQUE, CHECK và chỉ mục.)*
 - [x] Nạp ba vai trò, nội dung và danh mục mẫu từ nguồn dự án với mã ổn định. Không mở, nhập, sửa hay xóa `data/shop.sqlite`. Không nhập khách, đơn, giá ghi đè, phiên hoặc phiếu từ máy cũ. *(Đã tạo `scripts/fixtures/club.ts`, `scripts/seed-demo.ts` dùng `ON CONFLICT DO NOTHING` và lập `clubImageManifest`.)*
 - [x] Chạy lại bước nạp trên môi trường thử sau khi sửa một giá mẫu. Đối chiếu số bản ghi và bảo toàn chỉnh sửa. Kiểm tra bản Preview không đọc dữ liệu phát hành. *(Đã kiểm chứng trên cả PGlite cục bộ và nhánh `preview` của Neon thật: sửa `esp32` `125000` → `199000`, seed lần 2 giữ nguyên `199000` và toàn bộ số bản ghi, sau đó khôi phục về `125000`; sẽ đối chiếu lại biến môi trường Preview trên Netlify khi kết nối.)*
@@ -179,7 +179,8 @@ Có môi trường thử riêng trên Netlify và Neon cùng bộ dữ liệu m�
 | 2026-12-17 | Dừng an toàn khi thiếu env | `npm run db:seed` (không có `.env`) | PASS | `c27b56b` — exit 1, báo `Thiếu biến môi trường DATABASE_URL_DIRECT hoặc DATABASE_URL` | Không kết nối hay rơi về SQLite |
 | 2026-12-17 | Migration & seed trên Neon Free thật (`preview`) | Kiểm tra DB rỗng, `npm run db:migrate`, `npm run db:seed` × 2 (sửa `esp32` `125000` → `199000` giữa 2 lần, rồi khôi phục) | PASS | `c27b56b` — exit 0, nhánh `preview` (`ap-southeast-1` Singapore); `tables before: []`; `roles=3, users=0, members=6, achievements=7, settings=13, categories=4, products=10, product_images=10` | Kiểm tra được cả `DATABASE_URL_DIRECT` (migrate) và `DATABASE_URL` pooled (truy vấn); seed lần 2 bảo toàn `esp32=199000/v2`, đã khôi phục `125000/v1` |
 | 2026-12-17 | Mở PR `develop` → `main` | `gh pr create --base main --head develop` | PASS | `https://github.com/NCnguyenn/IC-Club/pull/1` | Trạng thái OPEN (DO NOT MERGE), sẵn sàng cho Deploy Preview |
-| 2026-12-17 | Deploy Preview trên Netlify | Kết nối kho `NCnguyenn/IC-Club` & truy cập URL Preview của PR #1 | CHỜ CẤU HÌNH | PR #1 đã mở; chưa kết nối site Netlify | Cần chủ dự án kết nối Netlify Free (hoặc cài plugin Netlify) |
+| 2026-12-17 | Deploy Preview trên Netlify (PR #1) | Kiểm tra `gh pr view 1`, mở `https://deploy-preview-1--btec-ic-club.netlify.app/` trên trình duyệt và kiểm tra HTTP `/`, `/api/health` (GET/POST), `/api/does-not-exist`, `/server.js`, `/catalog.js`, `/.env`, `/assets/profile-luong-minh-khang.jpg` | PASS | Commit `c1d32d9`, deploy `6b237c4773d1eb3af053af95` (`SUCCESS`); `GET /api/health` → 200 `{"status":"ok","service":"btec-ic-club"}` (`no-store`); `POST` → 405; `/api/does-not-exist` → 404; `/server.js`, `/catalog.js`, `/.env`, `/assets/profile-*` đều trả SPA HTML 859 B (`hasLeak: false`) | Header `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin` hoạt động; trình duyệt xác nhận chỉ hiện giao diện Guest |
+| 2026-12-17 | Kiểm tra an toàn nhánh `main` / Production | `GET https://btec-ic-club.netlify.app/` & trạng thái PR #1 | PASS | HTTP 404 (`hasDemo: false`); PR #1 trạng thái `OPEN`, `main` giữ nguyên `4686437` | Không xuất bản nhầm thư mục demo cũ, không tốn 15 credits |
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
