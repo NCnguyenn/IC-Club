@@ -1,0 +1,173 @@
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+export const roles = pgTable(
+  "roles",
+  {
+    code: text("code").primaryKey(),
+    name: text("name").notNull(),
+    description: text("description").notNull().default(""),
+  },
+  (table) => [
+    check("roles_code_check", sql`${table.code} IN ('CUSTOMER', 'SUB_ADMIN', 'ADMIN')`),
+  ],
+);
+
+export const users = pgTable(
+  "users",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    neonAuthId: uuid("neon_auth_id").notNull().unique(),
+    roleCode: text("role_code")
+      .notNull()
+      .default("CUSTOMER")
+      .references(() => roles.code, { onDelete: "restrict" }),
+    fullName: text("full_name").notNull(),
+    email: text("email").notNull().unique(),
+    phone: text("phone"),
+    defaultAddress: text("default_address"),
+    emailVerified: boolean("email_verified").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("users_role_code_idx").on(table.roleCode)],
+);
+
+export const members = pgTable(
+  "members",
+  {
+    id: text("id").primaryKey(),
+    groupCode: text("group_code").notNull(),
+    fullName: text("full_name").notNull(),
+    title: text("title").notNull(),
+    shortTitle: text("short_title"),
+    initials: text("initials").notNull(),
+    phone: text("phone"),
+    imageKey: text("image_key"),
+    imageAlt: text("image_alt"),
+    sortOrder: integer("sort_order").notNull(),
+    isVisible: boolean("is_visible").notNull().default(true),
+    version: integer("version").notNull().default(1),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check("members_group_code_check", sql`${table.groupCode} IN ('MENTOR', 'LEADERSHIP')`),
+    check("members_sort_order_check", sql`${table.sortOrder} >= 0`),
+    check("members_version_check", sql`${table.version} > 0`),
+    index("members_group_order_idx").on(table.groupCode, table.sortOrder),
+  ],
+);
+
+export const achievements = pgTable(
+  "achievements",
+  {
+    id: text("id").primaryKey(),
+    memberId: text("member_id")
+      .notNull()
+      .references(() => members.id, { onDelete: "cascade" }),
+    content: text("content").notNull(),
+    sortOrder: integer("sort_order").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check("achievements_sort_order_check", sql`${table.sortOrder} >= 0`),
+    index("achievements_member_order_idx").on(table.memberId, table.sortOrder),
+  ],
+);
+
+export const settings = pgTable(
+  "settings",
+  {
+    key: text("key").primaryKey(),
+    value: text("value").notNull(),
+    version: integer("version").notNull().default(1),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [check("settings_version_check", sql`${table.version} > 0`)],
+);
+
+export const categories = pgTable(
+  "categories",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    sortOrder: integer("sort_order").notNull(),
+    isVisible: boolean("is_visible").notNull().default(true),
+    version: integer("version").notNull().default(1),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check("categories_sort_order_check", sql`${table.sortOrder} >= 0`),
+    check("categories_version_check", sql`${table.version} > 0`),
+    index("categories_order_idx").on(table.sortOrder),
+  ],
+);
+
+export const products = pgTable(
+  "products",
+  {
+    id: text("id").primaryKey(),
+    categoryId: text("category_id")
+      .notNull()
+      .references(() => categories.id, { onDelete: "restrict" }),
+    name: text("name").notNull(),
+    summary: text("summary").notNull(),
+    details: text("details").notNull(),
+    price: integer("price"),
+    isSample: boolean("is_sample").notNull().default(false),
+    isVisible: boolean("is_visible").notNull().default(true),
+    sortOrder: integer("sort_order").notNull(),
+    version: integer("version").notNull().default(1),
+    priceVersion: integer("price_version").notNull().default(1),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check("products_price_check", sql`${table.price} IS NULL OR ${table.price} >= 0`),
+    check("products_sort_order_check", sql`${table.sortOrder} >= 0`),
+    check("products_version_check", sql`${table.version} > 0`),
+    check("products_price_version_check", sql`${table.priceVersion} > 0`),
+    index("products_category_visible_idx").on(table.categoryId, table.isVisible, table.sortOrder),
+  ],
+);
+
+export const productImages = pgTable(
+  "product_images",
+  {
+    id: text("id").primaryKey(),
+    productId: text("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    objectKey: text("object_key").notNull().unique(),
+    thumbKey: text("thumb_key").notNull().unique(),
+    altText: text("alt_text").notNull(),
+    isPrimary: boolean("is_primary").notNull().default(true),
+    isIllustrative: boolean("is_illustrative").notNull().default(false),
+    sortOrder: integer("sort_order").notNull().default(0),
+    version: integer("version").notNull().default(1),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check("product_images_sort_order_check", sql`${table.sortOrder} >= 0`),
+    check("product_images_version_check", sql`${table.version} > 0`),
+    index("product_images_product_order_idx").on(table.productId, table.sortOrder),
+    uniqueIndex("product_images_one_primary_idx")
+      .on(table.productId)
+      .where(sql`${table.isPrimary} = true`),
+  ],
+);
+
+export type RoleCode = "CUSTOMER" | "SUB_ADMIN" | "ADMIN";
+export type MemberGroupCode = "MENTOR" | "LEADERSHIP";

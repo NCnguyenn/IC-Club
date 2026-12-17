@@ -18,8 +18,11 @@
   "include": [
     "web/src",
     "netlify/functions",
+    "server",
+    "scripts",
     "tests",
     "vite.config.ts",
-    "vitest.config.ts"
+    "vitest.config.ts",
+    "drizzle.config.ts"
   ]
 }

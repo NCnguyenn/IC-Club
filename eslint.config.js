@@ -19,7 +19,13 @@ export default defineConfig([
     rules: reactHooks.configs.recommended.rules,
   },
   {
-    files: ["netlify/functions/**/*.ts", "tests/**/*.ts", "*.config.ts"],
+    files: [
+      "netlify/functions/**/*.ts",
+      "server/**/*.ts",
+      "scripts/**/*.ts",
+      "tests/**/*.ts",
+      "*.config.ts",
+    ],
     languageOptions: {
       globals: globals.node,
     },
