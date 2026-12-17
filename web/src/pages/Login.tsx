@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { flushSync } from "react-dom";
 import type { Credentials } from "../auth/client";
 
 type LoginProps = {
@@ -113,8 +114,9 @@ export function Login({ message, onSubmit }: LoginProps) {
           onClick={() => {
             setInvalid(undefined);
             setError("");
-            setRegister(!register);
-            requestAnimationFrame(() => document.getElementById(register ? "email" : "name")?.focus());
+            // Đặt tiêu điểm ngay khi đổi form, trước khi người dùng có thể nhập vào ô khác.
+            flushSync(() => setRegister(!register));
+            document.getElementById(register ? "email" : "name")?.focus();
           }}>
           {register ? "Đăng nhập" : "Đăng ký"}
         </button>

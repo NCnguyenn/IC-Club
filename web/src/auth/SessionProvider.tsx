@@ -14,7 +14,6 @@ export function SessionProvider() {
   const pending = useRef<AbortController | null>(null);
   const channel = useRef<BroadcastChannel | null>(null);
   const leaving = useRef(false);
-  const hadSession = useRef(false);
 
   const begin = useCallback(() => {
     pending.current?.abort();
@@ -25,12 +24,11 @@ export function SessionProvider() {
   const clear = useCallback(() => {
     pending.current?.abort();
     leaving.current = false;
-    hadSession.current = false;
     showLogin(true);
     setSession({ state: "guest" });
   }, []);
 
-  const check = useCallback(async () => {
+  const check = useCallback(async (source: "local" | "broadcast" = "local") => {
     if (leaving.current) return;
     const signal = begin();
     setSession({ state: "checking" });
@@ -40,14 +38,12 @@ export function SessionProvider() {
       if (signal.aborted) return;
       const expires = Date.parse(data?.expiresAt);
       if (!data || expires <= Date.now()) {
-        if (hadSession.current) channel.current?.postMessage("expired");
-        hadSession.current = false;
+        if (source === "local") channel.current?.postMessage("expired");
         showLogin();
         setSession({ state: "guest" });
         return;
       }
       if (!data.user || !Number.isFinite(expires)) throw new Error();
-      hadSession.current = true;
       showAccount();
       setSession({ state: "active", user: data.user, expires });
     } catch {
@@ -108,13 +104,9 @@ export function SessionProvider() {
         leaving.current = true;
         setSession({ state: data === "leaving" ? "signingOut" : "signOutError" });
       }
-      if (data === "changed") {
-        leaving.current = false;
-        void check();
-      }
-      if (data === "expired" && !guestForm()) {
-        hadSession.current = false;
-        void check();
+      if (data === "changed" || (data === "expired" && !guestForm())) {
+        if (data === "changed") leaving.current = false;
+        void check("broadcast");
       }
     };
 
@@ -124,17 +116,18 @@ export function SessionProvider() {
       pending.current?.abort();
       flushSync(() => setSession({ state: "checking" }));
     };
+    const recheck = () => void check();
     const restore = (event: PageTransitionEvent) => {
-      if (event.persisted) void check();
+      if (event.persisted) recheck();
     };
     const visibility = () => {
       if (guestForm()) return;
       if (document.hidden) hide();
-      else void check();
+      else recheck();
     };
     window.addEventListener("pagehide", hide);
     window.addEventListener("pageshow", restore);
-    window.addEventListener("popstate", check);
+    window.addEventListener("popstate", recheck);
     document.addEventListener("visibilitychange", visibility);
     // Chỉ kiểm tra phiên của lần gắn còn hiệu lực khi StrictMode gắn lại component.
     const initial = window.setTimeout(check, 0);
@@ -144,7 +137,7 @@ export function SessionProvider() {
       events.close();
       window.removeEventListener("pagehide", hide);
       window.removeEventListener("pageshow", restore);
-      window.removeEventListener("popstate", check);
+      window.removeEventListener("popstate", recheck);
       document.removeEventListener("visibilitychange", visibility);
     };
   }, [check, clear]);
@@ -170,7 +163,7 @@ export function SessionProvider() {
     return (
       <div role="alert">
         <p>{retryLogout ? "Chưa đăng xuất được. Hãy thử lại trước khi rời máy." : "Chưa thể kiểm tra phiên đăng nhập."}</p>
-        <button className="primary mt-4" onClick={retryLogout ? logout : check}>
+        <button className="primary mt-4" onClick={retryLogout ? logout : () => check()}>
           {retryLogout ? "Thử đăng xuất lại" : "Thử lại"}
         </button>
       </div>

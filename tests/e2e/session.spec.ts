@@ -19,6 +19,23 @@ async function submitLogin(page: Page) {
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
 }
 
+test("đổi biểu mẫu không giành lại tiêu điểm khi người dùng đã chuyển sang ô mật khẩu", async ({ page }) => {
+  await page.route("**/api/me", route => route.fulfill({ status: 401, json: {} }));
+  await page.goto(local);
+  await page.locator("#email").waitFor();
+  for (const first of ["name", "email"]) {
+    const focus = await page.evaluate(async () => {
+      document.querySelector<HTMLButtonElement>("form + p button")?.click();
+      await Promise.resolve();
+      const initial = document.activeElement?.id;
+      document.getElementById("password")?.focus();
+      await new Promise(requestAnimationFrame);
+      return { initial, current: document.activeElement?.id };
+    });
+    expect(focus).toEqual({ initial: first, current: "password" });
+  }
+});
+
 test("đăng ký kiểm lỗi, thông báo xác minh và không gửi mật khẩu nhập lại", async ({ page }) => {
   await page.route("**/api/me", route => route.fulfill({ status: 401, json: {} }));
   let submissions = 0;
@@ -165,31 +182,35 @@ test("A01 phiên đã hết hạn khi nhận phản hồi vẫn giữ đích đ�
   await expect(page.getByText(profile.email)).toHaveCount(0);
 });
 
-test("A01 thu hồi phiên ở một tab buộc tab kia ẩn hồ sơ ngay khi kiểm tra lại", async ({ page, context }) => {
-  const other = await context.newPage();
-  await context.route("**/api/me", route => route.fulfill({
-    json: { user: profile, expiresAt: new Date(Date.now() + 60000).toISOString() },
-  }));
-  for (const tab of [page, other]) {
-    await tab.goto(local + destination);
-    await expect(tab.getByText(profile.email)).toBeVisible();
-  }
-  let pending!: Route;
-  await other.route("**/api/me", route => { pending = route; });
-  let checks = 0;
-  await page.route("**/api/me", route => {
-    checks++;
-    return route.fulfill({ status: 401, json: {} });
+for (const trigger of ["pageshow", "reload"]) {
+  test(`A01 thu hồi phiên khi ${trigger} buộc tab kia ẩn hồ sơ ngay khi kiểm tra lại`, async ({ page, context }) => {
+    const other = await context.newPage();
+    await context.route("**/api/me", route => route.fulfill({
+      json: { user: profile, expiresAt: new Date(Date.now() + 60000).toISOString() },
+    }));
+    for (const tab of [page, other]) {
+      await tab.goto(local + destination);
+      await expect(tab.getByText(profile.email)).toBeVisible();
+    }
+    const pending: Route[] = [];
+    await other.route("**/api/me", route => { pending.push(route); });
+    let checks = 0;
+    await page.route("**/api/me", route => {
+      checks++;
+      return route.fulfill({ status: 401, json: {} });
+    });
+    if (trigger === "reload") await page.reload();
+    else await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+    await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
+    await expect(other.getByText(profile.email)).toHaveCount(0);
+    await expect.poll(() => pending.length).toBe(1);
+    await pending[0].fulfill({ status: 401, json: {} });
+    await expect(other.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
+    await expect(other).toHaveURL(page.url());
+    expect(checks).toBe(1);
+    expect(pending).toHaveLength(1);
   });
-  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
-  await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
-  await expect(other.getByText(profile.email)).toHaveCount(0);
-  await expect.poll(() => Boolean(pending)).toBe(true);
-  await pending.fulfill({ status: 401, json: {} });
-  await expect(other.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
-  await expect(other).toHaveURL(page.url());
-  expect(checks).toBe(1);
-});
+}
 
 test("hết phiên tự xóa hồ sơ và giữ đích khi đăng nhập lại", async ({ page }) => {
   let expired = false;
