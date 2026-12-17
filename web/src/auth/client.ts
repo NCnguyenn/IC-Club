@@ -1,4 +1,6 @@
+export const customersPath = "/admin/khach-hang";
 const allowedPages = new Set([
+  customersPath,
   "/", "/index.html", "/tai-khoan", "/tai-khoan.html", "/yeu-cau",
   "/theo-doi-yeu-cau.html", "/san-pham.html", "/ho-tro-ky-thuat.html", "/dat-lam-rieng.html",
 ]);
@@ -27,9 +29,13 @@ export function showLogin(forgetDestination = false) {
   document.title = "Đăng nhập · BTEC IC Club";
 }
 
-export function showAccount() {
-  history.replaceState(null, "", destination());
-  document.title = "Tài khoản · BTEC IC Club";
+export function showAccount(role: AccountInfo["role"], denied: boolean) {
+  const target = destination();
+  const customers = target.split(/[?#]/, 1)[0] === customersPath;
+  const blocked = customers && (role !== "ADMIN" || denied);
+  history.replaceState(null, "", blocked ? "/tai-khoan" : target);
+  document.title = (customers && !blocked ? "Danh sách khách hàng" : "Tài khoản") + " · BTEC IC Club";
+  return blocked ? "blocked" : customers ? "customers" : "account";
 }
 
 export type AccountInfo = {
@@ -47,8 +53,8 @@ export type Credentials = {
   name?: string;
 };
 
-export async function api(path: "/api/auth" | "/api/me", signal: AbortSignal, options?: RequestInit) {
-  const response = await fetch(path, {
+function request(path: "/api/auth" | "/api/me" | `/api/admin-customers?${string}`, signal: AbortSignal, options?: RequestInit) {
+  return fetch(path, {
     ...options,
     credentials: "same-origin",
     redirect: "error",
@@ -56,6 +62,20 @@ export async function api(path: "/api/auth" | "/api/me", signal: AbortSignal, op
     referrerPolicy: "strict-origin",
     signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]),
   });
+}
+
+export async function fetchCustomers(page: number, signal: AbortSignal, etag: string | null) {
+  const response = await request(`/api/admin-customers?page=${page}&pageSize=10`, signal, {
+    headers: etag ? { "If-None-Match": etag } : {},
+  });
+  if (response.status === 401 || response.status === 403) return null;
+  if (response.status === 304 && etag) return "unchanged";
+  if (!response.ok) throw new Error();
+  return { data: await response.json(), etag: response.headers.get("ETag") };
+}
+
+export async function api(path: "/api/auth" | "/api/me", signal: AbortSignal, options?: RequestInit) {
+  const response = await request(path, signal, options);
   if (response.status === 429) throw new Error("Bạn đã thử quá nhiều lần. Hãy chờ một phút rồi thử lại.");
   if (response.status === 401 && !options) return null;
   const data = await response.json();

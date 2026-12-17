@@ -57,7 +57,7 @@ export async function signOut(request: Request) {
   return json({ success: true }, 200, { "set-cookie": sessionCookie() });
 }
 
-async function profile(neonAuthId: string, fullName: string, email: string, emailVerified: boolean) {
+async function profile(neonAuthId: string, fullName: string, email: string, emailVerified: boolean, createdAt?: Date) {
   const { db, close } = createDbClient();
   try {
     const columns = {
@@ -68,7 +68,7 @@ async function profile(neonAuthId: string, fullName: string, email: string, emai
     const lookup = async () => (await db.select(columns).from(users).where(byIdentity))[0];
     let row = await lookup();
     if (!row) {
-      const [created] = await db.insert(users).values({ neonAuthId, fullName, email, emailVerified })
+      const [created] = await db.insert(users).values({ neonAuthId, fullName, email, emailVerified, createdAt })
         .onConflictDoNothing({ target: users.neonAuthId }).returning(columns);
       row = created ?? await lookup();
     }
@@ -95,6 +95,8 @@ export async function currentSession(request: Request) {
     || typeof user.email !== "string" || !user.email.trim()
     || typeof user.emailVerified !== "boolean" || (auth.requireVerification && !user.emailVerified)
     || typeof session.expiresAt !== "string" || !(Date.parse(session.expiresAt) > Date.now())) return null;
-  const account = await profile(user.id, user.name, user.email.trim().toLowerCase(), user.emailVerified);
+  const registered = typeof user.createdAt === "string" ? Date.parse(user.createdAt) : NaN;
+  const account = await profile(user.id, user.name, user.email.trim().toLowerCase(), user.emailVerified,
+    Number.isFinite(registered) ? new Date(registered) : undefined);
   return account ? { user: account, expiresAt: session.expiresAt } : null;
 }

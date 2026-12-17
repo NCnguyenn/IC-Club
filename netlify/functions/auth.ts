@@ -1,5 +1,6 @@
-import { neonAuth, sameOrigin, sessionCookie } from "../../server/auth/session";
-import { json } from "../../server/http";
+import { can } from "../../server/auth/permissions";
+import { currentSession, neonAuth, sameOrigin, sessionCookie } from "../../server/auth/session";
+import { json, readJson } from "../../server/http";
 
 export const config = {
   path: "/api/auth",
@@ -7,21 +8,10 @@ export const config = {
 };
 
 async function credentials(request: Request) {
-  const reader = request.body?.getReader();
-  if (!reader) return null;
-  const bytes = new Uint8Array(4096);
-  let size = 0;
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    if (size + value.length > bytes.length) {
-      await reader.cancel();
-      return json({ error: "Dữ liệu gửi quá lớn." }, 413);
-    }
-    bytes.set(value, size);
-    size += value.length;
-  }
-  const { action, name, email, password } = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(0, size)));
+  const body = await readJson(request, 4096);
+  if (body instanceof Response) return body;
+  if (!body || typeof body !== "object") return null;
+  const { action, name, email, password } = body as Record<string, unknown>;
   if (typeof email !== "string" || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
     || typeof password !== "string" || [...password].length < 15 || password.length > 128) return null;
   const fields = { email: email.trim(), password };
@@ -45,6 +35,10 @@ export default async function handle(request: Request) {
   if (!fields) return json({ error: "Kiểm tra họ tên, email và mật khẩu từ 15 đến 128 ký tự." }, 400);
   const register = "name" in fields;
   try {
+    const session = await currentSession(request);
+    if (!can(session?.user.role ?? "GUEST", "auth.enter")) {
+      return json({ error: "Vui lòng đăng xuất trước khi dùng tài khoản khác." }, 403);
+    }
     const auth = neonAuth(request);
     const response = await auth.call(register ? "/sign-up/email" : "/sign-in/email", fields);
     if (response.status === 429) return json({ error: "Quá nhiều yêu cầu. Vui lòng thử lại sau." }, 429);

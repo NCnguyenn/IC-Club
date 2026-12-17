@@ -3,7 +3,9 @@ import { Readable } from "node:stream";
 import { resolve } from "node:path";
 import { normalizePath, type Plugin } from "vite";
 
-// Khi chạy Vite cục bộ, dùng chính các Function của Netlify cho ba đường dẫn này.
+// Khi chạy Vite cục bộ, chỉ nạp Function có trong danh sách cho phép.
+const allowedPaths = new Set(["/auth", "/me", "/health", "/admin-customers", "/admin-roles"]);
+
 export function devApi(): Plugin {
   return {
     name: "btec-dev-api",
@@ -17,7 +19,7 @@ export function devApi(): Plugin {
           return;
         }
         const path = req.url?.split("?")[0];
-        if (path !== "/auth" && path !== "/me" && path !== "/health") {
+        if (!path || !allowedPaths.has(path)) {
           res.writeHead(404).end();
           return;
         }

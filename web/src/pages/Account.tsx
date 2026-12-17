@@ -1,8 +1,8 @@
-import type { AccountInfo } from "../auth/client";
+import { customersPath, type AccountInfo } from "../auth/client";
 
 const roles = { CUSTOMER: "Khách hàng", SUB_ADMIN: "Phó Admin", ADMIN: "Admin chính" };
 
-export function Account({ user, onLogout }: { user: AccountInfo; onLogout: () => void }) {
+export function Account({ user, blocked, onLogout }: { user: AccountInfo; blocked: boolean; onLogout: () => void }) {
   return (
     <>
       <div className="flex items-center gap-4">
@@ -13,6 +13,7 @@ export function Account({ user, onLogout }: { user: AccountInfo; onLogout: () =>
         </a>
         <h1>Tài khoản</h1>
       </div>
+      {blocked && <p role="alert" className="mt-4 text-burnt">Bạn không có quyền truy cập trang này.</p>}
       <dl className="mt-7 space-y-4 border-y border-line py-6 wrap-anywhere">
         <div><dt>Họ và tên</dt><dd>{user.fullName}</dd></div>
         <div><dt>Email</dt><dd>{user.email}</dd></div>
@@ -22,6 +23,11 @@ export function Account({ user, onLogout }: { user: AccountInfo; onLogout: () =>
         <h2 className="text-xl font-bold">Yêu cầu của tôi</h2>
         <p className="mt-2 text-muted">Bạn chưa có yêu cầu nào.</p>
       </section>
+      {user.role === "ADMIN" && (
+        <a href={customersPath} className="mb-3 flex min-h-13 items-center justify-center rounded-xl border border-burnt font-bold text-burnt hover:bg-accent/10">
+          Danh sách khách hàng
+        </a>
+      )}
       <button type="button" className="primary" onClick={onLogout}>
         Đăng xuất
         <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24">

@@ -6,7 +6,7 @@ import "./styles.css";
 
 export function EntryPage() {
   return (
-    <div className="grid min-h-dvh md:grid-cols-[42%_1fr] lg:grid-cols-[48%_1fr]">
+    <div className="grid min-h-dvh md:grid-cols-[42%_1fr] lg:grid-cols-[48%_1fr] has-[.customers]:grid-cols-1 has-[.customers]:[&>aside]:hidden">
       <a href="#noi-dung"
         onClick={event => {
           event.preventDefault();
@@ -23,7 +23,7 @@ export function EntryPage() {
           Câu lạc bộ<br /><span className="text-accent">Vi mạch BTEC</span>
         </p>
       </aside>
-      <main id="noi-dung" tabIndex={-1} className="mx-auto flex w-full max-w-[30rem] min-w-0 flex-col justify-center px-6 py-9 sm:px-10">
+      <main id="noi-dung" tabIndex={-1} className="mx-auto flex w-full max-w-[30rem] min-w-0 flex-col justify-center px-6 py-9 sm:px-10 has-[.customers]:max-w-5xl has-[.customers]:justify-start">
         <div className="mb-9 flex items-center gap-3">
           <img className="w-16 mix-blend-multiply" src={logo} width="64" height="48" alt="" />
           <div>

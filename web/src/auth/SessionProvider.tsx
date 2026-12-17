@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { Customers } from "../admin/Customers";
 import { Account } from "../pages/Account";
 import { Login } from "../pages/Login";
-import { api, showAccount, showLogin, type AccountInfo, type Credentials } from "./client";
+import { api, customersPath, showAccount, showLogin, type AccountInfo, type Credentials } from "./client";
 
 type Session =
-  | { state: "checking" | "unavailable" | "signingOut" | "signOutError" }
+  | { state: "checking" | "offline" | "unavailable" | "signingOut" | "signOutError" }
   | { state: "guest"; message?: string }
-  | { state: "active"; user: AccountInfo; expires: number };
+  | { state: "active"; user: AccountInfo; expires: number; page: ReturnType<typeof showAccount> };
 
 export function SessionProvider() {
   const [session, setSession] = useState<Session>({ state: "checking" });
@@ -28,26 +29,33 @@ export function SessionProvider() {
     setSession({ state: "guest" });
   }, []);
 
-  const check = useCallback(async (source: "local" | "broadcast" = "local") => {
+  const check = useCallback(async function checkSession(source: "local" | "broadcast" | "denied" = "local") {
     if (leaving.current) return;
     const signal = begin();
     setSession({ state: "checking" });
     if (document.hidden) return;
+    function waitForNetwork() {
+      if (location.pathname !== customersPath || navigator.onLine) return false;
+      setSession({ state: "offline" });
+      window.addEventListener("online", () => void checkSession(source), { once: true, signal });
+      return true;
+    }
+    if (waitForNetwork()) return;
     try {
       const data = await api("/api/me", signal);
       if (signal.aborted) return;
       const expires = Date.parse(data?.expiresAt);
       if (!data || expires <= Date.now()) {
-        if (source === "local") channel.current?.postMessage("expired");
+        if (source !== "broadcast") channel.current?.postMessage("expired");
         showLogin();
         setSession({ state: "guest" });
         return;
       }
       if (!data.user || !Number.isFinite(expires)) throw new Error();
-      showAccount();
-      setSession({ state: "active", user: data.user, expires });
+      const page = showAccount(data.user.role, source === "denied");
+      setSession({ state: "active", user: data.user, expires, page });
     } catch {
-      if (!signal.aborted) setSession({ state: "unavailable" });
+      if (!signal.aborted && !waitForNetwork()) setSession({ state: "unavailable" });
     }
   }, [begin]);
 
@@ -154,9 +162,15 @@ export function SessionProvider() {
     return () => window.clearTimeout(timer);
   }, [session, check]);
 
-  if (session.state === "active") return <Account user={session.user} onLogout={logout} />;
+  if (session.state === "active") {
+    if (session.page === "customers") return <Customers onDenied={() => check("denied")} onLogout={logout} />;
+    return <Account user={session.user} blocked={session.page === "blocked"} onLogout={logout} />;
+  }
   if (session.state === "guest") {
     return <Login message={session.message} onSubmit={authenticate} />;
+  }
+  if (session.state === "offline") {
+    return <p role="alert">Mất kết nối mạng. Phiên đăng nhập sẽ được kiểm tra lại khi có mạng.</p>;
   }
   if (session.state === "unavailable" || session.state === "signOutError") {
     const retryLogout = session.state === "signOutError";
