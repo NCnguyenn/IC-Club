@@ -1,55 +1,37 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import logo from "../../assets/btec-ic-logo.png";
+import { SessionProvider } from "./auth/SessionProvider";
 import "./styles.css";
 
 export function EntryPage() {
   return (
-    <div className="flex min-h-dvh flex-col bg-paper text-ink">
-      <a
-        href="#noi-dung"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink focus:shadow"
-      >
+    <div className="grid min-h-dvh md:grid-cols-[42%_1fr] lg:grid-cols-[48%_1fr]">
+      <a href="#noi-dung"
+        onClick={event => {
+          event.preventDefault();
+          document.getElementById("noi-dung")?.focus();
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2">
         Đến nội dung chính
       </a>
-
-      <div className="bg-ink text-paper/90">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-2 text-xs font-medium">
-          <span>BTEC FPT · Cần Thơ</span>
-          <span className="text-paper/75">BTEC IC Club</span>
-        </div>
-      </div>
-
-      <main id="noi-dung" className="mx-auto flex w-full max-w-md flex-1 items-center px-4 py-10">
-        <section
-          aria-labelledby="entry-title"
-          className="w-full rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8"
-        >
-          <p className="inline-flex items-center gap-2 rounded-full bg-accent/15 px-3 py-1 text-xs font-semibold text-burnt">
-            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-accent" />
-            BTEC IC Club · Cần Thơ
-          </p>
-
-          <h1 id="entry-title" className="mt-4 text-2xl font-bold tracking-tight text-ink">
-            Đăng nhập BTEC IC Club
-          </h1>
-
-          <p className="mt-2 text-sm leading-relaxed text-muted">
-            Bạn cần đăng nhập để xem thông tin câu lạc bộ, cửa hàng linh kiện, đặt hàng và theo dõi
-            yêu cầu hỗ trợ.
-          </p>
-
-          <div
-            role="status"
-            className="mt-6 rounded-xl border border-line bg-paper p-4 text-sm leading-relaxed text-ink"
-          >
-            <p className="font-semibold">Cổng đăng nhập đang được chuẩn bị</p>
-            <p className="mt-1 text-muted">
-              Chức năng đăng ký và đăng nhập chính thức qua Neon Auth sẽ được kích hoạt ở bước tiếp
-              theo. Toàn bộ nội dung CLB, đơn hàng và phiếu yêu cầu hiện chưa hiển thị cho khách
-              chưa xác thực.
-            </p>
+      <aside className="club-cover hidden flex-col justify-end p-[5vw] text-paper md:flex">
+        <p className="flex items-center gap-3 text-sm font-semibold tracking-[0.16em] uppercase">
+          <span className="h-0.5 w-10 bg-accent" /> BTEC FPT · Cần Thơ
+        </p>
+        <p className="mt-5 text-[4.25vw] leading-[1.12] font-bold tracking-tight">
+          Câu lạc bộ<br /><span className="text-accent">Vi mạch BTEC</span>
+        </p>
+      </aside>
+      <main id="noi-dung" tabIndex={-1} className="mx-auto flex w-full max-w-[30rem] min-w-0 flex-col justify-center px-6 py-9 sm:px-10">
+        <div className="mb-9 flex items-center gap-3">
+          <img className="w-16 mix-blend-multiply" src={logo} width="64" height="48" alt="" />
+          <div>
+            <p className="text-xl font-bold tracking-tight">BTEC IC Club</p>
+            <p className="text-xs font-semibold tracking-[0.16em] text-muted uppercase">Cần Thơ</p>
           </div>
-        </section>
+        </div>
+        <SessionProvider />
       </main>
     </div>
   );
