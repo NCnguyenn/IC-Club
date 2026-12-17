@@ -1,7 +1,7 @@
 # Kế hoạch triển khai website BTEC IC Club Cần Thơ
 
 **Căn cứ duy nhất về phạm vi** — [Đặc tả sản phẩm hoàn thiện · Bản 1.0 (Đã chốt)](../MO_TA_SAN_PHAM_HOAN_THIEN.md).  
-**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1 và Phase 2 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. **Phase 3** đã đạt các kiểm thử bắt buộc trên máy và Deploy Preview ngày 2026-12-17. Chờ chủ dự án duyệt trước khi chuyển sang Phase 4.
+**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Đang triển khai **Phase 4**.
 
 ## Bảng tổng hợp tiến độ các Phase
 
@@ -13,8 +13,8 @@
 |---|---|---|---|---|
 | [Phase 1](#phase-1) | Kho GitHub mới, nhánh `develop` và bộ khung | A01, B01 | Hoàn thành | Đã duyệt (2026-12-17) |
 | [Phase 2](#phase-2) | Deploy Preview và PostgreSQL sạch | A02, B01, B02, C01 | Hoàn thành | Đã duyệt (2026-12-17) |
-| [Phase 3](#phase-3) | Đăng ký, đăng nhập và phiên cá nhân | A01, A02, A03 | Đạt kiểm thử, chờ duyệt | Chưa duyệt |
-| [Phase 4](#phase-4) | Admin đầu tiên, phân quyền và danh sách khách | A03, G05 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 3](#phase-3) | Đăng ký, đăng nhập và phiên cá nhân | A01, A02, A03 | Hoàn thành | Đã duyệt (2026-12-17) |
+| [Phase 4](#phase-4) | Admin đầu tiên, phân quyền và danh sách khách | A03, G05 | Đang triển khai | Chưa duyệt |
 | [Phase 5](#phase-5) | Trang chủ, hồ sơ CLB và giao diện chung | B01, B02, B03 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 6](#phase-6) | Cửa hàng, tìm kiếm và chi tiết sản phẩm | C01, C02 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 7](#phase-7) | Thêm, sửa, đổi giá và ẩn sản phẩm | G02, C01, C02 | Chưa bắt đầu | Chưa duyệt |
@@ -319,7 +319,7 @@ Cho phép khách đăng ký demo không phụ thuộc việc nhận email, đăn
 
 100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 4.**
 
-**Kết quả ngày 2026-12-17** — Các ca bắt buộc A01–A03 đạt sau sửa, bản mã nguồn cuối là `f9ec572`. Các dòng FAIL được giữ lại để đối chiếu. Chủ dự án đã bật đăng ký và đăng nhập bằng email trên Neon `preview`, cho phép localhost và đúng tên miền Deploy Preview, tắt xác minh lúc đăng ký. Đã kiểm tra cả hai chế độ ở API và từ chối phiên thật chưa xác minh khi bật yêu cầu phía máy chủ cục bộ. Không bật gửi thư thật, không thay đổi Production hoặc Realtime. Phần giỏ hàng, giá và quyền truy cập phiếu tại mục 6.2 vẫn theo các mốc nghiệm thu riêng. **Chưa duyệt Phase 3, chưa bắt đầu Phase 4.**
+**Kết quả ngày 2026-12-17** — Các ca bắt buộc A01–A03 đạt sau sửa, bản mã nguồn cuối là `f9ec572`. Các dòng FAIL được giữ lại để đối chiếu. Chủ dự án đã bật đăng ký và đăng nhập bằng email trên Neon `preview`, cho phép localhost và đúng tên miền Deploy Preview, tắt xác minh lúc đăng ký. Đã kiểm tra cả hai chế độ ở API và từ chối phiên thật chưa xác minh khi bật yêu cầu phía máy chủ cục bộ. Không bật gửi thư thật, không thay đổi Production hoặc Realtime. Phần giỏ hàng, giá và quyền truy cập phiếu tại mục 6.2 vẫn theo các mốc nghiệm thu riêng. **Chủ dự án đã đối chiếu độc lập và duyệt Phase 3 ngày 2026-12-17.**
 
 <a id="phase-4"></a>
 
