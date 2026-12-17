@@ -23,7 +23,7 @@ export function Customers({ onDenied, onLogout }: { onDenied: () => void; onLogo
 
   useEffect(() => {
     let pending: AbortController | undefined;
-    let etag: string | null = null;
+    let snapshot: { etag: string; data: Result } | undefined;
     let timer: number;
     async function read() {
       if (document.hidden || pending) return;
@@ -32,14 +32,18 @@ export function Customers({ onDenied, onLogout }: { onDenied: () => void; onLogo
       const { signal } = pending;
       setLoading(true);
       try {
-        const response = await fetchCustomers(request.page, signal, etag);
+        const response = await fetchCustomers(request.page, signal, snapshot?.etag ?? null);
         if (signal.aborted) return;
         if (response === null) {
+          snapshot = undefined;
           setResult(null);
           deny();
           return;
         }
-        if (response !== "unchanged") {
+        if (response === "unchanged") {
+          if (!snapshot) throw new Error();
+          setResult(snapshot.data);
+        } else {
           const { data } = response;
           if (!Array.isArray(data.customers) || data.page !== request.page || data.pageSize !== 10
             || !Number.isSafeInteger(data.total) || data.total < 0 || data.customers.length > data.pageSize
@@ -48,13 +52,12 @@ export function Customers({ onDenied, onLogout }: { onDenied: () => void; onLogo
               && Number.isFinite(Date.parse(row.createdAt)))) throw new Error();
           const lastPage = Math.max(1, Math.ceil(data.total / data.pageSize));
           if (request.page > lastPage) return load(lastPage);
-          etag = response.etag;
+          snapshot = response.etag ? { etag: response.etag, data } : undefined;
           setResult(data);
         }
         setUpdated(new Date().toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }));
       } catch {
         if (signal.aborted) return;
-        etag = null;
         setResult("error");
       }
       pending = undefined;
@@ -63,7 +66,6 @@ export function Customers({ onDenied, onLogout }: { onDenied: () => void; onLogo
     }
     function cancel() {
       window.clearTimeout(timer);
-      etag = null;
       pending?.abort();
       pending = undefined;
     }
@@ -77,6 +79,7 @@ export function Customers({ onDenied, onLogout }: { onDenied: () => void; onLogo
     window.addEventListener("offline", stop);
     return () => {
       cancel();
+      snapshot = undefined;
       window.removeEventListener("offline", stop);
       window.removeEventListener("online", read);
     };

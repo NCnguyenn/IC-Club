@@ -185,6 +185,27 @@ for (const status of [401, 403]) {
   });
 }
 
+test("Mất mạng ẩn bảng và chỉ hiển thị lại sau khi máy chủ xác nhận mốc cũ", async ({ page, context }) => {
+  await mockApi(page, "ADMIN");
+  const pending: Route[] = [];
+  await page.route("**/api/admin-customers?*", route => { pending.push(route); });
+  await page.goto(path);
+  await expect.poll(() => pending.length).toBe(1);
+  await pending[0].fulfill({
+    headers: { ETag: '"page-1"' },
+    json: { customers: [customer], page: 1, pageSize: 10, total: 1 },
+  });
+  await expect(page.getByText(customer.email)).toBeVisible();
+  await context.setOffline(true);
+  await expectPrivateDataCleared(page);
+  await context.setOffline(false);
+  await expect.poll(() => pending.length).toBe(2);
+  await expectPrivateDataCleared(page);
+  expect(pending[1].request().headers()["if-none-match"]).toBe('"page-1"');
+  await pending[1].fulfill({ status: 304 });
+  await expect(page.getByText(customer.email)).toBeVisible();
+});
+
 test("Ẩn tab xóa bảng, khi quay lại kiểm tra quyền đã thu hồi", async ({ page }) => {
   const state = await mockApi(page, "ADMIN");
   await page.goto(path);

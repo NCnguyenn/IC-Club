@@ -125,7 +125,7 @@ describe("Khởi tạo Admin chính", () => {
     expect(await initializeAdmin(db, settings(first))).toBe(false);
     expect(await admins()).toEqual([{ id: admin.id }]);
   });
-  it("hai tiến trình cùng khởi tạo chỉ thành công một lần", async () => {
+  it("hai lời gọi cùng lúc trên PGlite chỉ khởi tạo một lần", async () => {
     const results = await Promise.all([initializeAdmin(db, settings()), initializeAdmin(db, settings(second))]);
     expect(results.sort()).toEqual([false, true]);
     expect(await admins()).toHaveLength(1);
