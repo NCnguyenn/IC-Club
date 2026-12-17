@@ -32,7 +32,7 @@ function Input({ field, register, error }: { field: Field; register: boolean; er
           className="w-full rounded-xl border border-[#c7bfb4] bg-surface py-3 pr-4 pl-12 text-base placeholder:text-stone-500 aria-invalid:border-red-700"
           id={field} name={field} autoComplete={autoComplete} required
           type={secret && !visible ? "password" : field === "email" ? "email" : "text"}
-          minLength={secret ? 15 : undefined} maxLength={secret ? 128 : field === "email" ? 254 : 120}
+          minLength={secret ? 8 : undefined} maxLength={secret ? 128 : field === "email" ? 254 : 120}
           aria-invalid={Boolean(error)} aria-describedby={error || hint ? field + "-help" : undefined}
           placeholder={field === "email" ? "ban@example.com" : field === "name" ? "Nguyễn Văn An" : undefined}
           style={secret ? { paddingRight: "3.5rem" } : undefined}
@@ -50,7 +50,7 @@ function Input({ field, register, error }: { field: Field; register: boolean; er
         )}
       </div>
       {(error || hint) && <p id={field + "-help"} className={error ? "mt-1 text-sm text-red-800" : "mt-1 text-sm text-muted"}
-        role={error ? "alert" : undefined}>{error || "Dùng ít nhất 15 ký tự."}</p>}
+        role={error ? "alert" : undefined}>{error || "Dùng ít nhất 8 ký tự."}</p>}
     </div>
   );
 }
@@ -78,7 +78,7 @@ export function Login({ message, onSubmit }: LoginProps) {
     setInvalid(undefined);
     if (register && !name) return fail("name", "Vui lòng nhập họ và tên.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("email", "Vui lòng nhập email hợp lệ.");
-    if ([...password].length < 15) return fail("password", "Mật khẩu cần ít nhất 15 ký tự.");
+    if ([...password].length < 8) return fail("password", "Mật khẩu cần ít nhất 8 ký tự.");
     if (register && password !== data.get("confirm")) return fail("confirm", "Mật khẩu nhập lại không khớp.");
 
     setSubmitting(true);

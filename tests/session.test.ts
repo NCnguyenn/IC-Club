@@ -97,8 +97,8 @@ describe("A02 — đăng ký và đăng nhập bằng Neon Auth", () => {
     }
     expect(remote).not.toHaveBeenCalled();
   });
-  it("chặn mật khẩu 14 ký tự, tên rỗng, email sai, action lạ và body sai loại", async () => {
-    for (const patch of [{ password: "a".repeat(14) }, { name: " " }, { email: "abc" }, { action: "admin" }]) {
+  it("chặn mật khẩu 7 ký tự, tên rỗng, email sai, action lạ và body sai loại", async () => {
+    for (const patch of [{ password: "a".repeat(7) }, { name: " " }, { email: "abc" }, { action: "admin" }]) {
       expect((await auth(request("POST", { ...signup, ...patch }))).status).toBe(400);
     }
     const req = request("POST", signup);
@@ -111,7 +111,7 @@ describe("A02 — đăng ký và đăng nhập bằng Neon Auth", () => {
     const identity = session(id);
     remote.mockResolvedValueOnce(Response.json({ token: "never-serialize", user: identity.user },
       { headers: { "set-cookie": neonCookie + "; HttpOnly; Secure; Path=/; Max-Age=3600" } }));
-    const password = "a".repeat(15);
+    const password = "a".repeat(8);
     const response = await auth(request("POST", { ...signup, action, password, role: "ADMIN", emailVerified: true }));
     expect(response.ok).toBe(true);
     const [url, init] = remote.mock.calls[0];

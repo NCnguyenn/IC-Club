@@ -13,7 +13,7 @@ async function credentials(request: Request) {
   if (!body || typeof body !== "object") return null;
   const { action, name, email, password } = body as Record<string, unknown>;
   if (typeof email !== "string" || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
-    || typeof password !== "string" || [...password].length < 15 || password.length > 128) return null;
+    || typeof password !== "string" || [...password].length < 8 || password.length > 128) return null;
   const fields = { email: email.trim(), password };
   if (action === "login") return fields;
   if (action === "register" && typeof name === "string" && name.trim() && name.length <= 120) {
@@ -32,7 +32,7 @@ export default async function handle(request: Request) {
   }
   const fields = await credentials(request).catch(() => null);
   if (fields instanceof Response) return fields;
-  if (!fields) return json({ error: "Kiểm tra họ tên, email và mật khẩu từ 15 đến 128 ký tự." }, 400);
+  if (!fields) return json({ error: "Kiểm tra họ tên, email và mật khẩu từ 8 đến 128 ký tự." }, 400);
   const register = "name" in fields;
   try {
     const session = await currentSession(request);
