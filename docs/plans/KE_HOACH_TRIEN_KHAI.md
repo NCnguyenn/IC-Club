@@ -2,7 +2,7 @@
 
 **Căn cứ duy nhất về phạm vi** — [Đặc tả sản phẩm hoàn thiện · Bản 1.1 (Đã chốt)](../MO_TA_SAN_PHAM_HOAN_THIEN.md).
 
-**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Phase 4 đang chờ nghiệm thu theo quy tắc mới. Chủ dự án đã duyệt chèn [Phase 4B](#phase-4b) ngày 2026-12-18. Hiện chỉ thực hiện **4B.1**.
+**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Phase 4 đang chờ nghiệm thu theo quy tắc mới. Chủ dự án đã duyệt chèn [Phase 4B](#phase-4b) ngày 2026-12-18. Đã chạy migration Preview và kiểm thử backend cục bộ. **Dừng trước 4B.4 để duyệt mockup**.
 
 ## Bảng tổng hợp tiến độ các Phase
 
@@ -16,7 +16,7 @@
 | [Phase 2](#phase-2) | Deploy Preview và PostgreSQL sạch | A02, B01, B02, C01 | Hoàn thành | Đã duyệt (2026-12-17) |
 | [Phase 3](#phase-3) | Đăng ký, đăng nhập và phiên cá nhân | A01, A02, A03 | Hoàn thành | Đã duyệt (2026-12-17) |
 | [Phase 4](#phase-4) | Admin đầu tiên, phân quyền và danh sách khách | A03, G05 | Chờ nghiệm thu tại 4B.5 | Chưa duyệt |
-| [Phase 4B](#phase-4b) | Trang giới thiệu công khai và xác thực hai nhóm | A01–A05, B01, G05 | Đang thực hiện 4B.1 | Đã duyệt kế hoạch, chưa nghiệm thu |
+| [Phase 4B](#phase-4b) | Trang giới thiệu công khai và xác thực hai nhóm | A01–A05, B01, G05 | Chờ duyệt mockup trước 4B.4 | Đã duyệt kế hoạch, chưa nghiệm thu |
 | [Phase 5](#phase-5) | Trang chủ nội bộ, hồ sơ CLB và giao diện chung | B01, B02, B03 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 6](#phase-6) | Cửa hàng, tìm kiếm và chi tiết sản phẩm | C01, C02 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 7](#phase-7) | Thêm, sửa, đổi giá và ẩn sản phẩm | G02, C01, C02 | Chưa bắt đầu | Chưa duyệt |
@@ -433,12 +433,14 @@ Giữ lịch sử kiểm thử, kể cả FAIL. Theo thay đổi ngày 2026-12-1
 
 Ngày 2026-12-18, chủ dự án duyệt 12 quyết định thiết kế, bổ sung 6 yêu cầu và cho phép thực hiện trước **4B.1**. Tạm dừng khởi tạo Admin thật. Giữ nguyên lịch sử Phase 1–4 và hoàn tất phần nghiệm thu quyền còn thiếu tại 4B.5. Chỉ sửa mã của từng chặng sau khi được phép. Ghi riêng từng lần chạy và giữ cả các dòng FAIL.
 
+**Điều chỉnh theo chỉ đạo tiếp theo ngày 2026-12-18.** Chủ dự án cho phép làm tới ảnh mockup và tự thực hiện các ca cần tài khoản sau. Tiếp tục 4B.2 và phần máy chủ 4B.3 trong khi giữ mở các ca tương tác 4B.1. Sau khi duyệt mockup mới làm 4B.4 và 4B.5 để hoàn tất Phase 4. Không tự chuyển Phase 5.
+
 | Chặng | Kết quả cần bàn giao | Trạng thái |
 |---|---|---|
 | 4B.1 | Đặc tả 1.1, kế hoạch, bằng chứng và kiểm tra Neon Preview | Đang kiểm chứng, chủ dự án sẽ tự chạy các ca tương tác |
-| 4B.2 | Migration bổ sung trường trên `public.users` | Chưa bắt đầu |
-| 4B.3 | API cùng miền, phiên và phân quyền theo phương thức đăng nhập | Chưa bắt đầu |
-| Trước 4B.4 | Chủ dự án duyệt ảnh mockup máy tính và điện thoại | Chưa tạo, chưa duyệt |
+| 4B.2 | Migration bổ sung trường trên `public.users` | Đã áp dụng Preview và đối chiếu 7/7 hồ sơ |
+| 4B.3 | API cùng miền, phiên và phân quyền theo phương thức đăng nhập | Cục bộ đạt, chờ kiểm thử tích hợp thật |
+| Trước 4B.4 | Chủ dự án duyệt ảnh mockup máy tính và điện thoại | Bộ 01 đã gửi ngày 2026-12-18, chờ duyệt |
 | 4B.4 | Landing Page, đăng nhập, hồ sơ và danh sách khách | Chưa bắt đầu |
 | 4B.5 | Nghiệm thu thật cả Phase 4 và 4B trên PR #1 | Chưa bắt đầu |
 
@@ -470,17 +472,17 @@ Dùng các danh tính thử mới, hai hộp thư riêng do người thử kiể
 
 **Ghi kết quả.** Tách kết quả kiểm tra nhà cung cấp khỏi kiểm thử giao diện ứng dụng. Bản đang chạy trên Preview chưa có nút Google và OTP mới. Nếu chưa có công cụ kiểm thử OAuth an toàn, để ca đó ở trạng thái chưa chạy. Không nhập mã hoặc mật khẩu vào URL, lịch sử lệnh hoặc chat. Chỉ cần báo theo mẫu “G2 · ngày thử · tình trạng đăng nhập mới · phiên cũ còn / hết hiệu lực · mã cũ còn / hết hiệu lực · kết quả”.
 
-**Điểm dừng 4B.1.** Báo cáo bằng chứng đã có và phần chủ dự án tự kiểm tra sau. Khi thiếu thư thử, cấu hình hoặc kết quả bắt buộc thì để mở. Không khởi tạo Admin, chạy migration, lập trình BFF hoặc giao diện trong chặng này. Chờ chủ dự án đối chiếu kết quả và duyệt trước 4B.2.
+**Điểm dừng 4B.1.** Đã báo cáo phần kiểm chứng cơ bản. Theo điều chỉnh ngày 2026-12-18, các ca còn thiếu phải được đối chiếu trước khi nghiệm thu 4B.5. Không xem việc tiếp tục đến mockup là đã đạt kiểm thử thật.
 
 #### 4B.2 — Migration Drizzle
 
-- [ ] Viết ca RED trong `tests/database-preview.test.ts` trên PGlite, cả DB rỗng và DB đã có dữ liệu từ `0000`. Giữ nguyên `drizzle/0000_init_core_tables.sql`, tạo `drizzle/0001_*.sql` và metadata, cập nhật `server/db/schema.ts`. Chỉ sửa `public.users`, giữ 8 bảng, giữ `neon_auth` do Neon quản lý.
-- [ ] Bổ sung `account_type text NOT NULL DEFAULT 'CUSTOMER'` nhận `CUSTOMER` hoặc `MEMBER`, `major text`, `student_id text` và `auth_version integer NOT NULL DEFAULT 0` không âm. CHECK thành viên có đầy đủ ba trường sau khi cắt khoảng trắng, từ chối cả NULL và chuỗi rỗng. Giữ số 0 đầu MSSV, chưa đặt UNIQUE vì đây là thông tin tự khai.
-- [ ] Kiểm tra giữ nguyên ID, vai trò, liên kết, mốc thời gian và cờ xác minh của 7 hồ sơ cũ. Kiểm tra backup, cách khôi phục, phạm vi migration và xác nhận nhánh trước khi áp dụng Preview. Không sửa dữ liệu cũ để vượt qua xác minh.
+- [x] Viết ca RED trong `tests/database-preview.test.ts` trên PGlite, cả DB rỗng và DB đã có dữ liệu từ `0000`. Giữ nguyên `drizzle/0000_init_core_tables.sql`, tạo `drizzle/0001_*.sql` và metadata, cập nhật `server/db/schema.ts`. Chỉ sửa `public.users`, giữ 8 bảng, giữ `neon_auth` do Neon quản lý.
+- [x] Bổ sung `account_type text NOT NULL DEFAULT 'CUSTOMER'` nhận `CUSTOMER` hoặc `MEMBER`, `major text`, `student_id text` và `auth_version integer NOT NULL DEFAULT 0` không âm. CHECK thành viên có đầy đủ ba trường sau khi cắt khoảng trắng, từ chối cả NULL và chuỗi rỗng. Giữ số 0 đầu MSSV, chưa đặt UNIQUE vì đây là thông tin tự khai.
+- [x] Kiểm tra giữ nguyên ID, vai trò, liên kết, mốc thời gian và cờ xác minh của 7 hồ sơ cũ. Kiểm tra backup, cách khôi phục, phạm vi migration và xác nhận nhánh trước khi áp dụng Preview. Không sửa dữ liệu cũ để vượt qua xác minh.
 
 #### 4B.3 — API cùng miền và bằng chứng phiên
 
-**TDD.** Viết kiểm thử trước trong `tests/session.test.ts`, `tests/roles.test.ts` và các nhóm `tests/otp.test.ts`, `tests/oauth.test.ts`, `tests/member-profile.test.ts`. Lưu kết quả RED, sau đó triển khai tối thiểu, kiểm tra GREEN và hồi quy. Dùng PGlite cho ràng buộc, dữ liệu đối chiếu và đổi quyền. Mô phỏng nhà cung cấp cho ca lỗi, kiểm tra thật trên Preview trước nghiệm thu.
+**TDD.** Viết kiểm thử trước trong `tests/roles.test.ts` (quyền), `tests/oauth.test.ts`, `tests/dev-api.test.ts` và các nhóm OTP, hồ sơ trong `tests/session.test.ts`. Lưu kết quả RED, sau đó triển khai tối thiểu, kiểm tra GREEN và hồi quy. Dùng PGlite cho ràng buộc, dữ liệu đối chiếu và đổi quyền. Mô phỏng nhà cung cấp cho ca lỗi, kiểm tra thật trên Preview trước nghiệm thu.
 
 | Đường dẫn BFF | Thao tác và ranh giới quyền |
 |---|---|
@@ -491,16 +493,20 @@ Dùng các danh tính thử mới, hai hộp thư riêng do người thử kiể
 | `GET /api/admin-customers` | Chỉ Admin chính nhận tên, email, ngày tạo, loại tài khoản và chuyên ngành, MSSV tương ứng cho thành viên. Kiểm tra quyền trước ETag, phân trang và số lượng. Không trả dữ liệu riêng cho Guest, Customer hoặc Phó Admin |
 | `POST /api/admin-roles` | Chỉ Admin chính được cấp/thu hồi Phó Admin. Khóa hàng, kiểm tra phiên bản cập nhật và đổi quyền trong giao dịch. Không hạ Admin cuối, không tự cấp. Không mở API tự nhận Admin |
 
-- [ ] Cập nhật `server/auth/session.ts`, `permissions.ts`, `roles.ts`, thêm `server/auth/otp.ts` và `oauth.ts`, cập nhật `scripts/initial-admin.ts`, `netlify/functions/{auth,me,admin-customers,admin-roles}.ts` và tạo `auth-otp-send.ts`, `auth-google.ts` trong thư mục Functions. Kiểm tra định tuyến `netlify.toml`, `scripts/dev-api.ts` cho callback, PATCH và nhiều header Set-Cookie. Giữ kiểm tra Origin khi ghi, chống giả mạo callback, giới hạn JSON, no-store và lỗi chung trước xác thực.
+- [x] Cập nhật `server/auth/session.ts`, `permissions.ts`, `roles.ts`, thêm `server/auth/otp.ts` và `oauth.ts`, cập nhật `scripts/initial-admin.ts`, `netlify/functions/{auth,me,admin-customers,admin-roles}.ts` và tạo `auth-otp-send.ts`, `auth-google.ts` trong thư mục Functions. Kiểm tra định tuyến `netlify.toml`, `scripts/dev-api.ts` cho callback, PATCH và nhiều header Set-Cookie. Giữ kiểm tra Origin khi ghi, chống giả mạo callback, giới hạn JSON, no-store và lỗi chung trước xác thực.
 - [ ] Chỉ kê tên trống `AUTH_PROOF_SECRET` trong `.env.example`. Dùng bí mật ngẫu nhiên riêng phía máy chủ, khác nhau giữa Deploy Previews và Production, độc lập với cấu hình DB và URL Auth. Không đưa vào Vite, Git, trình duyệt hoặc log. Khi thiếu hay sai bí mật phải từ chối. Không cài SDK xác thực ở frontend.
-- [ ] Ký bằng chứng liên kết ID đã xác thực, phiên Neon cụ thể, phương thức thực sự đã dùng, `auth_version` và hạn dùng. Xác minh chữ ký, thời hạn, `emailVerified === true` từ Neon và quyền hiện hành từ DB trên từng API bảo vệ. Chặn cookie cũ không có bằng chứng, hoán đổi giữa hai phiên, bằng chứng giả mạo và cả 7 hồ sơ cũ nếu chưa xác minh. Không tin cờ xác minh do trình duyệt khai.
-- [ ] `scripts/initial-admin.ts` và `changeDeputyRole()` tăng `auth_version` trong cùng giao dịch với mỗi lần đổi quyền thành công. Không tăng khi lệnh bị từ chối, phát lại hoặc rollback. Kiểm thử hai kết nối, thu hồi rồi cấp lại, phiên cũ bị từ chối ngay lần gọi tiếp theo. Phiên OTP/Google không được dùng quyền quản trị. Tài khoản mới được nâng quyền phải thiết lập mật khẩu đã kiểm chứng trước khi sử dụng cổng quản trị, kể cả nếu có mật khẩu cũ chưa tin cậy. Sau thu hồi dùng lại Google/OTP.
+- [x] Ký bằng chứng liên kết ID đã xác thực, phiên Neon cụ thể, phương thức thực sự đã dùng, `auth_version` và hạn dùng. Xác minh chữ ký, thời hạn, `emailVerified === true` từ Neon và quyền hiện hành từ DB trên từng API bảo vệ. Chặn cookie cũ không có bằng chứng, hoán đổi giữa hai phiên, bằng chứng giả mạo và cả 7 hồ sơ cũ nếu chưa xác minh. Không tin cờ xác minh do trình duyệt khai.
+- [x] `scripts/initial-admin.ts` và `changeDeputyRole()` tăng `auth_version` trong cùng giao dịch với mỗi lần đổi quyền thành công. Không tăng khi lệnh bị từ chối, phát lại hoặc rollback. Kiểm thử hai kết nối, thu hồi rồi cấp lại, phiên cũ bị từ chối ngay lần gọi tiếp theo. Phiên OTP/Google không được dùng quyền quản trị. Tài khoản mới được nâng quyền phải thiết lập mật khẩu đã kiểm chứng trước khi sử dụng cổng quản trị, kể cả nếu có mật khẩu cũ chưa tin cậy. Sau thu hồi dùng lại Google/OTP.
 - [ ] Giữ `__Host-btec-session`, HttpOnly, Secure, SameSite=Lax, Path=/. Khách và thành viên dùng cookie lâu dài tối đa đến hạn phiên thật, đồng bộ khi gia hạn hoặc xoay phiên. Ban Chủ nhiệm dùng phiên ngắn có giới hạn máy chủ. Đăng xuất xóa cookie và bằng chứng, thu hồi phiên, kiểm tra hết phiên, Back, đổi tab, đổi tài khoản và thiết bị mới. Email đơn lẻ không tạo phiên.
 - [ ] Kiểm tra `rateLimit` riêng của Function gửi OTP theo IP/domain, HTTP 429 trên đúng đường dẫn Preview và mọi alias. Đối chiếu hạn mức của Neon theo mục đích, thời gian gửi lại và số lần thử. Kiểm tra hạn mức gửi không chặn xác minh, đăng xuất hoặc polling. Không dùng biến bộ nhớ Function để giả lập giới hạn dùng chung. Chỉ đề xuất bảng kỹ thuật nếu đã chứng minh còn thiếu sau cả hai lớp và phải xin duyệt riêng.
 
+**Hợp đồng đã triển khai trên `develop`.** Gửi mã qua `POST /api/auth-otp-send` với `email` và `purpose` là `sign-in` hoặc `forget-password`. Cấu hình 3 yêu cầu/60 giây theo IP và domain, tách khỏi 10 yêu cầu/60 giây trên từng Function xác thực và Google. Phản hồi chung 202 chỉ xác nhận tiếp nhận yêu cầu. Mã OTP là chuỗi đúng 6 chữ số. Luồng đăng nhập và Google dùng `accountType=MEMBER` để đề nghị hoàn tất hồ sơ. `PATCH /api/me` nhận đủ `fullName`, `major`, `studentId` hoặc chỉ `{ "skip": true }` khi đang chờ bổ sung thông tin. Bỏ qua chỉ xóa ý định trên phiên. Không đặt lại tư cách đã lưu.
+
+**Điều kiện cần thử thật.** Người quản trị dùng cookie phiên với giới hạn máy chủ tối đa 1 giờ. BFF kiểm tra mốc cập nhật thông tin mật khẩu do Neon quản lý so với mốc cấp quyền, yêu cầu đặt lại nếu còn mật khẩu cũ. Phải kiểm tra mốc này trên Neon khi chạy G2/O2. Sau reset thành công, ứng dụng tăng phiên bản nếu ID, quyền và phiên bản vẫn khớp. Bật thu hồi ở Neon để kết thúc cả các phiên nhà cung cấp. Chỉ khai báo khóa ký trống trong tệp mẫu, dùng khóa tạm khi kiểm thử. Cần cấu hình khóa riêng khi chạy tại máy và trên Deploy Previews. Bản cũ trên PR #1 chưa có luồng mới. Chờ ghép giao diện tương thích rồi mới đẩy lên `origin/develop` để nghiệm thu.
+
 #### Điểm dừng bắt buộc trước 4B.4 — Duyệt ảnh mockup
 
-- [ ] Tạo **ảnh mockup** cho ba màn hình gồm Landing Page công khai, đăng nhập hai nhóm tư cách và bước nhập hồ sơ Thành viên. Mỗi màn có bản máy tính và điện thoại, tối thiểu 6 khung hình. Thể hiện cả hai lối đăng nhập, thao tác OTP, trạng thái lỗi và lối bỏ qua hồ sơ.
+- [x] Tạo **ảnh mockup** cho ba màn hình gồm Landing Page công khai, đăng nhập hai nhóm tư cách và bước nhập hồ sơ Thành viên. Mỗi màn có bản máy tính và điện thoại, tối thiểu 6 khung hình. Thể hiện cả hai lối đăng nhập, thao tác OTP, trạng thái lỗi và lối bỏ qua hồ sơ.
 - [ ] Dùng logo BTEC IC Club, nền vi mạch và bộ màu `#F8F6F1`, `#FFFDFA`, `#1C1814`, `#FF8726`. Đặt ảnh tạm ngoài kho mã và `dist/`, không commit. Gửi chủ dự án xem trực tiếp và ghi nhận phiên bản, ngày, phạm vi được duyệt.
 - [ ] **Dừng và chờ duyệt rõ ràng trước khi viết bất kỳ mã giao diện 4B.4 nào.** Duyệt kế hoạch hoặc API không thay thế duyệt ảnh. Nếu yêu cầu sửa, gửi lại ảnh rồi chờ duyệt.
 
@@ -541,7 +547,37 @@ Dùng các danh tính thử mới, hai hộp thư riêng do người thử kiể
 |  | S1 | Thời hạn và gia hạn phiên | Chưa chạy | Chờ chủ dự án |  |
 |  | R1 | Chống spam và vòng đời mã tại Neon | Chưa chạy | Chờ chủ dự án |  |
 |  | R2 | Trao đổi OAuth và xử lý callback không hợp lệ | Chưa chạy | Chờ chủ dự án |  |
-|  | 4B.3 | Giới hạn riêng của đường gửi OTP trên Netlify | Chưa triển khai | Chờ 4B.3 | Không suy từ 429 của API cũ |
+|  | 4B.3 | Giới hạn riêng của đường gửi OTP trên Netlify | Chưa chạy trên Preview | Đã tách Function cục bộ | Không suy từ 429 của API cũ |
+| 2026-12-18 | 4B.2 · RED | `npm run vitest -- tests/database-preview.test.ts` | FAIL | 3 lỗi mới, 8 đạt. Thiếu 4 cột và mặc định, lỗi 42703 khi kiểm tra cột chưa có | Trước khi sửa schema |
+| 2026-12-18 | 4B.2 · Sinh migration | `npm run db:generate -- --name user_account_profiles` | PASS | `60ef853`, 4 ADD COLUMN và 3 CHECK trên users | Snapshot giữ nguyên phần cũ. Không sửa 0000 |
+| 2026-12-18 | 4B.2 · Kiểu dữ liệu bài thử | TypeScript nhóm DB | FAIL | TS2554, TS2345, TS2698 trong kiểm tra nâng cấp | Chuyển sang đọc migration theo journal và khai báo kiểu kết quả |
+| 2026-12-18 | 4B.2 · GREEN | `npm run vitest -- tests/database-preview.test.ts` và đối chiếu kiểu dữ liệu | PASS | `60ef853`, 11/11. Dữ liệu cũ giữ nguyên, từ chối thiếu trường, thông tin trống và phiên bản âm | PGlite, kiểm tra riêng TypeScript và ESLint đạt |
+| 2026-12-18 | 4B.2 · Sao lưu trước migration | pg_dump cục bộ | FAIL | Client 17 từ chối máy chủ PostgreSQL 18 | Chưa chạy migration khi xảy ra lỗi. Cần pg_dump tương thích trước diễn tập Phase 14 |
+| 2026-12-18 | 4B.2 · Bản sao cục bộ | Snapshot JSON trong giao dịch repeatable read chỉ đọc, mã hóa Windows DPAPI bên ngoài Git | PASS | Giải mã khớp từng byte. Đọc lại theo kiểu dữ liệu PostgreSQL của 8 bảng public và nhật ký Drizzle. Gồm SQL 0000 và 7 hồ sơ | Bản sao trước 0001 chỉ dùng được với tài khoản Windows hiện tại. Chưa diễn tập khôi phục toàn hệ thống. Không sao chép neon_auth |
+| 2026-12-18 | 4B.2 · Neon Preview | Drizzle migrator qua kết nối trực tiếp sau khi kiểm tra nhánh, origin, hash 0000 và 7 lệnh ALTER | PASS | `60ef853`, cùng nhánh trước và sau, 2 migration, 8 bảng, users từ 10 lên 14 cột. Cả 7 hồ sơ khớp toàn bộ giá trị cũ, mặc định CUSTOMER, phiên bản 0 và 2 trường NULL | Không chạy lại seed. Không đụng Production |
+| 2026-12-18 | 4B.3 · RED quyền | `npm run vitest -- tests/roles.test.ts` | FAIL | 16/47 lỗi gồm chưa xác minh, phiên cũ còn đọc được 200/304 và thiếu tăng phiên bản | Kiểm tra lại quyền trong giao dịch |
+| 2026-12-18 | 4B.3 · RED phiên | `npm run vitest -- tests/session.test.ts` | FAIL | Không nạp được auth-otp-send trước khi có Function | Chưa chạy ca nào |
+| 2026-12-18 | 4B.3 · RED phiên với hàm tạm | Chạy lại nhóm session | FAIL | 31 lỗi, 17 đạt trong 48 ca | Còn luồng cũ, thiếu chữ ký và cập nhật thành viên |
+| 2026-12-18 | 4B.3 · RED OAuth | `npm run vitest -- tests/oauth.test.ts` | FAIL | Ban đầu thiếu cấu hình 1/1, khi có hàm rỗng 10/11 lỗi | Có lần chưa nạp được proof.ts trong khi tích hợp |
+| 2026-12-18 | 4B.3 · RED OAuth bổ sung | Kiểm tra điều hướng, callback và bảo mật | FAIL | Các lần mở rộng còn 4/12 rồi 3/12 lỗi | Sau khi sửa đạt 12/12, gồm hai tên cookie challenge |
+| 2026-12-18 | 4B.3 · Tích hợp xác thực | Vitest roles khi đã có phiên | FAIL | 49/50 đạt, API cũ trả 400 thay vì 403 | Sau thay API đạt 50/50 |
+| 2026-12-18 | 4B.3 · RED thời gian cấp quyền | Vitest lọc mốc cấp | FAIL | 1/2 lỗi khi đồng hồ khác nhau | Sử dụng đồng hồ DB, mốc tăng tối thiểu 1 ms |
+| 2026-12-18 | 4B.3 · GREEN quyền | `npm run vitest -- tests/roles.test.ts` | PASS | 52/52 gồm khởi tạo, chống tự cấp, thu hồi, tăng phiên bản và chặn phiên cũ trước 304 | PGlite một kết nối. Thử hai kết nối Neon thật còn chờ 4B.5 |
+| 2026-12-18 | 4B.3 · Khởi tạo Google thật | POST social với origin PR #1, không đăng nhập tài khoản | FAIL | Neon trả 200 có challenge nhưng URL đầu tiên là bước init cùng máy chủ Neon. Bộ lọc cũ chỉ chấp nhận đích trực tiếp của Google | Xác định bước trung gian chuyển 302 sang Google |
+| 2026-12-18 | 4B.3 · RED định tuyến | Vitest oauth và dev-api | FAIL | 2 lỗi trên 14 ca. Đích init bị từ chối. Vite thiếu tiền tố API và body PATCH | Sửa ánh xạ callback và chuyển tiếp nhiều cookie |
+| 2026-12-18 | 4B.3 · GREEN định tuyến | `npm run vitest -- tests/oauth.test.ts tests/dev-api.test.ts` | PASS | 14/14, kiểm tra đúng nhánh, tham số, đích, cookie, PATCH và các đường mới | Kiểm tra URL bằng dữ liệu giả |
+| 2026-12-18 | 4B.3 · RED sau rà soát | `npm run vitest -- tests/session.test.ts` | FAIL | 10 lỗi trên 56 ca, gồm mất phiên xoay, lộ nhóm qua mã lỗi, thiếu khóa, email trùng, thay đổi quyền giữa yêu cầu và phiên cũ sau reset | Bổ sung kiểm tra trước tác động, so khớp phiên bản và đồng nhất lỗi |
+| 2026-12-18 | 4B.3 · GREEN sau rà soát | Vitest nhóm session, roles, oauth và dev-api | PASS | 122/122 qua 4 tệp | Dùng khóa tạm và mô phỏng Neon trong Vitest |
+| 2026-12-18 | 4B.3 · Kiểm tra Google thật sau sửa | Gọi Function cục bộ với Neon Preview và origin PR #1, dừng trước màn đăng nhập | PASS | BFF trả 303 kèm challenge bảo vệ 300 giây, bước init đúng máy chủ Neon trả 302 tới Google | Chỉ xác nhận khởi tạo. Chưa hoàn tất G1 hoặc kiểm chứng verifier một lần |
+| 2026-12-18 | 4B.3 · ESLint | `npm run lint` | FAIL | no-unsafe-finally trong thu hồi phiên | Tách xử lý lỗi ra ngoài finally |
+| 2026-12-18 | 4B.3 · Playwright trước sửa | `npm run test:e2e` | FAIL | 30/31, POST rỗng trả 503 khi thiếu khóa thay vì 400 | Kiểm tra cấu trúc đầu vào trước cấu hình ký, vẫn chặn trước khi gọi dịch vụ |
+| 2026-12-18 | 4B.3 · Kiểu tĩnh | `npm run typecheck` | PASS | `672da39`, exit 0 | Toàn bộ dự án |
+| 2026-12-18 | 4B.3 · ESLint chạy lại | `npm run lint` | PASS | `672da39`, exit 0 | Không còn lỗi |
+| 2026-12-18 | 4B.3 · Bản dựng | `npm run build` | PASS | `672da39`, exit 0, 397 ms | Giao diện cũ, không chứa mockup |
+| 2026-12-18 | 4B.3 · Vitest toàn bộ | `npm run vitest` | PASS | `672da39`, 142/142 trong 6 tệp, 12,80 giây | Kiểm tra OTP và cập nhật thành viên dùng chung bộ dữ liệu trong session.test.ts |
+| 2026-12-18 | 4B.3 · Playwright chạy lại | `npm run test:e2e` | PASS | `672da39`, 31/31, 20,6 giây | Hồi quy giao diện hiện có và Vite, chưa kiểm tra giao diện 4B.4 |
+| 2026-12-18 | 4B.3 · Rà soát bí mật | Kiểm tra giá trị cấu hình và mẫu bí mật trong tệp văn bản, Git và dist | PASS | 74 tệp văn bản và 5 tệp dist, không phát hiện giá trị khớp. Tệp môi trường thật được Git bỏ qua | Không có thay đổi trong web/ |
+| 2026-12-18 | Trước 4B.4 | Bộ mockup 01 gồm 5 ảnh, 9 khung hình | Chờ duyệt | 3 màn hình trên máy tính và điện thoại, thêm OTP lỗi, Ban Chủ nhiệm và đặt mật khẩu | Ảnh nằm ngoài dự án, chưa viết giao diện |
 
 **Điều kiện qua Phase.** Chỉ đánh dấu hoàn thành khi đủ kết quả bắt buộc của Phase 4 và 4B trên phiên bản tương ứng, các lỗi đã có bằng chứng kiểm tra lại đạt và chủ dự án duyệt. Dừng báo cáo sau từng chặng, đặc biệt sau 4B.1 và trước lập trình giao diện. Không tự chuyển sang Phase 5.
 
