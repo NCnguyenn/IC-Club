@@ -448,7 +448,7 @@ Ngày 2026-12-18, chủ dự án duyệt 12 quyết định thiết kế, bổ s
 | 4B.3 | API cùng miền, phiên và phân quyền theo phương thức đăng nhập | Cục bộ đạt, chờ kiểm thử tích hợp thật |
 | Trước 4B.4 | Chủ dự án duyệt ảnh mockup máy tính và điện thoại | Đã duyệt mockup V2 ngày 2026-12-18 |
 | 4B.4 | Landing Page, đăng nhập, hồ sơ và danh sách khách | Đã triển khai, kiểm thử tự động đạt |
-| 4B.5 | Nghiệm thu thật cả Phase 4 và 4B trên PR #1 | Đang nghiệm thu, đã nhận xác nhận cấu hình, chờ ba tài khoản thử |
+| 4B.5 | Nghiệm thu thật cả Phase 4 và 4B trên PR #1 | Đang nghiệm thu, đã chứng minh hai giới hạn bằng HTTP 429, chờ ba tài khoản thử |
 
 #### 4B.1 — Tài liệu và kiểm chứng khả năng của Neon Preview
 
@@ -464,19 +464,19 @@ Dùng các danh tính thử theo bảng môi trường. Trước khi thiết l�
 
 | Ca | Thao tác trên đúng nhánh thử | Điều kiện đạt |
 |---|---|---|
-| G1 | Dùng Google với tài khoản thử mới G. Gọi `POST /sign-in/social` với `provider=google`, `callbackURL` thuộc origin tin cậy và `disableRedirect=true`. Qua Google về callback, đổi verifier bằng `GET /get-session` cùng cookie challenge | Xác thực thành công, email đã xác minh, chỉ có Google, chưa có mật khẩu. Giữ phiên cũ để thử G2 |
-| G2 | Với G chưa từng dùng OTP đăng nhập, thực hiện quy trình đặt mật khẩu lần đầu bên dưới | Đặt thành công, phiên Google cũ mất hiệu lực, đăng nhập mật khẩu thành công với cùng danh tính |
-| O1 | Dùng email mới O, `POST /email-otp/send-verification-otp` với `email`, `type=sign-in`, sau đó `POST /sign-in/email-otp` với `email`, `otp` | Nhận mã 6 chữ số, kể cả số 0 đầu, xác minh thành công. O chưa dùng Google và chưa có mật khẩu. Giữ phiên cũ để thử O2 |
-| O2 | Với O chỉ từng dùng OTP, thực hiện cùng quy trình đặt mật khẩu lần đầu | Đặt thành công, phiên OTP cũ mất hiệu lực, đăng nhập mật khẩu thành công với cùng danh tính |
+| G1 | A mở tab Khách hàng và chọn Google trên Preview. BFF tạo yêu cầu đăng nhập, chuyển về callback đã định, kiểm tra state và đổi verifier cùng cookie challenge | Xác thực thành công, email đã xác minh, chỉ có Google, chưa có mật khẩu. Giữ phiên cũ để thử G2 |
+| G2 | Sau khi chủ dự án đối chiếu A và khởi tạo Admin chính, với A chưa từng dùng OTP đăng nhập, thực hiện quy trình đặt mật khẩu lần đầu bên dưới | Đặt thành công, phiên Google cũ mất hiệu lực, đăng nhập mật khẩu thành công với cùng danh tính |
+| O1 | B mở tab Khách hàng, nhập email mới và mã OTP nhận được. BFF gửi mã với mục đích đăng nhập, sau đó xác minh mã | Nhận mã 6 chữ số, giữ cả số 0 đầu. B chưa dùng Google và chưa có mật khẩu. Giữ phiên cũ để thử O2 |
+| O2 | Sau khi Admin chính cấp quyền Phó Admin cho B chỉ từng dùng OTP, thực hiện cùng quy trình đặt mật khẩu lần đầu | Đặt thành công, phiên OTP cũ mất hiệu lực, đăng nhập mật khẩu thành công với cùng danh tính |
 | G3 và O3 | Sau G2 và O2, giữ phiên vừa đăng nhập bằng mật khẩu. Thử quên mật khẩu riêng cho từng danh tính, dùng OTP mới để đổi sang mật khẩu thử khác rồi đăng nhập lại | Mật khẩu trước đó và phiên cũ hết hiệu lực. Mật khẩu mới vào đúng ID, mã đặt lại chỉ dùng một lần |
-| L1 | Thử lần lượt Google → OTP và OTP → Google trên các địa chỉ cùng chủ. Dùng danh tính riêng nếu cần loại ảnh hưởng của bước đặt mật khẩu | Mỗi email giữ cùng ID Neon Auth. Không hợp nhất nếu ID khác. Kiểm tra duy nhất một hồ sơ ứng dụng ở 4B.3 |
+| L1 | C đăng nhập lần lượt Google → OTP → Google hoặc OTP → Google → OTP trên cùng địa chỉ. Đăng xuất giữa hai lượt. Không dùng A hoặc B cho ca này | Mỗi email giữ cùng ID Neon Auth. Không hợp nhất nếu ID khác. Kiểm tra duy nhất một hồ sơ ứng dụng ở 4B.3 |
 | S1 | Đọc `expiresAt`, thời điểm tạo, thuộc tính thời hạn cookie ở lần đầu và sau mốc gia hạn, kiểm tra lại sau khi đóng và mở trình duyệt | Ghi thời lượng thực và hành vi gia hạn hoặc xoay phiên. Không suy ra 7 hay 30 ngày từ cấu hình mặc định của thư viện |
 | R1 | Chỉ với hộp thư thử do mình quản lý, kiểm tra gửi lại có giới hạn, mã cũ, mã sai, mã hết hạn và dùng lại. Dừng khi bị giới hạn, ghi HTTP, thời gian chờ và số thư thực nhận | Phân biệt chặn ở Neon và chặn ở Netlify. Không coi HTTP 200 là bằng chứng có thư. Nếu chưa quan sát được ngưỡng, ghi chưa xác định, không gửi dồn để tìm ngưỡng |
 | R2 | Thử liên kết sai đích, state hoặc challenge thiếu, verifier hết hạn và gửi lại callback trong phạm vi môi trường thử | Không tạo phiên BFF trái phép. Kiểm tra hợp đồng OAuth trước, chạy lại qua BFF tại 4B.3 |
 
 **Quy trình chung G2 và O2.** Xác nhận tài khoản chưa có thông tin đăng nhập mật khẩu, kiểm tra phiên ban đầu còn hiệu lực. Gửi `POST /email-otp/request-password-reset` với `email`. Nhận mã cho mục đích `forget-password`. Gửi `POST /email-otp/reset-password` với `email`, `otp` và `password` mới 8–128 ký tự. Không dùng mã đăng nhập thay mã đặt mật khẩu. Kiểm tra `GET /get-session` bằng phiên cũ không còn trả danh tính hợp lệ. Dùng phiên trình duyệt sạch gọi `POST /sign-in/email` với `email`, `password`, xác nhận cùng danh tính đã xác minh và mã cũ không dùng lại được. Đăng xuất các phiên thử. Ghi riêng G2 và O2 dù kết quả giống nhau. Tham khảo [thu hồi phiên khi đặt lại mật khẩu](https://neon.com/docs/auth/guides/password-reset).
 
-**Ghi kết quả.** Tách kết quả kiểm tra nhà cung cấp khỏi kiểm thử giao diện ứng dụng. Bản đang chạy trên Preview chưa có nút Google và OTP mới. Nếu chưa có công cụ kiểm thử OAuth an toàn, để ca đó ở trạng thái chưa chạy. Không nhập mã hoặc mật khẩu vào URL, lịch sử lệnh hoặc chat. Chỉ cần báo theo mẫu “G2 · ngày thử · tình trạng đăng nhập mới · phiên cũ còn / hết hiệu lực · mã cũ còn / hết hiệu lực · kết quả”.
+**Ghi kết quả.** Tách kết quả kiểm tra nhà cung cấp khỏi kiểm thử giao diện ứng dụng. Dùng tab Khách hàng để tạo cả ba tài khoản. G và O trong biên bản cũ tương ứng với các kịch bản Google của A và OTP của B. Chủ dự án thao tác qua giao diện, BFF gọi các API nhà cung cấp. Nếu chưa có công cụ kiểm thử OAuth an toàn, để ca đó ở trạng thái chưa chạy. Không nhập mã hoặc mật khẩu vào URL, lịch sử lệnh hoặc chat. Chỉ cần báo theo mẫu “G2 · ngày thử · tình trạng đăng nhập mới · phiên cũ còn / hết hiệu lực · mã cũ còn / hết hiệu lực · kết quả”.
 
 **Điểm dừng 4B.1.** Đã báo cáo phần kiểm chứng cơ bản. Theo điều chỉnh ngày 2026-12-18, các ca còn thiếu phải được đối chiếu trước khi nghiệm thu 4B.5. Không xem việc tiếp tục đến mockup là đã đạt kiểm thử thật.
 
@@ -504,7 +504,8 @@ Dùng các danh tính thử theo bảng môi trường. Trước khi thiết l�
 - [x] Ký bằng chứng liên kết ID đã xác thực, phiên Neon cụ thể, phương thức thực sự đã dùng, `auth_version` và hạn dùng. Xác minh chữ ký, thời hạn, `emailVerified === true` từ Neon và quyền hiện hành từ DB trên từng API bảo vệ. Chặn cookie cũ không có bằng chứng, hoán đổi giữa hai phiên, bằng chứng giả mạo và cả 7 hồ sơ cũ nếu chưa xác minh. Không tin cờ xác minh do trình duyệt khai.
 - [x] `scripts/initial-admin.ts` và `changeDeputyRole()` tăng `auth_version` trong cùng giao dịch với mỗi lần đổi quyền thành công. Không tăng khi lệnh bị từ chối, phát lại hoặc rollback. Kiểm thử hai kết nối, thu hồi rồi cấp lại, phiên cũ bị từ chối ngay lần gọi tiếp theo. Phiên OTP/Google không được dùng quyền quản trị. Tài khoản mới được nâng quyền phải thiết lập mật khẩu đã kiểm chứng trước khi sử dụng cổng quản trị, kể cả nếu có mật khẩu cũ chưa tin cậy. Sau thu hồi dùng lại Google/OTP.
 - [ ] Giữ `__Host-btec-session`, HttpOnly, Secure, SameSite=Lax, Path=/. Khách hàng dùng cookie lâu dài tối đa đến hạn phiên thật, đồng bộ khi gia hạn hoặc xoay phiên. Ban Chủ nhiệm dùng phiên ngắn có giới hạn máy chủ. Đăng xuất xóa cookie và bằng chứng, thu hồi phiên, kiểm tra hết phiên, Back, đổi tab, đổi tài khoản và thiết bị mới. Email đơn lẻ không tạo phiên.
-- [ ] Kiểm tra `rateLimit` riêng của Function gửi OTP theo IP/domain, HTTP 429 trên đúng đường dẫn Preview và mọi alias. Đối chiếu hạn mức của Neon theo mục đích, thời gian gửi lại và số lần thử. Kiểm tra hạn mức gửi không chặn xác minh, đăng xuất hoặc polling. Không dùng biến bộ nhớ Function để giả lập giới hạn dùng chung. Chỉ đề xuất bảng kỹ thuật nếu đã chứng minh còn thiếu sau cả hai lớp và phải xin duyệt riêng.
+- [x] Bản `08623d7` trả 429 thật ở cả đường gửi OTP và nhóm đăng nhập. Hai đường phụ gửi OTP trả 404. Đăng xuất và API danh sách khách vẫn trả mã đúng khi bị giới hạn gửi.
+- [ ] Đối chiếu hạn mức của Neon theo mục đích, thời gian gửi lại và số lần thử. Kiểm tra hạn mức gửi không chặn xác minh, đăng xuất hoặc polling. Không dùng biến bộ nhớ Function để giả lập giới hạn dùng chung. Chỉ đề xuất bảng kỹ thuật nếu đã chứng minh còn thiếu sau cả hai lớp và phải xin duyệt riêng.
 
 **Hợp đồng P0 bản 1.2.** `POST /api/auth-otp-send` nhận `email` và `purpose` là `sign-in` hoặc `forget-password`. Giới hạn 3 yêu cầu mỗi 60 giây theo IP và tên miền. HTTP 202 chỉ xác nhận tiếp nhận. Function `auth` dùng một quy tắc chung 10 yêu cầu mỗi 60 giây cho xác minh OTP 6 chữ số, đăng nhập và đặt mật khẩu Ban Chủ nhiệm, khởi tạo Google và callback. Không nhận `accountType`, không tạo `MEMBER`. Hồ sơ mới dùng mặc định `CUSTOMER`.
 
@@ -628,13 +629,21 @@ Chủ dự án duyệt V2 ngày 2026-12-18 và yêu cầu tiếp tục tới h�
 | 2026-12-18 | 4B.5 · Bản 1.2 GREEN | `npm run test:e2e` | PASS | Chrome 42/42, 4 tệp, 17,1 giây | Bỏ các ca nhập hồ sơ đã chuyển P2, có mô phỏng phiên, quyền và OTP |
 | 2026-12-18 | 4B.5 · Quét bí mật | Lần đầu trước khi đưa thay đổi vào Git index | FAIL | ENOENT khi đọc auth-google.ts đã gỡ | Danh sách tệp trong index chưa cập nhật, chạy lại sau git add |
 | 2026-12-18 | 4B.5 · Quét bí mật và lịch sử | So khớp cấu hình cục bộ, mẫu nhạy cảm, bản dựng, Git và diff với `3c328f3` | PASS | 111 tệp được theo dõi, 9 tệp dist, 86 đầu vào, 0 kết quả khớp. Giữ đủ 381 dòng kết quả cũ theo thứ tự | Không in giá trị. Không có mã chọn tư cách trong bản dựng |
+| 2026-12-18 | 4B.5 · Triển khai v1.2 | PR #1, `develop@08623d7` | PASS | Trạng thái deploy-preview, Header rules và Redirect rules đều SUCCESS. Trang gốc trả 200 và khớp tệp JS/CSS của bản dựng | PR mở, `main` giữ `4686437` |
+| 2026-12-18 | 4B.5 · Giới hạn gửi | Đo lần đầu bằng HTTPS | FAIL | Lỗi kết nối, chưa thu được kết quả hoàn chỉnh | Chạy lại với xử lý kết nối bị ngắt |
+| 2026-12-18 | 4B.5 · Giới hạn riêng gửi OTP | `08623d7`, POST `{}` đến `/api/auth-otp-send` trên Preview | PASS | HTTP 400 × 5 rồi **429** từ Netlify sau 11,36 giây, đuôi mã yêu cầu `3GZ4SKEK`. Trong lúc bị giới hạn, POST `{}` xác thực 400, DELETE phiên 200, danh sách khách 401 | Cấu hình 3/60 giây theo IP và tên miền. Đường có dấu / cuối và đường Function mặc định đều 404. Không gửi email, chưa đo hạn mức của Neon |
+| 2026-12-18 | 4B.5 · Giới hạn chung | `08623d7`, POST `{}` đến `/api/auth` | PASS | 11 phản hồi 400 rồi **429** trong 33,11 giây, có kết nối lại. Cùng lúc Google và callback cũng 429, gửi OTP rỗng 400, GET phiên 401 | Cấu hình 10/60 giây. Hai hạn mức hoạt động độc lập. Số phản hồi quan sát không phải ngưỡng cấu hình |
+| 2026-12-18 | 4B.5 · Kiểm tra HTTP | Health, API, xác thực và quyền Guest trên `08623d7` | PASS | Health GET 200, POST 405. API lạ 404. GET phiên 401, PATCH 405. Danh sách 401, no-store, không trả dữ liệu hoặc tổng. Hai đường phụ xác thực 404 | Không gọi Production |
+| 2026-12-18 | 4B.5 · Khởi tạo Google | GET từ cùng nguồn, thử tham số cũ và callback không hợp lệ | PASS | Khởi tạo trả 303, chuyển đến đích nhà cung cấp hợp lệ và đặt challenge Secure, HttpOnly. Có accountType trả 400. Callback thiếu state trả 303 về đăng nhập báo lỗi | Chưa đăng nhập Google thật, G1 và R2 còn mở |
+| 2026-12-18 | 4B.5 · Chrome Preview | Tải lại từng cỡ màn hình, hai lần thử | FAIL | Lần đầu kiểm tra sai chữ hoa ở nút quên mật khẩu, sau đó hết thời gian tải. Lần kế tiếp cũng TimeoutError | Sửa bộ đo để tìm đúng tên nút và đổi kích thước trên trang đã tải |
+| 2026-12-18 | 4B.5 · Chrome Preview | Không mô phỏng, `08623d7`, 320, 390, 768, 1366 px | PASS | Landing V2 đủ 7 phần, 0 radio, có Google, nút gửi OTP, ô mật khẩu và nút đặt lần đầu hoặc quên mật khẩu. Cả ba giao diện không tràn ngang, không lỗi JS | Chưa tạo tài khoản, chưa cấp quyền. Các ca đăng nhập và thu hồi phiên thật còn chờ A, B, C |
 
-#### Việc còn lại để nghiệm thu Preview
+#### Trạng thái và các bước nghiệm thu Preview còn lại
 
 1. Chủ dự án đã thêm khóa riêng cho **Deploy Previews**, triển khai lại PR #1 tại `3c328f3` lúc 11:28 và bật thu hồi phiên sau đặt mật khẩu trên Neon Preview. Không thay đổi Production.
-2. Kiểm tra bước **Post processing** trong nhật ký bản Preview theo [hướng dẫn Netlify về kiểm tra quy tắc](https://docs.netlify.com/manage/security/secure-access-to-sites/rate-limiting/#verify-that-code-based-rules-are-applied). Xác nhận có quy tắc cho `/api/auth-otp-send` với 3 yêu cầu trên 60 giây, theo IP và domain. Ghi nhận trạng thái quy tắc và mã HTTP khi chạy lại với JSON rỗng. Không thử gửi dồn vào hộp thư. Phải xác nhận 429 riêng, không dùng 400 làm bằng chứng.
-3. Dùng tài khoản thử do chủ dự án kiểm soát, xác minh qua Google hoặc OTP rồi đối chiếu liên kết UUID trong Neon. Xác nhận riêng danh tính dự kiến làm Admin và đúng nhánh trước khi chạy script. Không gán quyền theo email. Không lưu thông tin đối chiếu, OTP hoặc mật khẩu vào biên bản.
-4. Tạo đúng ba tài khoản A, B, C như bảng môi trường. Không chuyển phương thức của A hoặc B trước kiểm tra mật khẩu đầu tiên. Kiểm tra cookie, đăng xuất hai tab, Back và hiệu lực ngay khi đổi quyền. Ghi riêng bằng chứng các ca nhà cung cấp và ứng dụng.
+2. Netlify đã trả HTTP 429 trên Preview cho cả hai quy tắc. Lần thử dùng JSON rỗng, không phát sinh thư. Phần còn lại là kiểm tra vòng đời mã và giới hạn của Neon với tài khoản do chủ dự án kiểm soát, không gửi dồn vào hộp thư.
+3. Tạo đúng ba tài khoản A, B, C qua tab Khách hàng. Giữ A chỉ đăng nhập qua Google, B chỉ qua OTP trước khi thử đặt mật khẩu lần đầu. C tiếp tục là Khách hàng. Nên dùng ba hồ sơ trình duyệt tách biệt để giữ các phiên ban đầu.
+4. Chủ dự án đối chiếu độc lập danh tính A và nhánh Preview trước khi khởi tạo Admin chính. Kiểm tra mật khẩu đầu tiên của A, cấp quyền cho B và kiểm tra mật khẩu đầu tiên của B. Thử thu hồi phiên, đổi quyền, hai tab, Back và đăng xuất. Chỉ ghi kết quả đã lược dữ liệu riêng.
 5. Chỉ đánh dấu đạt khi có bằng chứng mới. PR #1 giữ mở, chưa gộp vào `main` và chưa chuyển Phase 5.
 
 **Điều kiện qua Phase.** Chỉ đánh dấu hoàn thành khi đủ kết quả bắt buộc của Phase 4 và 4B trên phiên bản tương ứng, các lỗi đã có bằng chứng kiểm tra lại đạt và chủ dự án duyệt. Dừng báo cáo sau từng chặng, đặc biệt sau 4B.1 và trước lập trình giao diện. Không tự chuyển sang Phase 5.
@@ -1071,7 +1080,7 @@ Nghiệm thu dứt điểm lỗi thứ ba. Mỗi hội thoại chỉ mở cho ch
 
 #### 1) Mục tiêu & mã yêu cầu liên kết
 
-**Liên kết** — A01–A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 · Mục 6.2–6.5.
+**Liên kết** — A01–A03, A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 · Mục 6.2–6.5.
 
 Chốt phiên bản P0 để kiểm thử cùng bằng chứng trước phát hành. Phase này dừng ở bản xem trước và chưa gộp nhánh.
 
@@ -1118,7 +1127,7 @@ Chốt phiên bản P0 để kiểm thử cùng bằng chứng trước phát h�
 
 #### 1) Mục tiêu & mã yêu cầu liên kết
 
-**Liên kết** — A01–A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 · Mục 1.2, 2.4, 6.2–6.5 và 7.
+**Liên kết** — A01–A03, A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 · Mục 1.2, 2.4, 6.2–6.5 và 7.
 
 Đưa P0 lên Netlify sau khi được duyệt, kiểm tra vận hành bằng dữ liệu mẫu và lấy xác nhận ổn định trước P1.
 
