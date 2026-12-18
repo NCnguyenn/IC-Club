@@ -20,6 +20,11 @@ function destination() {
   return hash ? next.split("#")[0] + hash : next;
 }
 
+export function googleUrl(accountType: AccountInfo["accountType"]) {
+  const params = new URLSearchParams({ tiep: destination(), accountType });
+  return "/api/auth-google?" + params;
+}
+
 // Giữ phần sau dấu # ở trình duyệt, kể cả khi người dùng tải lại trang đăng nhập.
 export function showLogin(forgetDestination = false) {
   const target = new URL(forgetDestination ? "/" : destination(), location.origin);
@@ -44,16 +49,19 @@ export type AccountInfo = {
   email: string;
   role: "CUSTOMER" | "ADMIN" | "SUB_ADMIN";
   emailVerified: boolean;
+  accountType: "MEMBER" | "CUSTOMER";
+  major: string | null;
+  studentId: string | null;
 };
 
-export type Credentials = {
-  action: "login" | "register";
-  email: string;
-  password: string;
-  name?: string;
-};
+export type Credentials =
+  | { action: "verify-otp"; email: string; otp: string; accountType: AccountInfo["accountType"] }
+  | { action: "staff-login"; email: string; password: string };
 
-function request(path: "/api/auth" | "/api/me" | `/api/admin-customers?${string}`, signal: AbortSignal, options?: RequestInit) {
+export type MemberChanges = { fullName: string; major: string; studentId: string } | { skip: true };
+type ApiPath = "/api/auth" | "/api/auth-otp-send" | "/api/me";
+
+function request(path: ApiPath | `/api/admin-customers?${string}`, signal: AbortSignal, options?: RequestInit) {
   return fetch(path, {
     ...options,
     credentials: "same-origin",
@@ -74,11 +82,18 @@ export async function fetchCustomers(page: number, signal: AbortSignal, etag: st
   return { data: await response.json(), etag: response.headers.get("ETag") };
 }
 
-export async function api(path: "/api/auth" | "/api/me", signal: AbortSignal, options?: RequestInit) {
+export async function api(path: ApiPath, signal: AbortSignal, options?: RequestInit) {
   const response = await request(path, signal, options);
   if (response.status === 429) throw new Error("Bạn đã thử quá nhiều lần. Hãy chờ một phút rồi thử lại.");
-  if (response.status === 401 && !options) return null;
+  if (path === "/api/me" && (response.status === 401 || response.status === 403)) return null;
+  if (path === "/api/auth" && (response.status === 401 || response.status === 403)
+    && typeof options?.body === "string" && JSON.parse(options.body).otp) {
+    const error = new Error("Mã không đúng hoặc đã hết hạn.");
+    error.name = "OtpError";
+    throw error;
+  }
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || "Chưa thể thực hiện yêu cầu. Vui lòng thử lại.");
+  if (path === "/api/me" && !options) return { ...data, profileTag: response.headers.get("etag") };
   return data;
 }

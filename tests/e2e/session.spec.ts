@@ -2,8 +2,7 @@ import { test, expect, type Page, type Route } from "@playwright/test";
 
 const local = "http://localhost:5173";
 const destination = "/theo-doi-yeu-cau.html?nguon=a#ma=abc";
-const profile = { id: "a", fullName: "Khách thử A", role: "CUSTOMER", email: "a@example.test", emailVerified: false };
-const password = "mat-khau-thu-15-ky-tu";
+const profile = { id: "a", fullName: "Khách thử A", role: "CUSTOMER", email: "a@example.test", emailVerified: true, accountType: "CUSTOMER" };
 
 test("Vite chuyển đúng API cục bộ, Guest không nhận HTML hoặc dữ liệu riêng", async ({ request }) => {
   const guest = await request.get("/api/me");
@@ -15,65 +14,32 @@ test("Vite chuyển đúng API cục bộ, Guest không nhận HTML hoặc dữ 
 
 async function submitLogin(page: Page) {
   await page.getByLabel("Email", { exact: true }).fill(profile.email);
-  await page.getByLabel("Mật khẩu", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+  await page.route("**/api/auth-otp-send", route => route.fulfill({ status: 202, json: {} }));
+  await page.getByRole("button", { name: "Gửi mã OTP", exact: true }).click();
+  await page.getByLabel("Mã OTP", { exact: true }).fill("012345");
+  await page.getByRole("button", { name: "Xác minh", exact: true }).click();
 }
 
-test("đổi biểu mẫu không giành lại tiêu điểm khi người dùng đã chuyển sang ô mật khẩu", async ({ page }) => {
+test("Google giữ đích trong cùng ứng dụng, lỗi callback được xóa khỏi URL", async ({ page }) => {
   await page.route("**/api/me", route => route.fulfill({ status: 401, json: {} }));
-  await page.goto(local);
-  await page.locator("#email").waitFor();
-  for (const first of ["name", "email"]) {
-    const focus = await page.evaluate(async () => {
-      document.querySelector<HTMLButtonElement>("form + p button")?.click();
-      await Promise.resolve();
-      const initial = document.activeElement?.id;
-      document.getElementById("password")?.focus();
-      await new Promise(requestAnimationFrame);
-      return { initial, current: document.activeElement?.id };
-    });
-    expect(focus).toEqual({ initial: first, current: "password" });
-  }
+  await page.goto("/dang-nhap?loi=google&tiep=" + encodeURIComponent(destination));
+  await expect(page.getByRole("alert")).toContainText("Google");
+  await expect(page).toHaveURL(local + "/dang-nhap?tiep=%2Ftheo-doi-yeu-cau.html%3Fnguon%3Da#ma=abc");
+  await page.getByRole("radio", { name: "Thành viên CLB" }).check();
+  const link = await page.getByRole("link", { name: /Google/ }).getAttribute("href");
+  const url = new URL(link!, local);
+  expect(url.origin + url.pathname).toBe(local + "/api/auth-google");
+  expect(url.searchParams.get("accountType")).toBe("MEMBER");
+  expect(url.searchParams.get("tiep")).toBe(destination);
 });
 
-test("đăng ký kiểm lỗi, thông báo xác minh và không gửi mật khẩu nhập lại", async ({ page }) => {
-  await page.route("**/api/me", route => route.fulfill({ status: 401, json: {} }));
-  let submissions = 0;
-  await page.route("**/api/auth", async route => {
-    submissions++;
-    expect(Object.keys(route.request().postDataJSON()).sort()).toEqual(["action", "email", "name", "password"]);
-    await route.fulfill({ json: { verificationRequired: true } });
-  });
-  await page.goto(local);
-  await page.getByRole("button", { name: "Đăng ký", exact: true }).click();
-  await page.getByLabel("Họ và tên").fill(profile.fullName);
-  await page.getByLabel("Email", { exact: true }).fill(profile.email);
-  const field = page.getByLabel("Mật khẩu", { exact: true });
-  await expect(field).toHaveAttribute("minlength", "8");
-  await field.fill("1234567");
-  await page.getByRole("button", { name: "Tạo tài khoản", exact: true }).click();
-  await expect(page.getByText("Mật khẩu cần ít nhất 8 ký tự.")).toBeVisible();
-  expect(submissions).toBe(0);
-  await field.fill("12345678");
-  const confirm = page.getByLabel("Nhập lại mật khẩu", { exact: true });
-  await confirm.fill("123456782");
-  await page.getByRole("button", { name: "Tạo tài khoản", exact: true }).click();
-  await expect(page.getByText(/không khớp|chưa khớp/)).toBeVisible();
-  expect(submissions).toBe(0);
-  await confirm.fill("12345678");
-  await page.getByRole("button", { name: "Tạo tài khoản", exact: true }).click();
-  await expect(page.getByText(/xác minh email/i)).toBeVisible();
-  expect(submissions).toBe(1);
-  await expect(page.getByText("Yêu cầu của tôi")).toHaveCount(0);
-  await page.getByRole("button", { name: "Đăng ký", exact: true }).click();
-  await page.getByLabel("Họ và tên").fill(profile.fullName);
-  await page.getByLabel("Email", { exact: true }).fill(profile.email);
-  await field.fill(password);
-  await confirm.fill(password);
-  await page.getByRole("button", { name: "Tạo tài khoản", exact: true }).click();
-  await expect(page.getByText(/xác minh email/i)).toBeVisible({ timeout: 1500 });
-  await expect(field).toHaveValue("");
-  expect(submissions).toBe(2);
+test("Không tiếp nhận phiên khi email chưa xác minh", async ({ page }) => {
+  await page.route("**/api/me", route => route.fulfill({ json: {
+    user: { ...profile, emailVerified: false }, expiresAt: new Date(Date.now() + 90000).toISOString(),
+  } }));
+  await page.goto("/tai-khoan");
+  await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
+  await expect(page.getByText(profile.email)).toHaveCount(0);
 });
 
 test("giữ liên kết nội bộ, đăng xuất hai tab và chặn dữ liệu cũ khi Quay lại", async ({ page, context }) => {
@@ -156,7 +122,8 @@ test("đổi tài khoản trong tab khác, bỏ qua phản hồi cũ và kiểm 
   await expect(page.getByText(profile.email)).toHaveCount(0);
   current = null;
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
-  await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
+  await expect(page).toHaveURL(local + "/");
+  await expect(page.getByRole("heading", { name: "Câu lạc bộ Vi mạch BTEC" })).toBeVisible();
   await expect(page.getByText(userB.email)).toHaveCount(0);
 });
 
@@ -169,7 +136,7 @@ test("A01 giữ hash của trang gốc qua đăng nhập", async ({ page }) => {
   await page.route("**/api/me", route => loggedIn
     ? route.fulfill({ json: { user: profile, expiresAt: new Date(Date.now() + 60000).toISOString() } })
     : route.fulfill({ status: 401, json: {} }));
-  await page.goto(local + "/#muc");
+  await page.goto(local + "/dang-nhap#muc");
   await expect(page).toHaveURL(local + "/dang-nhap#muc");
   await submitLogin(page);
   await expect(page.getByText(profile.email)).toBeVisible();
@@ -236,12 +203,12 @@ test("giữ nội dung khi mất mạng, không chuyển ra ngoài và không tr
   await page.goto(local + "/dang-nhap?tiep=%2F%2Foutside.test");
   await submitLogin(page);
   await expect(page.getByRole("alert")).toBeVisible();
-  await expect(page.getByLabel("Email", { exact: true })).toHaveValue(profile.email);
+  await expect(page.getByText(profile.email, { exact: false }).first()).toBeVisible();
   await expect(page).toHaveURL(local + "/dang-nhap");
   for (const width of [320, 390, 768, 1366]) {
     await page.setViewportSize({ width, height: 720 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    await expect(page.getByRole("button", { name: "Đăng nhập", exact: true })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Xác minh", exact: true })).toBeEnabled();
   }
 });
 
@@ -272,20 +239,20 @@ test("đăng xuất lỗi phải ẩn hồ sơ ở cả hai tab và có thể th
   expect(attempts).toBe(2);
 });
 
-test("giữ biểu mẫu đăng ký khi chuyển tab, xóa khi rời trang", async ({ page }) => {
+test("giữ email khi chuyển tab lấy OTP, xóa khi rời trang", async ({ page }) => {
   await page.route("**/api/me", route => route.fulfill({ status: 401, json: {} }));
-  await page.goto(local);
-  await page.getByRole("button", { name: "Đăng ký", exact: true }).click();
-  await page.getByLabel("Họ và tên").fill(profile.fullName);
+  await page.goto("/dang-nhap");
+  const email = page.getByLabel("Email", { exact: true });
+  await email.fill(profile.email);
   await page.evaluate(() => {
     for (const hidden of [true, false]) {
       Object.defineProperty(document, "hidden", { value: hidden, configurable: true });
       document.dispatchEvent(new Event("visibilitychange"));
     }
   });
-  await expect(page.getByLabel("Họ và tên")).toHaveValue(profile.fullName, { timeout: 1500 });
+  await expect(email).toHaveValue(profile.email);
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true })));
-  await expect(page.getByLabel("Họ và tên")).toHaveCount(0);
+  await expect(email).toHaveCount(0);
 });
 
 test("đóng tab đang đăng xuất không làm kẹt tab còn lại", async ({ page, context }) => {

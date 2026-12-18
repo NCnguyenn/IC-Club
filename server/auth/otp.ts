@@ -4,6 +4,7 @@ import { users } from "../db/schema";
 import { json, readJson } from "../http";
 import { currentSession, sameOrigin, withSessionCookie } from "./session";
 import { proofSecret } from "./proof";
+import { verifiedIdentity } from "./roles";
 
 export const badInput = () => json({ error: "Kiểm tra lại thông tin đã nhập." }, 400);
 export const denied = () => json({ error: "Không thể xác thực. Hãy kiểm tra thông tin và lối đăng nhập." }, 401);
@@ -30,7 +31,7 @@ export async function lookupAccount(email: string) {
   const { db, close } = createDbClient();
   try {
     const rows = await db.select({
-      uid: users.neonAuthId, role: users.roleCode, version: users.authVersion, verified: users.emailVerified,
+      uid: users.neonAuthId, role: users.roleCode, version: users.authVersion, verified: sql<boolean>`${verifiedIdentity}`,
     }).from(users).where(sql`lower(btrim(${users.email})) = ${email}`).limit(2);
     if (rows.length > 1) return { staff: null, customer: false };
     const account = rows[0];

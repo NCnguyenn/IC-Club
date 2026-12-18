@@ -84,6 +84,7 @@ const columns = {
   id: users.id, fullName: users.fullName, email: users.email, role: users.roleCode,
   emailVerified: users.emailVerified, accountType: users.accountType,
   major: users.major, studentId: users.studentId, authVersion: users.authVersion,
+  profileRevision: sql<string>`extract(epoch from ${users.updatedAt})::text`,
 };
 
 function matches(role: string, method: Proof["method"]) {
@@ -173,13 +174,13 @@ export async function currentSession(request: Request) {
   if (!person || proof.uid !== person.uid) return null;
   const row = await profile(person, proof.method, false);
   if (!row || !row.emailVerified || row.authVersion !== proof.version || !matches(row.role, proof.method)) return null;
-  const { authVersion, ...user } = row;
+  const { authVersion, profileRevision, ...user } = row;
   const exp = proof.method === "password" ? Math.min(proof.exp, person.exp) : person.exp;
   const needsMemberProfile = proof.member && user.accountType !== "MEMBER";
   const next = { ...proof, token: person.token, exp, member: needsMemberProfile };
   const refreshCookie = exp !== proof.exp || next.token !== proof.token || next.member !== proof.member
     ? sessionCookie(next) : undefined;
-  return { user, authVersion, expiresAt: new Date(exp).toISOString(), needsMemberProfile, refreshCookie,
+  return { user, authVersion, profileRevision, expiresAt: new Date(exp).toISOString(), needsMemberProfile, refreshCookie,
     clearIntent: () => sessionCookie({ ...next, member: false }) };
 }
 

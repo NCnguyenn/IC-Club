@@ -44,14 +44,14 @@ function session(id: string, verified = false, expires = Date.now() + 3600000) {
 
 beforeAll(async () => {
   await migrate(db, { migrationsFolder: resolve(import.meta.dirname, "../drizzle") });
-  await client.exec('CREATE SCHEMA neon_auth; CREATE TABLE neon_auth.account ("userId" uuid, "providerId" text, "updatedAt" timestamptz, password text)');
+  await client.exec('CREATE SCHEMA neon_auth; CREATE TABLE neon_auth.account ("userId" uuid, "providerId" text, "updatedAt" timestamptz, password text); CREATE TABLE neon_auth."user" (id uuid, email text, "emailVerified" boolean)');
   await db.insert(schema.roles).values([
     { code: "CUSTOMER", name: "Khách" }, { code: "SUB_ADMIN", name: "Phó Admin" },
   ]);
 });
 beforeEach(async () => {
   await db.delete(schema.users);
-  await client.exec("DELETE FROM neon_auth.account");
+  await client.exec('DELETE FROM neon_auth.account; DELETE FROM neon_auth."user"');
   vi.stubEnv("AUTH_PROOF_SECRET", "x".repeat(40));
   remote.mockReset();
   vi.stubGlobal("fetch", remote);
@@ -79,6 +79,7 @@ const verify = { action: "verify-otp", email: "demo@example.test", otp: "012345"
 const staffId = randomUUID();
 const staff = { action: "staff-login", email: "staff@example.test", password: "x".repeat(8) };
 async function makeStaff(ready = true) {
+  await db.execute(sql`INSERT INTO neon_auth."user" VALUES (${staffId}, ${staff.email}, true)`);
   await db.insert(schema.users).values({ neonAuthId: staffId, fullName: "QA", roleCode: "SUB_ADMIN",
     emailVerified: true, email: staff.email, updatedAt: new Date("2026-01-01") });
   await db.execute(sql`INSERT INTO neon_auth.account VALUES (${staffId}, 'credential',
@@ -149,6 +150,17 @@ describe("4B.3 — hợp đồng xác thực", () => {
     expect(results[1]).toEqual(results[0]);
     expect(results[2]).toEqual(results[0]);
     expect(remote).not.toHaveBeenCalled();
+  });
+  it.each(["sai ID", "chưa xác minh", "trùng"])("khóa thao tác mật khẩu khi danh tính Neon %s", async mismatch => {
+    await makeStaff();
+    if (mismatch === "sai ID") await db.execute(sql`UPDATE neon_auth."user" SET id = ${randomUUID()}`);
+    if (mismatch === "chưa xác minh") await client.exec('UPDATE neon_auth."user" SET "emailVerified" = false');
+    if (mismatch === "trùng") await db.execute(sql`INSERT INTO neon_auth."user" VALUES (${randomUUID()}, ${staff.email}, true)`);
+    remote.mockImplementation(async () => Response.json({ success: true }));
+    expect((await send(request("POST", { email: staff.email, purpose: "forget-password" }))).status).toBe(202);
+    expect((await auth(request("POST", { ...staff, action: "staff-reset-password", otp: verify.otp }))).status).toBe(401);
+    expect(remote).not.toHaveBeenCalled();
+    expect((await db.select().from(schema.users))[0].authVersion).toBe(0);
   });
   it("thiết lập mật khẩu chỉ cho nhân sự, không tự đăng nhập", async () => {
     await makeStaff();
@@ -312,15 +324,36 @@ describe("4B.3 — thành viên", () => {
     remote.mockImplementation(async () => Response.json(identity));
     const login = await finishLogin(request(), loginResponse(identity), "google", true);
     const raw = readCookie(login);
-    expect((await (await me(request("GET", undefined, raw))).json()).needsMemberProfile).toBe(true);
+    const original = await me(request("GET", undefined, raw));
+    expect((await original.json()).needsMemberProfile).toBe(true);
     const info = { fullName:"Tên thành viên", major:"Điện tử", studentId:"0012A" };
-    const updated = await me(request("PATCH", info, raw));
+    const patch = request("PATCH", info, raw);
+    patch.headers.set("if-match", original.headers.get("etag")!);
+    const updated = await me(patch);
     expect(updated.status).toBe(200);
     const again = await finishLogin(request(), loginResponse(identity), "otp");
     const data = await (await me(request("GET", undefined, readCookie(again)))).json();
     expect(data.user).toMatchObject({ ...info, role:"CUSTOMER", accountType:"MEMBER" });
     expect(data.needsMemberProfile).toBe(false);
     expect(await db.select().from(schema.users)).toHaveLength(1);
+  });
+  it("chống ghi đè hồ sơ từ bản đọc cũ và chặn thiếu phiên bản", async () => {
+    const person = session(randomUUID(), true);
+    remote.mockImplementation(async () => Response.json(person));
+    const raw = readCookie(await finishLogin(request(), loginResponse(person), "otp"));
+    const original = await me(request("GET", undefined, raw));
+    const info = { fullName: "Tên thử", major: "Điện tử", studentId: "001A" };
+    expect((await me(request("PATCH", info, raw))).status).toBe(428);
+    const patch = (major: string) => {
+      const r = request("PATCH", { ...info, major }, raw);
+      r.headers.set("if-match", original.headers.get("etag")!);
+      return me(r);
+    };
+    expect((await patch("Vi mạch")).status).toBe(200);
+    expect((await patch("Dữ liệu cũ")).status).toBe(412);
+    const fresh = await me(request("GET", undefined, raw));
+    expect(fresh.headers.get("etag")).not.toBe(original.headers.get("etag"));
+    expect((await fresh.json()).user.major).toBe("Vi mạch");
   });
   it("bỏ qua không lưu bản nháp, xóa ý định trong cookie", async () => {
     const identity = session(randomUUID(), true);

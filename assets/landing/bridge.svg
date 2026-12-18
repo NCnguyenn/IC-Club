@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-55 -160 680 210" fill="none" stroke="#1c1814" stroke-width="2" stroke-linecap="round">
+  <path stroke-width="4" d="M-37 0H585 M160 14L168 -142L176 14 M400 14L408 -95L416 14"/>
+  <g stroke-width="1.6" opacity=".7">
+    <path d="M152 0L168 -137L184 0 M136 0L168 -132L200 0 M120 0L168 -128L216 0 M104 0L168 -123L232 0 M87 0L168 -118L249 0 M71 0L168 -113L265 0 M55 0L168 -108L281 0 M39 0L168 -103L297 0 M23 0L168 -99L313 0 M398 0L408 -92L418 0 M387 0L408 -89L429 0 M377 0L408 -85L439 0 M367 0L408 -82L449 0 M356 0L408 -79L460 0 M346 0L408 -76L470 0 M336 0L408 -72L480 0 M325 0L408 -69L491 0 M315 0L408 -66L501 0"/>
+  </g>
+  <path d="M-7 8H540L572 40H618 M202 22H355L370 37H446 M65 23H177L192 38H264 M266 -123H350L372 -145H435 M436 -125H487L512 -100H589"/>
+  <circle cx="168" cy="-147" r="5"/><circle cx="408" cy="-100" r="5"/><circle cx="-44" r="6"/>
+  <circle cx="451" cy="37" r="5"/><circle cx="270" cy="38" r="5"/>
+  <circle cx="260" cy="-123" r="5"/><circle cx="430" cy="-125" r="5"/>
+</svg>

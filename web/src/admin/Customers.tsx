@@ -1,7 +1,10 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { fetchCustomers } from "../auth/client";
 
-type Customer = { fullName: string; email: string; createdAt: string };
+type Customer = { fullName: string; email: string; createdAt: string } & (
+  | { accountType: "CUSTOMER" }
+  | { accountType: "MEMBER"; major: string; studentId: string }
+);
 type Result = { customers: Customer[]; page: number; pageSize: number; total: number };
 const date = new Intl.DateTimeFormat("vi-VN", {
   day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh",
@@ -49,6 +52,7 @@ export function Customers({ onDenied, onLogout }: { onDenied: () => void; onLogo
             || !Number.isSafeInteger(data.total) || data.total < 0 || data.customers.length > data.pageSize
             || !data.customers.every((row: Customer) => typeof row?.fullName === "string"
               && typeof row.email === "string" && typeof row.createdAt === "string"
+              && (row.accountType === "CUSTOMER" || (row.accountType === "MEMBER" && typeof row.major === "string" && typeof row.studentId === "string"))
               && Number.isFinite(Date.parse(row.createdAt)))) throw new Error();
           const lastPage = Math.max(1, Math.ceil(data.total / data.pageSize));
           if (request.page > lastPage) return load(lastPage);
@@ -125,19 +129,27 @@ function CustomerTable({ data, loading, load }: { data: Result; loading: boolean
           <table className="w-full table-fixed text-left wrap-anywhere" aria-label="Danh sách khách hàng">
             <thead className="text-sm text-muted max-sm:sr-only">
               <tr>
-                <th scope="col" className="w-[30%] p-4">Họ và tên</th>
+                <th scope="col" className="w-[22%] p-4">Họ và tên</th>
                 <th scope="col" className="p-4">Email</th>
-                <th scope="col" className="w-40 p-4">Ngày đăng ký</th>
+                <th scope="col" className="w-[27%] p-4">Tư cách</th>
+                <th scope="col" className="w-32 p-4">Ngày đăng ký</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line sm:border-t sm:border-line">
-              {customers.map(({ fullName, email, createdAt }) => (
-                <tr key={email} className="max-sm:grid max-sm:gap-1 max-sm:p-4">
-                  <th scope="row" className="font-semibold sm:p-4">{fullName}</th>
-                  <td className="sm:p-4">{email}</td>
+              {customers.map(row => (
+                <tr key={row.email} className="max-sm:grid max-sm:gap-1 max-sm:p-4">
+                  <th scope="row" className="font-semibold sm:p-4">{row.fullName}</th>
+                  <td className="sm:p-4">{row.email}</td>
+                  <td className="sm:p-4">
+                    {row.accountType === "MEMBER" ? <>
+                      <span className="font-semibold text-burnt">Thành viên CLB</span>
+                      <span className="block text-sm">{row.major}</span>
+                      <span className="block text-sm text-muted">MSSV {row.studentId}</span>
+                    </> : "Khách hàng"}
+                  </td>
                   <td className="text-muted tabular-nums max-sm:text-sm sm:p-4">
                     <span className="sm:hidden" aria-hidden="true">Đăng ký </span>
-                    <time dateTime={createdAt}>{date.format(new Date(createdAt))}</time>
+                    <time dateTime={row.createdAt}>{date.format(new Date(row.createdAt))}</time>
                   </td>
                 </tr>
               ))}
