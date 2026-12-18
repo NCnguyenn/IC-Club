@@ -1,7 +1,9 @@
+import { randomUUID } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { count, eq } from "drizzle-orm";
+import { readMigrationFiles } from "drizzle-orm/migrator";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { describe, expect, it } from "vitest";
@@ -113,9 +115,7 @@ describe("Phase 2 — Migration Drizzle và nạp mẫu lặp an toàn trên Pos
         "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE'",
       );
       const tableNames = result.rows.map((row) => row.table_name);
-      for (const table of expectedTables) {
-        expect(tableNames).toContain(table);
-      }
+      expect(tableNames.sort()).toEqual([...expectedTables].sort());
 
       const [userCount] = await db.select({ value: count() }).from(schema.users);
       const [productCount] = await db.select({ value: count() }).from(schema.products);
@@ -256,6 +256,79 @@ describe("Phase 2 — Migration Drizzle và nạp mẫu lặp an toàn trên Pos
       await expect(
         db.delete(schema.categories).where(eq(schema.categories.id, "boards")),
       ).rejects.toThrow();
+    } finally {
+      await client.close();
+    }
+  });
+});
+
+describe("Phase 4B.2 — Tư cách và phiên bản xác thực của users", () => {
+  it("giữ nguyên toàn bộ dữ liệu 7 hồ sơ từ 0000 khi nâng lên 0001", async () => {
+    const client = new PGlite();
+    try {
+      const [core, profiles] = readMigrationFiles({ migrationsFolder: migrationsDir });
+      await client.exec(core.sql.join("\n"));
+      await client.exec(`
+        INSERT INTO roles (code, name) VALUES ('CUSTOMER', 'Khách'), ('ADMIN', 'Admin'), ('SUB_ADMIN', 'Phó');
+        INSERT INTO users (neon_auth_id, role_code, full_name, email, phone, default_address,
+                           email_verified, created_at, updated_at)
+        SELECT gen_random_uuid(), CASE n WHEN 1 THEN 'ADMIN' WHEN 2 THEN 'SUB_ADMIN' ELSE 'CUSTOMER' END,
+               'Hồ sơ ' || n, n || '@example.test', '090' || n, 'Địa chỉ ' || n, n % 2 = 0,
+               DATE '2026-11-01' + n, DATE '2026-12-01' + n
+        FROM generate_series(1, 7) AS n;
+      `);
+      const query = "SELECT * FROM public.users ORDER BY id";
+      const before = (await client.query<Record<string, unknown>>(query)).rows;
+      expect(before).toHaveLength(7);
+      await client.exec(profiles.sql.join("\n"));
+      expect((await client.query(query)).rows).toEqual(before.map(row => ({
+        ...row, account_type: "CUSTOMER", major: null, student_id: null, auth_version: 0,
+      })));
+    } finally {
+      await client.close();
+    }
+  });
+
+  it("mặc định là Khách hàng trên DB mới, giữ số 0 đầu và chấp nhận MSSV trùng khi thành Thành viên", async () => {
+    const { client, db } = await createMigratedTestDb();
+    try {
+      await db.insert(schema.roles).values({ code: "CUSTOMER", name: "Khách" });
+      const customers = await db.insert(schema.users).values(["A", "B"].map(name => ({
+        neonAuthId: randomUUID(), fullName: name, email: name + "@example.test",
+      }))).returning();
+      const defaults = { accountType: "CUSTOMER", major: null, studentId: null, authVersion: 0 };
+      expect(customers).toMatchObject([defaults, defaults]);
+
+      const profile = { accountType: "MEMBER", major: "Vi mạch", studentId: "00123" } as const;
+      const members = await db.update(schema.users).set(profile).returning();
+      expect(members).toMatchObject([profile, profile]);
+    } finally {
+      await client.close();
+    }
+  });
+
+  it("từ chối tư cách, phiên bản không hợp lệ và từng trường Thành viên thiếu hoặc trắng", async () => {
+    const { client } = await createMigratedTestDb();
+    try {
+      await client.exec(`
+        INSERT INTO roles (code, name) VALUES ('CUSTOMER', 'Khách');
+        INSERT INTO users (neon_auth_id, full_name, email) VALUES (gen_random_uuid(), 'Khách A', 'a@example.test');
+      `);
+      for (const field of ["account_type", "auth_version"]) {
+        await expect(client.query(`UPDATE users SET ${field} = NULL`)).rejects.toMatchObject({ code: "23502" });
+      }
+      await expect(client.query("UPDATE users SET account_type = 'ADMIN'")).rejects.toMatchObject({ code: "23514" });
+      await expect(client.query("UPDATE users SET auth_version = -1")).rejects.toMatchObject({ code: "23514" });
+
+      const fields = ["Họ tên", "Vi mạch", "00123"];
+      for (const position of fields.keys()) {
+        for (const value of [null, "", "   ", " \t\n "]) {
+          await expect(client.query(
+            "UPDATE users SET account_type = 'MEMBER', full_name = $1, major = $2, student_id = $3",
+            fields.map((field, i) => i === position ? value : field),
+          )).rejects.toMatchObject({ code: position === 0 && value === null ? "23502" : "23514" });
+        }
+      }
     } finally {
       await client.close();
     }

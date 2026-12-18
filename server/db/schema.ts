@@ -32,15 +32,28 @@ export const users = pgTable(
       .notNull()
       .default("CUSTOMER")
       .references(() => roles.code, { onDelete: "restrict" }),
+    accountType: text("account_type", { enum: ["CUSTOMER", "MEMBER"] }).notNull().default("CUSTOMER"),
     fullName: text("full_name").notNull(),
+    major: text("major"),
+    studentId: text("student_id"),
     email: text("email").notNull().unique(),
     phone: text("phone"),
     defaultAddress: text("default_address"),
     emailVerified: boolean("email_verified").notNull().default(false),
+    authVersion: integer("auth_version").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index("users_role_code_idx").on(table.roleCode)],
+  (table) => [
+    index("users_role_code_idx").on(table.roleCode),
+    check("users_account_type_check", sql`${table.accountType} IN ('CUSTOMER', 'MEMBER')`),
+    check("users_auth_version_check", sql`${table.authVersion} >= 0`),
+    check("users_member_profile_check", sql`${table.accountType} <> 'MEMBER' OR (
+      btrim(${table.fullName}, E' \\t\\n\\r\\f\\013') <> ''
+      AND ${table.major} IS NOT NULL AND btrim(${table.major}, E' \\t\\n\\r\\f\\013') <> ''
+      AND ${table.studentId} IS NOT NULL AND btrim(${table.studentId}, E' \\t\\n\\r\\f\\013') <> ''
+    )`),
+  ],
 );
 
 export const members = pgTable(
