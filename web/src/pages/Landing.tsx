@@ -33,12 +33,12 @@ const activities = [
 const questions = [
   ["Chưa biết điện tử thì bắt đầu từ đâu?",
     "Hãy thử một mạch đèn LED đơn giản. Bạn sẽ học cách đọc ký hiệu, phân biệt hai chân đèn và kiểm tra từng điểm nối khi đèn chưa sáng."],
-  ["Tôi có thể chọn Khách hàng trước không?",
-    "Có. Bạn có thể hoàn tất hồ sơ Thành viên sau ở mục Tài khoản mà không cần tạo tài khoản mới."],
-  ["Thành viên có cần nhập lại mã số sinh viên mỗi lần đăng nhập?",
-    "Không. Sau khi đã hoàn tất hồ sơ, bạn chỉ cần đăng nhập lại bằng cùng tài khoản."],
-  ["Tôi có cần chờ CLB duyệt hồ sơ không?",
-    "Không. Bạn trở thành Thành viên CLB ngay khi xác minh email và lưu đầy đủ họ tên, chuyên ngành, mã số sinh viên."],
+  ["Tôi cần tạo mật khẩu trước khi đăng nhập không?",
+    "Không. Bạn chỉ cần chọn Google hoặc nhập email để nhận mã OTP."],
+  ["Tôi chưa nhận được mã OTP thì làm gì?",
+    "Hãy kiểm tra địa chỉ email và thư mục thư rác. Khi hết thời gian chờ, bạn có thể yêu cầu gửi lại mã."],
+  ["Tôi nên chọn mục nào khi đăng nhập?",
+    "Chọn Khách hàng để dùng Google hoặc email. Mục Ban Chủ nhiệm dành cho người đã được cấp quyền quản trị."],
 ];
 
 function Arrow({ className = "-rotate-45" }: { className?: string }) {
@@ -195,12 +195,12 @@ export function Landing() {
           <div>
             <p className="landing-label">Cách tham gia</p>
             <h2>Cùng thử mạch <br />đầu tiên nhé!</h2>
-            <p className="max-w-[24em] text-muted">Chưa sẵn sàng điền hồ sơ? Bạn có thể bắt đầu với tư cách Khách hàng và bổ sung sau.</p>
+            <p className="max-w-[24em] text-muted">Bạn có thể khám phá CLB ngay tại đây. Khi cần vào tài khoản, hãy làm theo ba bước sau.</p>
           </div>
           <ol className="grid gap-8 md:col-start-2 md:row-span-2 md:row-start-1 md:self-center">
-            <li><h3>Chọn tư cách</h3><p>Tại trang đăng nhập, chọn Thành viên CLB.</p></li>
-            <li><h3>Xác minh email</h3><p>Tiếp tục với Google hoặc nhập mã OTP 6 chữ số gửi đến email của bạn.</p></li>
-            <li><h3>Hoàn tất hồ sơ</h3><p>Điền họ tên, chuyên ngành và mã số sinh viên. Bạn có thể bổ sung sau ở mục Tài khoản.</p></li>
+            <li><h3>Mở trang đăng nhập</h3><p>Nhấn Đăng nhập và giữ tab Khách hàng.</p></li>
+            <li><h3>Chọn cách đăng nhập</h3><p>Tiếp tục với Google hoặc nhập email để nhận mã OTP.</p></li>
+            <li><h3>Xác nhận tài khoản</h3><p>Chọn tài khoản Google của bạn hoặc nhập mã 6 chữ số trong email.</p></li>
           </ol>
           <a href="/dang-nhap" className="landing-cta md:justify-self-start">Đăng nhập <Arrow /></a>
         </section>

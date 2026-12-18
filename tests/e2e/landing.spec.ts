@@ -79,7 +79,8 @@ for (const width of [320, 390, 768, 1366]) {
     await expect(answer).toBeHidden();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Enter");
-    await expect(page.getByText(/Bạn có thể hoàn tất hồ sơ Thành viên/)).toBeVisible();
+    await expect(page.getByText(/Bạn chỉ cần chọn Google/)).toBeVisible();
+    await expect(page.locator("main")).not.toContainText(/Chọn tư cách|hồ sơ Thành viên|mã số sinh viên/i);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }

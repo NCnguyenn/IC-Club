@@ -33,7 +33,7 @@ export function devApi(): Plugin {
             body: req.method === "POST" || req.method === "PATCH" ? Readable.toWeb(req) : undefined,
             duplex: "half",
           } as RequestInit);
-          const route = path === "/auth-google/callback" ? "/auth-google" : path;
+          const route = path === "/auth-google" || path === "/auth-google/callback" ? "/auth" : path;
           const file = normalizePath(resolve("netlify/functions" + route + ".ts"));
           const handler = await server.ssrLoadModule("/@fs/" + file);
           const response: Response = await handler.default(request);

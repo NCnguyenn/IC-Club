@@ -40,13 +40,10 @@ export default async function handle(request: Request) {
         if (!actor) return null;
         const isCustomer = eq(users.roleCode, "CUSTOMER");
         const [{ total }] = await tx.select({ total: count() }).from(users).where(isCustomer);
-        const rows = await tx.select({
+        const customers = await tx.select({
           fullName: users.fullName, email: users.email, createdAt: users.createdAt,
-          accountType: users.accountType, major: users.major, studentId: users.studentId,
         }).from(users).where(isCustomer).orderBy(desc(users.createdAt), desc(users.id))
           .limit(pageSize).offset((page - 1) * pageSize);
-        const customers = rows.map(({ major, studentId, ...customer }) =>
-          customer.accountType === "MEMBER" ? { ...customer, major, studentId } : customer);
         return { customers, total, page, pageSize };
       }, { isolationLevel: "repeatable read", accessMode: "read only" });
       if (!result) return json({ error: "Vui lòng đăng nhập lại." }, 401);

@@ -15,7 +15,6 @@ type Proof = {
   method: "password" | "google" | "otp";
   version: number;
   exp: number;
-  member: boolean;
 };
 
 export function sameOrigin(request: Request) {
@@ -82,9 +81,7 @@ export async function signOut(request: Request) {
 
 const columns = {
   id: users.id, fullName: users.fullName, email: users.email, role: users.roleCode,
-  emailVerified: users.emailVerified, accountType: users.accountType,
-  major: users.major, studentId: users.studentId, authVersion: users.authVersion,
-  profileRevision: sql<string>`extract(epoch from ${users.updatedAt})::text`,
+  emailVerified: users.emailVerified, authVersion: users.authVersion,
 };
 
 function matches(role: string, method: Proof["method"]) {
@@ -140,7 +137,7 @@ async function profile(person: Identity, method: Proof["method"], create: boolea
   }
 }
 
-export async function finishLogin(request: Request, upstream: Response, method: Proof["method"], member = false,
+export async function finishLogin(request: Request, upstream: Response, method: Proof["method"],
   expected?: { email: string; uid?: string; version?: number }) {
   let token = upstreamToken(upstream);
   if (!token) return json({ error: "Không thể xác nhận phiên." }, 502);
@@ -158,7 +155,6 @@ export async function finishLogin(request: Request, upstream: Response, method: 
     const cookie = sessionCookie({
       token, uid: person.uid, method, version: row.authVersion,
       exp: method === "password" ? Math.min(person.exp, Date.now() + staffLifetime) : person.exp,
-      member: member && row.accountType !== "MEMBER" && row.role === "CUSTOMER",
     });
     return json({ success: true }, 200, { "set-cookie": cookie });
   }
@@ -174,14 +170,11 @@ export async function currentSession(request: Request) {
   if (!person || proof.uid !== person.uid) return null;
   const row = await profile(person, proof.method, false);
   if (!row || !row.emailVerified || row.authVersion !== proof.version || !matches(row.role, proof.method)) return null;
-  const { authVersion, profileRevision, ...user } = row;
+  const { authVersion, ...user } = row;
   const exp = proof.method === "password" ? Math.min(proof.exp, person.exp) : person.exp;
-  const needsMemberProfile = proof.member && user.accountType !== "MEMBER";
-  const next = { ...proof, token: person.token, exp, member: needsMemberProfile };
-  const refreshCookie = exp !== proof.exp || next.token !== proof.token || next.member !== proof.member
-    ? sessionCookie(next) : undefined;
-  return { user, authVersion, profileRevision, expiresAt: new Date(exp).toISOString(), needsMemberProfile, refreshCookie,
-    clearIntent: () => sessionCookie({ ...next, member: false }) };
+  const refreshCookie = exp !== proof.exp || person.token !== proof.token
+    ? sessionCookie({ uid: person.uid, version: authVersion, method: proof.method, token: person.token, exp }) : undefined;
+  return { user, authVersion, expiresAt: new Date(exp).toISOString(), refreshCookie };
 }
 
 export function withSessionCookie(response: Response, session: { refreshCookie?: string }) {

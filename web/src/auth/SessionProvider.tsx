@@ -5,14 +5,14 @@ import { AccountLayout } from "./AccountLayout";
 import { Landing } from "../pages/Landing";
 import { Account } from "../pages/Account";
 import { Login } from "../pages/Login";
-import { api, customersPath, showAccount, showLogin, type AccountInfo, type Credentials, type MemberChanges } from "./client";
+import { api, customersPath, showAccount, showLogin, type AccountInfo, type Credentials } from "./client";
 
 const isHome = () => location.pathname === "/" || location.pathname === "/index.html";
 
 type Session =
   | { state: "landing" | "checking" | "offline" | "unavailable" | "signingOut" | "signOutError" }
   | { state: "guest"; message?: string }
-  | { state: "active"; user: AccountInfo; profileTag: string | null; needsMemberProfile: boolean; expires: number; page: ReturnType<typeof showAccount> };
+  | { state: "active"; user: AccountInfo; expires: number; page: ReturnType<typeof showAccount> };
 
 export function SessionProvider() {
   const [session, setSession] = useState<Session>({ state: "checking" });
@@ -64,10 +64,8 @@ export function SessionProvider() {
         return;
       }
       if (!data.user || !Number.isFinite(expires)) throw new Error();
-      const needsMemberProfile = data.needsMemberProfile === true && data.user.role === "CUSTOMER" && data.user.accountType !== "MEMBER";
-      const page = needsMemberProfile ? "account" : showAccount(data.user.role, source === "denied");
-      if (needsMemberProfile) document.title = "Hồ sơ Thành viên · BTEC IC Club";
-      setSession({ state: "active", user: data.user, profileTag: data.profileTag, needsMemberProfile, expires, page });
+      const page = showAccount(data.user.role, source === "denied");
+      setSession({ state: "active", user: data.user, expires, page });
     } catch {
       if (!signal.aborted && !waitForNetwork()) setSession({ state: isHome() ? "landing" : "unavailable" });
     }
@@ -83,19 +81,6 @@ export function SessionProvider() {
     if (signal.aborted) return;
     channel.current?.postMessage("changed");
     await check();
-  }
-
-  async function updateMember(changes: MemberChanges) {
-    if (session.state !== "active") return;
-    const signal = begin();
-    const result = await api("/api/me", signal, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json", ...(session.profileTag && { "If-Match": session.profileTag }) },
-      body: JSON.stringify(changes),
-    });
-    if (signal.aborted) return;
-    channel.current?.postMessage(result ? "changed" : "expired");
-    await check("broadcast");
   }
 
   async function logout() {
@@ -187,8 +172,7 @@ export function SessionProvider() {
   function content() {
     if (session.state === "active") {
       if (session.page === "customers") return <Customers onDenied={() => check("denied")} onLogout={logout} />;
-      return <Account user={session.user} blocked={session.page === "blocked"} pending={session.needsMemberProfile}
-        onSave={updateMember} onLogout={logout} />;
+      return <Account user={session.user} blocked={session.page === "blocked"} onLogout={logout} />;
     }
     if (session.state === "guest") {
       return <Login message={session.message} onSubmit={authenticate} />;

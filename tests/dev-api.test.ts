@@ -26,8 +26,8 @@ it("Vite chuyển PATCH, callback, gửi OTP và nhiều cookie như Functions",
     const addr = server.address();
     if (!addr || typeof addr === "string") throw new Error();
     const url = "http://127.0.0.1:" + addr.port;
-    for (const [path, file] of [["/me", "me.ts"], ["/auth-otp-send","auth-otp-send.ts"],
-      ["/auth-google","auth-google.ts"], ["/auth-google/callback","auth-google.ts"]]) {
+    for (const [path, file] of [["/me", "me.ts"], ["/auth","auth.ts"], ["/auth-otp-send","auth-otp-send.ts"],
+      ["/auth-google","auth.ts"], ["/auth-google/callback","auth.ts"]]) {
       const write = path === "/me";
       const r = await fetch(url + path, write ? { method:"PATCH", body:"{}" } : {});
       expect(r.status).toBe(200);

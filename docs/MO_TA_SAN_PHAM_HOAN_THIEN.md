@@ -1,6 +1,6 @@
 # Đặc tả sản phẩm hoàn thiện – Website BTEC IC Club Cần Thơ
 
-**Bản 1.1 (Đã chốt) · 18/12/2026**
+**Bản 1.2 (Đã chốt) · 18/12/2026**
 
 | Thông tin | Nội dung |
 |---|---|
@@ -9,7 +9,7 @@
 | Mốc đối chiếu | Bản demo `4686437` với dữ liệu giả, đặc tả 1.0 ngày 16/12/2026 và thay đổi về trang công khai, tài khoản và xác thực được duyệt ngày 18/12/2026. |
 | Mục đích | Thống nhất sản phẩm cần bàn giao, quyền của từng người và cách kiểm tra trước khi nhận đơn thật |
 
-**Hướng dẫn đọc** — Mục 7 ghi sáu quyết định đã chốt. Mục 1–6 quy định sản phẩm, phân quyền và điều kiện nghiệm thu. [Kế hoạch triển khai](plans/KE_HOACH_TRIEN_KHAI.md) chia các bước thực hiện và những lần dừng duyệt. Bản 1.1 thay quy tắc đăng ký và xác thực demo của bản 1.0 từ Phase 4B. Việc duyệt đặc tả chưa phải là nghiệm thu phần mềm hay cho phép phát hành.
+**Hướng dẫn đọc** — Mục 7 ghi sáu quyết định đã chốt. Mục 1–6 quy định sản phẩm, phân quyền và điều kiện nghiệm thu. [Kế hoạch triển khai](plans/KE_HOACH_TRIEN_KHAI.md) chia các bước thực hiện và những lần dừng duyệt. Bản 1.2 thay phần tư cách Thành viên của bản 1.1. P0 có một nhóm Khách hàng và một nhóm Ban Chủ nhiệm. Đăng ký thành viên CLB có xét duyệt thuộc P2. Việc duyệt đặc tả chưa phải là nghiệm thu phần mềm hay cho phép phát hành.
 
 ## 1. Tổng quan sản phẩm hoàn thiện
 
@@ -17,7 +17,7 @@
 
 Một sinh viên có thể tìm đúng người phụ trách CLB, chọn mua linh kiện, đặt làm một sản phẩm riêng hoặc gửi câu hỏi về bài thực hành. Mỗi đơn hoặc yêu cầu có mã đối chiếu. CLB tiếp nhận công việc ở một nơi, biết việc nào còn chờ xử lý và xem lại được các trao đổi khi đổi người phụ trách.
 
-Website có đường dẫn HTTPS để truy cập từ điện thoại hoặc máy tính. Người chưa đăng nhập có thể tìm hiểu CLB tại `/` và chọn **Đăng nhập**. Khách hàng và Thành viên CLB dùng Google hoặc mã dùng một lần (OTP) gửi qua email. Ban Chủ nhiệm có lối đăng nhập riêng bằng email và mật khẩu. Sau đăng nhập, hệ thống mở trang đã yêu cầu nếu tài khoản có quyền. CLB xác nhận đơn qua điện thoại hoặc Zalo. Bản đầu chưa thu tiền trực tuyến.
+Website có đường dẫn HTTPS để truy cập từ điện thoại hoặc máy tính. Người chưa đăng nhập có thể tìm hiểu CLB tại `/` và chọn **Đăng nhập**. Khách hàng dùng Google hoặc mã dùng một lần (OTP) gửi qua email. Ban Chủ nhiệm có lối đăng nhập riêng bằng email và mật khẩu. Sau đăng nhập, hệ thống mở trang đã yêu cầu nếu tài khoản có quyền. CLB xác nhận đơn qua điện thoại hoặc Zalo. Bản đầu chưa thu tiền trực tuyến.
 
 | Khía cạnh | Bản demo trên máy | Sản phẩm đích |
 |---|---|---|
@@ -34,9 +34,9 @@ Website có đường dẫn HTTPS để truy cập từ điện thoại hoặc m
 
 | Mức | Việc cần hoàn thành | Khi nào được coi là đạt |
 |---|---|---|
-| **P0 – Hoàn thành và chạy online trước** | Trang giới thiệu công khai, đăng nhập theo hai nhóm, hồ sơ Thành viên, đặt và khôi phục mật khẩu Ban Chủ nhiệm, phân quyền, trang chủ nội bộ, cửa hàng, giỏ và yêu thích riêng, đặt hàng và PDF, hai loại phiếu, trao đổi, quản trị nghiệp vụ, cập nhật 60 giây, bảo vệ dữ liệu và sao lưu. | Toàn bộ P0 đạt trên Deploy Preview, ba ca mục 6.2 đạt, chủ dự án duyệt phát hành. Sau khi lên Netlify, xác nhận lại bằng dữ liệu thử, theo dõi lỗi, lưu lượng và khả năng lưu giữ dữ liệu. |
+| **P0 – Hoàn thành và chạy online trước** | Trang giới thiệu công khai, đăng nhập theo hai nhóm, đặt và khôi phục mật khẩu Ban Chủ nhiệm, phân quyền, trang chủ nội bộ, cửa hàng, giỏ và yêu thích riêng, đặt hàng và PDF, hai loại phiếu, trao đổi, quản trị nghiệp vụ, cập nhật 60 giây, bảo vệ dữ liệu và sao lưu. | Toàn bộ P0 đạt trên Deploy Preview, ba ca mục 6.2 đạt, chủ dự án duyệt phát hành. Sau khi lên Netlify, xác nhận lại bằng dữ liệu thử, theo dõi lỗi, lưu lượng và khả năng lưu giữ dữ liệu. |
 | **P1 – Chỉ bắt đầu sau khi P0 online ổn định và được duyệt** | Sửa thông tin cá nhân và địa chỉ mặc định, đổi mật khẩu Ban Chủ nhiệm khi đang đăng nhập, đồng bộ giỏ và yêu thích giữa thiết bị, lịch sử đơn, tải lại PDF, bảng tổng quan, quản lý danh mục, hồ sơ CLB, liên hệ, quyền Phó Admin và nhật ký. | Ban Chủ nhiệm tự quản lý nội dung và quyền qua giao diện. Khách dùng lại dữ liệu riêng trên thiết bị khác. Hoàn thành kiểm tra nội dung thật trước khi mở bán. |
-| **P2 – Mở rộng sau** | Quản lý tồn kho, đặt trước, nhiều ảnh, tải tệp trao đổi, báo giá và chuyển thành đơn, phân công hỗ trợ, thống kê, xuất Excel, tích hợp gửi tin và thanh toán. | Từng hạng mục có xác nhận nhu cầu, quy trình, quyền và chi phí riêng trước khi phát triển. Không dùng P2 làm điều kiện nghiệm thu P0/P1. |
+| **P2 – Mở rộng sau** | Đăng ký thành viên CLB có xét duyệt nếu hạn mức miễn phí cho phép, quản lý tồn kho, đặt trước, nhiều ảnh, tải tệp trao đổi, báo giá và chuyển thành đơn, phân công hỗ trợ, thống kê, xuất Excel, tích hợp gửi tin và thanh toán. | Từng hạng mục có xác nhận nhu cầu, quy trình, quyền và chi phí riêng trước khi phát triển. Không dùng P2 làm điều kiện nghiệm thu P0/P1. |
 
 **Hai mốc độc lập**
 
@@ -46,7 +46,7 @@ Website có đường dẫn HTTPS để truy cập từ điện thoại hoặc m
 ### 1.3. Nhận diện và nguyên tắc giao diện
 
 - Giữ logo BTEC IC Club, ảnh vi mạch, nền kem `#F8F6F1`, thẻ sáng `#FFFDFA`, chữ nâu đen `#1C1814` và cam chủ đạo `#FF8726`. Nút cam dùng chữ tối. Dùng chữ hoặc biểu tượng kèm màu để phân biệt trạng thái.
-- **Trước Phase 4B.4**, chủ dự án duyệt bản thiết kế (mockup) của cả ba màn hình **Trang giới thiệu công khai**, **Đăng nhập** và **Hoàn tất hồ sơ Thành viên** trên máy tính và điện thoại. Dùng đúng bốn màu trên, logo `btec-ic-logo.png` và ảnh nền `hero.jpg`. Lưu mockup ngoài kho mã, không đưa vào `dist`.
+- Giữ Landing Page V2 đã duyệt, logo `btec-ic-logo.png`, nền `hero.jpg`, bảng màu và bố cục trên máy tính, điện thoại. Chỉ điều chỉnh lời hướng dẫn và hỏi đáp liên quan đến đăng nhập. Gỡ chọn tư cách và màn hồ sơ Thành viên theo bản 1.2. Lưu ảnh mockup ngoài Git và `dist`.
 - **Máy tính** có thanh điều hướng đầu trang, biểu tượng tài khoản, liên hệ, lưới thẻ sản phẩm và hồ sơ. Giỏ trượt từ phải. Khu quản trị P1 có thanh bên và vùng làm việc riêng cho từng mục.
 - **Điện thoại** ưu tiên ô tìm kiếm, bộ lọc và sản phẩm. Thu gọn banner cửa hàng vì ở chiều rộng 390 px, thẻ đầu của demo bắt đầu khoảng 788 px từ đầu trang. Giỏ có thể mở hết chiều rộng. Tổng tiền và nút xác nhận luôn dễ tìm, không che ô nhập.
 - Bấm tên để đến đúng hồ sơ, mở hoặc thu gọn thành tích bằng bàn phím hoặc chạm. Hộp thoại có nút đóng và trả tiêu điểm về nút đã mở. Nút bật/tắt tuyết có nhãn rõ, tôn trọng cài đặt giảm chuyển động, dừng hiệu ứng khi ẩn trang.
@@ -100,10 +100,10 @@ Deploy Preview và bản phát hành có cấu hình, dữ liệu, xác thực v
 | API cùng nguồn | Trách nhiệm của BFF trong P0 |
 |---|---|
 | `POST /api/auth-otp-send` | Tiếp nhận yêu cầu gửi OTP đăng nhập hoặc đặt mật khẩu. Kiểm tra đúng mục đích và nhóm tài khoản trước khi gọi Neon Auth. Giới hạn riêng lượt gửi theo mục 6.3. |
-| `POST /api/auth` | Xác minh OTP đăng nhập (`verify-otp`), đăng nhập Ban Chủ nhiệm (`staff-login`) hoặc đặt mật khẩu bằng OTP (`staff-reset-password`). Từ chối tự đăng ký bằng mật khẩu (`register`). |
+| `POST /api/auth` | Xác minh OTP đăng nhập (`verify-otp`), đăng nhập Ban Chủ nhiệm (`staff-login`) hoặc đặt mật khẩu bằng OTP (`staff-reset-password`). Không nhận `accountType`, vai trò hay dữ liệu đăng ký thành viên. Từ chối tự đăng ký bằng mật khẩu (`register`). |
 | `GET /api/auth-google` và `GET /api/auth-google/callback` | Khởi tạo Google OAuth, kiểm tra giao dịch khi quay lại và đổi mã xác minh lấy phiên phía máy chủ. Chỉ cấp cookie sau khi kiểm tra theo mục 5.a. |
-| `GET /api/me` | Trả hồ sơ của chính người dùng, gồm tên, email, vai trò, `accountType`, `major` và `studentId`. |
-| `PATCH /api/me` | Kiểm tra phiên, nguồn và dữ liệu JSON. Theo A04, nhận `fullName`, `major` và `studentId` cho hồ sơ Thành viên của chính người dùng. Không nhận vai trò, ID chủ sở hữu hoặc phiên bản xác thực từ biểu mẫu. |
+| `GET /api/me` | Trả ID hồ sơ ứng dụng, họ tên, email, trạng thái xác minh, vai trò của chính người dùng và thời điểm hết phiên. Không trả dữ liệu đăng ký thành viên. |
+| `PATCH /api/me` | Đóng trong P0, trả 405. Không có bước điền, bỏ qua hay cập nhật hồ sơ Thành viên. |
 | `DELETE /api/me` | Thu hồi phiên Neon Auth, xóa cookie và kết thúc phiên ứng dụng. |
 
 **Quy trình kho mã.** Phase 1 quy định gỡ liên kết `origin` cũ ở máy, tạo `develop` tại `D:\Personal_Project\wedclb` và chỉ kết nối Netlify sau khi chủ dự án xác nhận URL kho GitHub mới. Không đẩy lên kho cũ. Mở pull request từ `develop` vào `main` để [Netlify tạo Deploy Preview](https://docs.netlify.com/deploy/deploy-types/deploy-previews/). Giữ yêu cầu gộp ở trạng thái chờ trong thời gian kiểm thử. Chỉ gộp khi đã chốt bản phát hành.
@@ -159,16 +159,17 @@ Các mã ở cột đầu liên kết yêu cầu với luồng và tiêu chí ki
 
 | Mã · Mức | Tính năng và đầu vào | Kết quả và trạng thái |
 |---|---|---|
-| A01 · P0 | Mở `/`, `/dang-nhap` hoặc một liên kết được bảo vệ | Guest xem trang giới thiệu B01 ở `/`. Nếu mở trang nội bộ khi thiếu hoặc hết phiên, chuyển đến `/dang-nhap?tiep=...`. Giữ đường dẫn nội bộ an toàn, cả chuỗi truy vấn và `#hash`, qua mọi bước xác thực và hoàn tất hồ sơ. Kiểm tra lại quyền trước khi mở đích. |
-| A02 · P0 | Tại `/dang-nhap` chọn **Khách hàng** hoặc **Thành viên CLB**, rồi chọn **Tiếp tục với Google** hoặc nhập email và OTP 6 chữ số | Sau khi xác minh email, Khách hàng vào thẳng, không cần mật khẩu, chuyên ngành hay MSSV. Thành viên đã đủ hồ sơ vào thẳng. Người muốn trở thành Thành viên làm tiếp A04. Cả hai cùng quyền `CUSTOMER`, không cần Ban Chủ nhiệm duyệt. |
-| A03 · P0 | Chọn tab **Ban Chủ nhiệm CLB** để đăng nhập bằng email và mật khẩu 8–128 ký tự. Mọi tài khoản có thể mở biểu tượng tài khoản và đăng xuất. | Máy chủ xác định `ADMIN` hoặc `SUB_ADMIN`. Tài khoản chỉ có quyền `CUSTOMER` không vào được qua tab này. Sau đăng nhập, hiện tên, email, tư cách, vai trò, “Yêu cầu của tôi” và lối vào quản trị theo quyền. Đăng xuất kết thúc phiên, dừng polling, xóa dữ liệu riêng và mở trang đăng nhập. |
-| A04 · P0, P1 | **P0** hoàn tất hoặc cập nhật hồ sơ Thành viên ngay sau xác thực hoặc tại **Tài khoản**. **P1** sửa họ tên, số điện thoại và địa chỉ nhận hàng mặc định. | P0 chỉ lưu `MEMBER` khi đủ **Họ và tên**, **Chuyên ngành**, **MSSV** trên cùng hồ sơ. Người chưa hoàn tất có thể chọn **Bỏ qua, tiếp tục với tư cách Khách hàng**. P1 cho xóa thông tin mặc định. Đơn cũ giữ dữ liệu khi đặt. |
+| A01 · P0 | Mở `/`, `/dang-nhap` hoặc một liên kết được bảo vệ | Guest xem trang giới thiệu B01 ở `/`. Nếu mở trang nội bộ khi thiếu hoặc hết phiên, chuyển đến `/dang-nhap?tiep=...`. Giữ đường dẫn nội bộ an toàn, cả chuỗi truy vấn và `#hash`, qua mọi bước xác thực. Kiểm tra lại quyền trước khi mở đích. |
+| A02 · P0 | Ở tab **Khách hàng** chọn **Tiếp tục với Google** hoặc nhập email và mã OTP 6 chữ số | Sau khi xác minh, người dùng vào thẳng đích hợp lệ theo quyền. Tài khoản mới có vai trò `CUSTOMER`. Không chọn tư cách và không khai hồ sơ. |
+| A03 · P0 | Chọn tab **Ban Chủ nhiệm CLB** để đăng nhập bằng email và mật khẩu 8–128 ký tự. Mọi tài khoản có thể mở biểu tượng tài khoản và đăng xuất. | Máy chủ xác định `ADMIN` hoặc `SUB_ADMIN`. Tài khoản chỉ có quyền `CUSTOMER` không vào được qua tab này. Sau đăng nhập, hiện tên, email, vai trò, “Yêu cầu của tôi” và lối vào quản trị theo quyền. Đăng xuất kết thúc phiên, dừng polling, xóa dữ liệu riêng và mở trang đăng nhập. |
+| A04 · P1 | Sửa họ tên, số điện thoại và địa chỉ nhận hàng mặc định | Cho phép xóa thông tin mặc định. Đơn cũ giữ dữ liệu khi đặt. |
 | A05 · P0, P1 | **P0** đặt mật khẩu lần đầu hoặc quên mật khẩu qua OTP email, chỉ cho Ban Chủ nhiệm. **P1** cho Ban Chủ nhiệm đang đăng nhập đổi mật khẩu. | Kiểm tra vai trò khi yêu cầu mã và khi đặt mật khẩu. Mã chỉ dùng một lần, có thời hạn và đúng mục đích. Đặt mật khẩu 8–128 ký tự, thu hồi phiên cũ và yêu cầu đăng nhập lại bằng email và mật khẩu. OTP này không cấp phiên đăng nhập. |
 | A06 · P1 | Mở “Đơn hàng của tôi”, “Yêu thích” hoặc “Yêu cầu của tôi” | Hiện dữ liệu của tài khoản đang dùng, ưu tiên bản ghi mới nhất, có thông báo khi danh sách trống. |
+| A07 · P2 | **Đăng ký thành viên CLB** chỉ khi hạn mức miễn phí cho phép và có phê duyệt triển khai riêng | Khách hàng chưa đăng ký mở mục riêng, điền chuyên ngành, MSSV và thông tin liên quan rồi gửi đơn. Admin chính hoặc Phó Admin xem và phê duyệt. Việc nộp đơn không tự cấp tư cách hay quyền quản trị. |
 
 Ở lần đầu xác thực, nếu thiếu tên, hệ thống dùng tên hiển thị cố định **“Khách hàng”** để giữ `full_name` hợp lệ. Không lấy tên từ phần trước `@`, không thay tên đã có. Tên tạm không tính là họ tên đã khai trong A04 hoặc tên người nhận đã xác nhận trong D01.
 
-Chỉ khi người dùng hoàn tất A04 mới chuyển `account_type` từ `CUSTOMER` sang `MEMBER` trên cùng bản ghi. Bỏ qua giữ nguyên tư cách Khách hàng và đích A01. Người đã là `MEMBER` không phải khai lại, không bị hạ tư cách khi chọn lối Khách hàng, đổi phương thức đăng nhập hoặc đổi quyền quản trị.
+P0 không nhận đơn hoặc tạo tư cách `MEMBER`, kể cả qua tham số Google, OTP hay API cũ. Hồ sơ giới thiệu Mentor, Ban Chủ nhiệm của CLB ở B02–B04 là nội dung riêng, độc lập với đăng ký A07.
 
 ### 3.b. Trang chủ và hồ sơ CLB
 
@@ -240,7 +241,7 @@ Nghiệm thu PDF bằng tên tiếng Việt như “Nguyễn Phước Nghĩa”,
 | G02 · P0 | Tạo hoặc sửa sản phẩm bằng tên, danh mục có sẵn, ảnh, mô tả, giá tùy chọn, trạng thái hiện/ẩn | Ảnh mới được kiểm tra trước khi lưu. Hàng được công bố, chờ báo giá hoặc ẩn. Hai người cùng sửa phải phát hiện bản đã thay đổi. |
 | G03 · P0 | Lọc phiếu theo loại và trạng thái, xem chi tiết, trả lời, đổi trạng thái, xóa có xác nhận | Cả hai vai trò quản trị được xử lý phiếu. Chỉ Admin chính có nút xóa, thấy mã và hậu quả trước khi xác nhận. API từ chối Phó Admin xóa. |
 | G04 · P0 | Mở khu quản trị, bấm **Làm mới** hoặc cho phép thông báo trình duyệt | Đọc lần đầu, sau đó polling nhẹ **60 giây/lần** chỉ khi tab Admin hiển thị, có mạng và còn quyền. Dừng khi ẩn hoặc mất mạng, đồng bộ ngay khi trở lại. Hiện thời điểm cập nhật và trạng thái mạng. Thông báo tùy chọn sau lần đồng bộ, tránh trùng. Từ chối thông báo vẫn xem được trên trang. |
-| G05 · P0 | Chỉ Admin chính xem danh sách tài khoản khách tại `/admin/khach-hang` | `GET /api/admin-customers` trả tên, email, ngày đăng ký, tư cách **Khách hàng / Thành viên CLB** và chỉ trả chuyên ngành, MSSV cho Thành viên. Giữ phân trang 10 người, **Làm mới**, polling 60 giây và `ETag` phản ánh cả thay đổi hồ sơ. Kiểm tra quyền trước khi trả `304`. Phó Admin không thấy danh sách, số lượng, chuyên ngành hay MSSV, chỉ thấy liên hệ cần cho đơn hoặc phiếu. |
+| G05 · P0 | Chỉ Admin chính xem danh sách khách tại `/admin/khach-hang` | `GET /api/admin-customers` chỉ trả tên, email, ngày đăng ký và phân trang 10 người. Giữ **Làm mới**, polling 60 giây khi hiển thị và có mạng, `ETag` theo dữ liệu được phép hiển thị. Kiểm tra quyền trước `304`. Phó Admin không thấy danh sách hay tổng số khách. |
 | G06 · P1 | Mở bảng tổng quan và chọn một chỉ số | Thẻ đơn chờ xác nhận, yêu cầu mới, yêu cầu chờ CLB trả lời và sản phẩm cần báo giá dẫn đến danh sách đã lọc. |
 | G07 · P1 | Admin chính quản lý tên, thứ tự và trạng thái danh mục | Thêm, sửa, ẩn. Khi ẩn danh mục còn hàng đang bán, yêu cầu chuyển hàng sang nhóm khác hoặc xác nhận ẩn đồng thời. |
 | G08 · P1 | Admin chính quản lý thành viên, ảnh, chức vụ, nhóm, thứ tự và thành tích | Xem trước rồi công bố hoặc ẩn. Thay đổi hồ sơ CLB không tự cấp quyền quản trị website. |
@@ -256,11 +257,11 @@ Nghiệm thu PDF bằng tên tiếng Việt như “Nguyễn Phước Nghĩa”,
 | Vai trò | Phạm vi và trách nhiệm |
 |---|---|
 | Khách chưa đăng nhập (`GUEST`) | Trạng thái chưa có phiên hợp lệ. Được xem trang giới thiệu công khai, màn hình xác thực, trợ giúp đăng nhập và tài nguyên công khai dành cho các màn hình này. |
-| Khách hàng và Thành viên CLB (`CUSTOMER`) | Dùng Google hoặc email và OTP. Đọc nội dung đã công bố, đặt hàng, theo dõi công việc và trao đổi trong phạm vi của mình. |
+| Khách hàng (`CUSTOMER`) | Dùng Google hoặc email và OTP. Đọc nội dung đã công bố, đặt hàng, theo dõi công việc và trao đổi trong phạm vi của mình. |
 | Phó Admin (`SUB_ADMIN`) | Đăng nhập bằng email và mật khẩu. Xử lý đơn, thêm/sửa/ẩn sản phẩm, chọn danh mục có sẵn, đọc, trả lời và đổi trạng thái phiếu. Chỉ thấy liên hệ cần cho từng việc. Không được xóa phiếu hay thực hiện bất kỳ quyền riêng nào của Admin chính. |
 | Admin chính (`ADMIN`) | Đăng nhập bằng email và mật khẩu. Có các quyền nghiệp vụ. Độc quyền xóa phiếu sau xác nhận, xem danh sách khách, quản lý danh mục, hồ sơ và thành tích CLB, cài đặt liên hệ, cấp/thu hồi quyền Phó Admin và xem nhật ký. |
 
-`role_code` quyết định quyền và cách đăng nhập. `account_type` ghi tư cách hồ sơ `CUSTOMER` hoặc `MEMBER`. Hai tư cách có cùng quyền ở cột Customer khi `role_code = 'CUSTOMER'`. Việc tự khai Thành viên không cấp quyền, không công bố hồ sơ trong sơ đồ CLB và không cần phê duyệt. Khi có quyền Ban Chủ nhiệm, dù giữ tư cách nào, người dùng phải đăng nhập bằng mật khẩu.
+P0 chỉ có bốn vai trò trong ma trận. Guest chưa đăng nhập. `role_code` quyết định quyền và cách đăng nhập của ba vai trò còn lại. Không dùng `account_type` để điều hướng, xét quyền hoặc phân nhóm. Ban Chủ nhiệm đăng nhập bằng email và mật khẩu.
 
 ### 4.2. Ma trận phân quyền đã chốt
 
@@ -272,7 +273,6 @@ Nghiệm thu PDF bằng tên tiếng Việt như “Nguyễn Phước Nghĩa”,
 | Đăng nhập P0 | Google hoặc OTP cho Customer, mật khẩu cho Ban Chủ nhiệm | — | — | — |
 | Đặt lần đầu hoặc đặt lại mật khẩu P0 | Chỉ qua OTP cho tài khoản đã có quyền Ban Chủ nhiệm | — | — | — |
 | Hồ sơ cá nhân P0, cập nhật thông tin mặc định P1 | — | X riêng, S riêng ở P1 | X riêng, S riêng ở P1 | X riêng, S riêng ở P1 |
-| Hoàn tất hoặc cập nhật hồ sơ Thành viên P0 | — | X, S riêng | — | — |
 | Đổi mật khẩu khi đang đăng nhập P1 | — | — | S riêng | S riêng |
 | Đăng xuất P0 | — | Kết thúc phiên riêng | Kết thúc phiên riêng | Kết thúc phiên riêng |
 | Trang chủ nội bộ, hồ sơ CLB và hàng đã công bố P0 | — | X | X | X |
@@ -285,7 +285,7 @@ Nghiệm thu PDF bằng tên tiếng Việt như “Nguyễn Phước Nghĩa”,
 | Xử lý phiếu P0 | — | — | X, S trạng thái | X, S trạng thái |
 | Xóa phiếu làm riêng hoặc hỗ trợ P0 | — | — | — | Xóa mềm sau xác nhận |
 | Làm mới, polling và thông báo P0 | — | — | X, S tùy chọn riêng | X, S tùy chọn riêng |
-| Danh sách khách, tư cách và thông tin Thành viên theo G05 P0 | — | — | — | X |
+| Danh sách khách theo G05 P0 | — | — | — | X |
 | Dashboard P1 | — | — | X số liệu nghiệp vụ | X toàn bộ chỉ số được phép |
 | Quản trị danh mục P1 | — | — | — | X, T, S, ẩn |
 | Quản trị thành viên và thành tích P1 | — | — | — | X, T, S, ẩn, gỡ thành tích |
@@ -298,7 +298,7 @@ Nghiệm thu PDF bằng tên tiếng Việt như “Nguyễn Phước Nghĩa”,
 | Phân công hỗ trợ P2 | — | — | X việc được giao | X, S phân công |
 | Thống kê và xuất dữ liệu P2 | — | — | — | X, T bản xuất |
 
-**Giới hạn quyền** — Chọn danh mục đã công bố cho sản phẩm không cho phép thay đổi danh mục. Khi dùng khu khách hàng, nhân sự quản trị chỉ xem dữ liệu mua sắm riêng. Khi phản hồi ở khu quản trị, hệ thống ghi người thực hiện và tư cách CLB. Cả hai không được sửa giá trên đơn đã chốt, sửa tin nhắn của khách hay xem mật khẩu. Mọi giới hạn được thi hành ở API và giao diện. Các quyền quản trị riêng của Admin chính vẫn bị chặn với Phó Admin dù chưa có màn hình P1.
+**Giới hạn quyền** — Chọn danh mục đã công bố cho sản phẩm không cho phép thay đổi danh mục. Khi dùng khu khách hàng, nhân sự quản trị chỉ xem dữ liệu mua sắm riêng. Khi phản hồi ở khu quản trị, hệ thống ghi người thực hiện và vai trò hiện hành. Cả hai không được sửa giá trên đơn đã chốt, sửa tin nhắn của khách hay xem mật khẩu. Mọi giới hạn được thi hành ở API và giao diện. Các quyền quản trị riêng của Admin chính vẫn bị chặn với Phó Admin dù chưa có màn hình P1.
 
 ## 5. Cách hệ thống hoạt động và luồng tương tác
 
@@ -313,7 +313,7 @@ flowchart TD
     E -->|Đăng nhập| F["Chọn lối đăng nhập"]
     D -->|Trang nội bộ| G["Giữ đích nội bộ, query và hash"]
     G --> F
-    F -->|Khách hàng hoặc Thành viên| H["Google hoặc OTP email"]
+    F -->|Khách hàng| H["Google hoặc OTP email"]
     F -->|Ban Chủ nhiệm| I["Email và mật khẩu"]
     F -->|Ban Chủ nhiệm chưa có hoặc quên mật khẩu| J["Đặt mật khẩu bằng OTP, kết thúc phiên cũ"]
     J --> I
@@ -322,25 +322,19 @@ flowchart TD
     K -->|Không| L["Từ chối, thu hồi phiên vừa tạo nếu có"]
     L --> F
     K -->|Có| M["BFF cấp cookie và bằng chứng đã ký"]
-    M --> N{"Chọn Thành viên và chưa có tư cách MEMBER?"}
-    N -->|Có| O["Nhập họ tên, chuyên ngành và MSSV"]
-    O -->|Lưu đủ ba trường| P["Chuyển thành MEMBER"]
-    O -->|Bỏ qua| Q["Giữ CUSTOMER"]
-    N -->|Không| C
-    P --> C
-    Q --> C
+    M --> C
     C -->|Có| R["Mở đúng trang"]
     C -->|Không| S["Báo thiếu quyền, về trang được phép"]
     R -->|Admin chính cấp hoặc thu hồi quyền Phó Admin| T["Đổi quyền và tăng auth_version cùng lúc"]
     T --> U["Từ chối phiên cũ ở yêu cầu kế tiếp, đăng nhập lại theo vai trò mới"]
 ```
 
-1. **Điều hướng A01.** Với `/tai-khoan`, `/san-pham.html`, `/yeu-cau`, `/theo-doi-yeu-cau.html` hoặc `/admin/khach-hang`, giữ `tiep` hợp lệ qua đăng nhập và bước A04. Không cho chuyển ra ngoài ứng dụng. Nếu đích không an toàn, về `/`. Với danh tính mới đã xác minh qua Google hoặc OTP, máy chủ chỉ tạo một hồ sơ mặc định có `role_code = 'CUSTOMER'` và `account_type = 'CUSTOMER'`.
+1. **Điều hướng A01.** Với `/tai-khoan`, `/san-pham.html`, `/yeu-cau`, `/theo-doi-yeu-cau.html` hoặc `/admin/khach-hang`, giữ `tiep` hợp lệ qua đăng nhập. Không cho chuyển ra ngoài ứng dụng. Nếu đích không an toàn, về `/`. Với danh tính mới đã xác minh qua Google hoặc OTP, máy chủ chỉ tạo một hồ sơ mặc định có `role_code = 'CUSTOMER'` và `account_type = 'CUSTOMER'`.
 2. **OTP đăng nhập.** BFF tra vai trò theo email trước khi gửi và kiểm tra lại trước khi xác minh. Chặn cả hai thao tác cho Ban Chủ nhiệm trước khi gọi Neon Auth. Sau xác thực, đối chiếu lại ID và quyền hiện hành trước khi cấp phiên. Nếu vai trò đã đổi, từ chối và thu hồi phiên vừa tạo.
-3. **Google.** BFF gắn thử thách ngắn hạn (`__Host-btec-oauth-challenge`) và `state` với lượt đăng nhập, đích nội bộ và lựa chọn Khách hàng hoặc Thành viên. Kiểm tra khi quay về, dùng một lần rồi xóa. Kiểm chứng `session_challenge` và cách đổi `neon_auth_session_verifier` ở Phase 4B.1. Nếu danh tính thuộc Ban Chủ nhiệm, gọi `/sign-out` ngay để thu hồi phiên Neon Auth vừa tạo, không cấp `__Host-btec-session`. Chuyển về `/dang-nhap`, hướng dẫn dùng email và mật khẩu sau khi đã xác thực danh tính.
+3. **Google.** BFF gắn thử thách ngắn hạn (`__Host-btec-oauth-challenge`) và `state` với lượt đăng nhập, đích nội bộ. Kiểm tra khi quay về, dùng một lần rồi xóa. Kiểm chứng `session_challenge` và cách đổi `neon_auth_session_verifier` ở Phase 4B.1. Nếu danh tính thuộc Ban Chủ nhiệm, gọi `/sign-out` ngay để thu hồi phiên Neon Auth vừa tạo, không cấp `__Host-btec-session`. Chuyển về `/dang-nhap`, hướng dẫn dùng email và mật khẩu sau khi đã xác thực danh tính.
 4. **Ban Chủ nhiệm.** Chỉ đăng nhập qua `/sign-in/email` của Neon Auth do BFF gọi. Tài khoản chỉ có quyền `CUSTOMER` bị chặn kể cả khi còn mật khẩu từ bản demo. A05 kiểm tra đúng vai trò và mục đích OTP trước khi đặt mật khẩu. Nếu đã bị thu hồi quyền thì dừng. Đăng nhập và đặt lại mật khẩu đều tuân thủ mục 6.3.
 5. **Admin chính đầu tiên.** Chạy `scripts/initial-admin.ts` một lần phía máy chủ, đối chiếu độc lập theo mục 6.3. Sau khi được cấp quyền, Admin chính và Phó Admin phải dùng A05 nếu chưa có mật khẩu hoặc chỉ có mật khẩu demo chưa được kiểm chứng. P0 chỉ Admin chính được cấp hoặc thu hồi quyền Phó Admin qua `POST /api/admin-roles` cho tài khoản hiện có. P1 thêm giao diện xác nhận G10 và nhật ký G11.
-6. **Sau khi đổi quyền**, phiên cũ không dùng được ở lần gọi API tiếp theo. Người được cấp quyền phải đăng nhập bằng email và mật khẩu. Người bị thu hồi quyền Phó Admin trở về vai trò `CUSTOMER`, đăng nhập lại bằng Google hoặc OTP và giữ tư cách hồ sơ cùng lịch sử cá nhân. Trình duyệt dừng polling và xóa dữ liệu riêng khi phát hiện thay đổi. Không cho tự thăng quyền hoặc xóa quyền Admin cuối cùng.
+6. **Sau khi đổi quyền**, phiên cũ không dùng được ở lần gọi API tiếp theo. Người được cấp quyền phải đăng nhập bằng email và mật khẩu. Người bị thu hồi quyền Phó Admin trở về vai trò `CUSTOMER`, đăng nhập lại bằng Google hoặc OTP và giữ lịch sử cá nhân. Trình duyệt dừng polling và xóa dữ liệu riêng khi phát hiện thay đổi. Không cho tự thăng quyền hoặc xóa quyền Admin cuối cùng.
 
 ### 5.b. Mua hàng từ lúc chọn đến lúc tải lại phiếu
 
@@ -461,7 +455,7 @@ Mô hình đích gồm 16 bảng nghiệp vụ sau hai đợt P0 và P1, ngoài 
 
 | Nhóm | Bảng dự kiến | Quan hệ và ràng buộc chính |
 |---|---|---|
-| Tài khoản | `roles`, `users` | Một vai trò gắn nhiều người. Mỗi người có một vai trò hiện hành, một tư cách hồ sơ và một ID Neon Auth duy nhất. Không dùng email nhập trong đơn để xác định người sở hữu. |
+| Tài khoản | `roles`, `users` | Một vai trò gắn nhiều người. Mỗi người có một vai trò hiện hành và một ID Neon Auth duy nhất. Không dùng email nhập trong đơn để xác định người sở hữu. |
 | Giới thiệu CLB | `members`, `achievements`, `settings` | Một thành viên có nhiều thành tích được sắp thứ tự. Hồ sơ thành viên độc lập tài khoản. Cấu hình dùng khóa duy nhất cho từng thông tin công bố. |
 | Danh mục | `categories`, `products`, `product_images` | Một danh mục có nhiều sản phẩm, mỗi sản phẩm có một ảnh chính và có thể mở rộng nhiều ảnh ở P2. Lưu giá nguyên theo đồng, phiên bản, trạng thái và khóa ảnh. |
 | Mua sắm cá nhân | `favorites`, `cart_items` | Cặp người dùng và sản phẩm là duy nhất trong từng bảng. Số lượng giỏ phải là số nguyên dương. |
@@ -475,12 +469,12 @@ Các mối quan hệ thiết yếu gồm `users → orders → order_items`, `us
 
 | Cột | Kiểu và giá trị ban đầu | Ràng buộc |
 |---|---|---|
-| `account_type` | `text NOT NULL DEFAULT 'CUSTOMER'` | `CHECK (account_type IN ('CUSTOMER', 'MEMBER'))`. Không dùng làm vai trò. |
-| `major` | `text`, cho phép `NULL` | Chuyên ngành bắt buộc với `MEMBER`. |
-| `student_id` | `text`, cho phép `NULL` | MSSV bắt buộc với `MEMBER`. Không đặt `UNIQUE`, không dùng làm khóa xác thực hoặc gộp tài khoản. |
+| `account_type` | `text NOT NULL DEFAULT 'CUSTOMER'` | `CHECK (account_type IN ('CUSTOMER', 'MEMBER'))`. Giữ nguyên migration. Người dùng mới nhận mặc định `CUSTOMER`. |
+| `major` | `text`, cho phép `NULL` | Cột dự phòng, P0 không thu thập hay trả qua API. |
+| `student_id` | `text`, cho phép `NULL` | Cột dự phòng, P0 không sử dụng. Không dùng MSSV để xác thực hoặc gộp tài khoản. |
 | `auth_version` | `integer NOT NULL DEFAULT 0` | Phiên bản xác thực do máy chủ quản lý. Tăng khi thay đổi quyền theo mục 6.3. |
 
-Giữ `full_name NOT NULL`. Với `account_type = 'MEMBER'`, ràng buộc `CHECK` buộc `btrim(full_name) <> ''`, `major IS NOT NULL AND btrim(major) <> ''` và `student_id IS NOT NULL AND btrim(student_id) <> ''`. API kiểm tra cả ba trường, loại tên tạm và ghi trọn hồ sơ cùng tư cách trong một giao dịch.
+Giữ `full_name NOT NULL`, 8 bảng và toàn bộ ràng buộc của migration 0001 trên Preview. Không xóa cột, sửa dữ liệu cũ hay rollback. P0 chỉ dùng `auth_version` trong các trường bổ sung để bảo vệ phiên. Thiết kế lưu đơn và quy trình xét duyệt A07 được xem xét riêng ở P2.
 
 Giữ nguyên **7 hồ sơ thử cũ trên Preview**, các ID liên kết, vai trò và dữ liệu sẵn có. Không tự xác minh, cấp quyền, xóa hoặc tạo lại tài khoản. Từ chối phiên chưa xác minh và phiên cũ thiếu bằng chứng hợp lệ. Khi đổi qua lại giữa Google và OTP, yêu cầu cùng một `neon_auth_id` và đúng một bản ghi `users`. Nếu email khớp nhưng ID khác, dừng để đối chiếu, không tự nối hồ sơ hoặc chuyển quyền theo email.
 
@@ -528,7 +522,7 @@ Giữ nguyên **7 hồ sơ thử cũ trên Preview**, các ID liên kết, vai t
 | Bằng chứng phiên P0 | Chỉ máy chủ giữ `AUTH_PROOF_SECRET`. Dùng khóa ký riêng biệt cho Preview và Production, không dùng lại hoặc suy ra từ `DATABASE_URL`, `DATABASE_URL_DIRECT` hay `NEON_AUTH_BASE_URL`. Ràng buộc chữ ký với đúng phiên Neon Auth, phương thức đăng nhập, ID người dùng và `auth_version` hiện hành. Thiếu khóa, thiếu bằng chứng, chữ ký sai hoặc bất kỳ giá trị nào không khớp đều phải từ chối. Không tự ký lại cho phiên cũ để khôi phục quyền. |
 | Cookie P0 | `__Host-btec-session` dùng `Path=/`, `HttpOnly`, `Secure`, `SameSite=Lax`, không đặt `Domain`. Với `CUSTOMER`, đặt `Max-Age` hoặc `Expires` để giữ đăng nhập khi mở lại trình duyệt theo hạn thực tế còn lại của phiên Neon Auth. Sau đăng xuất, hết hạn hoặc trên thiết bị mới, phải xác thực lại bằng Google hoặc OTP, chỉ nhập email là không đủ. Chỉ gia hạn khi Neon xác nhận hạn mới. Với `ADMIN` và `SUB_ADMIN`, dùng cookie theo phiên trình duyệt hoặc có hạn ngắn hơn. Không để cookie hay bằng chứng có hiệu lực quá hạn phiên Neon. |
 | Kiểm soát yêu cầu P0 | Mọi thao tác ghi từ giao diện phải kiểm tra `Origin` bằng `sameOrigin` và kiểm tra dữ liệu đầu vào. Với callback Google, kiểm tra giao dịch theo mục 5.a. Giới hạn tần suất đăng nhập, xác minh, biểu mẫu và tin nhắn bằng cơ chế dùng chung giữa các lần gọi Functions. |
-| Chống gửi OTP hàng loạt P0 | Áp dụng giới hạn Netlify riêng cho `POST /api/auth-otp-send` theo IP và tên miền, kết hợp hạn mức của Neon cho từng mục đích. Thử gửi lại, gửi dồn và phản hồi `429`, bảo đảm không làm gián đoạn xác minh hoặc đăng xuất. Chỉ đề xuất thêm bảng sau khi có bằng chứng hai lớp chưa đủ và trình chủ dự án duyệt riêng. |
+| Chống gửi OTP hàng loạt P0 | Dùng đúng hai quy tắc Netlify theo IP và tên miền. Gửi mã qua `POST /api/auth-otp-send` có hạn mức riêng 3 yêu cầu/60 giây. Xác minh mã, đăng nhập và đặt mật khẩu Ban Chủ nhiệm, bắt đầu và hoàn tất Google dùng chung 10 yêu cầu/60 giây. Kết hợp hạn mức Neon theo mục đích. Thử gửi lại, gửi dồn và phản hồi `429`, bảo đảm không làm gián đoạn xác minh hoặc đăng xuất. Chỉ đề xuất thêm bảng sau khi có bằng chứng hai lớp chưa đủ và trình chủ dự án duyệt riêng. |
 | Phản hồi và nhật ký P0 | Trước xác thực, dùng thông báo chung, không để lộ sự tồn tại, vai trò hoặc trạng thái mật khẩu qua nội dung hay mã phản hồi. Áp dụng cả khi dùng nhầm cổng, sai email, yêu cầu OTP hoặc đặt mật khẩu. Không ghi mật khẩu, OTP, cookie, mã xác minh Google, bằng chứng phiên hay bí mật vào log, báo cáo, kho mã hoặc gói giao diện. |
 | Khởi tạo Admin chính P0 | Chạy một lần phía máy chủ khi chưa có Admin. Dùng `INITIAL_ADMIN_EMAIL` đúng môi trường để tìm ứng viên. Yêu cầu email đã xác minh và chủ dự án đối chiếu độc lập đúng một ID Neon Auth với hồ sơ liên kết. Nếu thiếu, trùng, chưa đủ bằng chứng hoặc đã có Admin thì dừng mà không đổi quyền. Không cấp quyền chỉ dựa vào email, không in `setupCode`, không mở API tự nhận Admin. Gỡ biến sau khi xong. |
 | Chuyển quyền P0 | Cả `scripts/initial-admin.ts` khi cấp `ADMIN` và `changeDeputyRole` khi cấp hoặc thu hồi `SUB_ADMIN` phải cập nhật `role_code` và tăng `auth_version` thêm 1 trong cùng giao dịch nguyên tử. Khóa hoặc kiểm tra phiên bản khi ghi. Nếu thất bại, giữ nguyên cả hai. Từ chối mọi phiên cũ ngay yêu cầu kế tiếp, kể cả sau khi cấp rồi thu hồi về vai trò ban đầu. Không chuyển phiên Google hoặc OTP thành phiên quản trị. |
@@ -568,5 +562,5 @@ Tham khảo nguyên tắc [kiểm tra quyền trên từng yêu cầu](https://c
 | ✅ Đã chốt 2 | Nền tảng và GitHub | Netlify Free + Neon Free, ưu tiên Singapore. Đầu Phase 1 gỡ `origin` cũ ở máy, tạo `develop` và chờ chủ dự án thêm URL GitHub mới. Không push lên kho cũ. Dùng Deploy Preview để thử, chỉ gộp vào `main` khi chốt phát hành trong ngân sách 300 credits/tháng. |
 | ✅ Đã chốt 3 | Cập nhật Admin | P0 bỏ Neon Realtime Beta. Có **Làm mới** và polling 60 giây/lần khi tab quản trị hiển thị và có mạng. Tạm dừng khi ẩn hoặc mất mạng, đồng bộ ngay lúc quay lại. |
 | ✅ Đã chốt 4 | Sản phẩm và hồ sơ | Dùng mẫu trong dự án và ảnh `assets/`, nén WebP, cache theo phiên bản trên Neon Object Storage để tiết kiệm 5 GB egress/tháng. Admin chính bổ sung ảnh, thành tích và giá thật qua giao diện trước khi mở bán. |
-| ✅ Đã chốt 5 | Tài khoản và quyền | BFF kiểm tra email đã xác minh cho mọi phiên. Khách hàng và Thành viên cùng quyền `CUSTOMER`, dùng Google hoặc OTP. Ban Chủ nhiệm chỉ đăng nhập bằng mật khẩu, dùng OTP để đặt hoặc khôi phục mật khẩu từ P0. Khởi tạo Admin chính một lần sau đối chiếu độc lập. Chỉ Admin chính quản lý danh mục, hồ sơ công bố của CLB, liên hệ, quyền Phó Admin, xem danh sách khách, nhật ký và xóa phiếu. Khi đổi quyền, vô hiệu phiên cũ theo mục 6.3. |
+| ✅ Đã chốt 5 | Tài khoản và quyền | BFF kiểm tra email đã xác minh cho mọi phiên. Khách hàng có quyền `CUSTOMER`, dùng Google hoặc OTP. Đăng ký thành viên CLB có xét duyệt chỉ thuộc P2 nếu đủ tài nguyên miễn phí. Ban Chủ nhiệm chỉ đăng nhập bằng mật khẩu, dùng OTP để đặt hoặc khôi phục mật khẩu từ P0. Khởi tạo Admin chính một lần sau đối chiếu độc lập. Chỉ Admin chính quản lý danh mục, hồ sơ công bố của CLB, liên hệ, quyền Phó Admin, xem danh sách khách, nhật ký và xóa phiếu. Khi đổi quyền, vô hiệu phiên cũ theo mục 6.3. |
 | ✅ Đã chốt 6 | Dữ liệu và sao lưu | Tạo PostgreSQL sạch, không di chuyển dữ liệu từ `data/shop.sqlite`. Phase 4B chỉ mở rộng `users`, bảo toàn hồ sơ Preview theo mục 6.1. Thiết lập sao lưu định kỳ và diễn tập khôi phục theo mục 6.5. |

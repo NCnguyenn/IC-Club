@@ -17,7 +17,6 @@ type Transaction = {
   expires: number;
   challenge: string;
   target: string;
-  member: boolean;
 };
 
 function safeDestination(url: URL) {
@@ -73,7 +72,7 @@ async function begin(request: Request, url: URL, target: string) {
   }
   const transaction: Transaction = {
     state, origin: url.origin, expires: Date.now() + lifetime * 1000, challenge,
-    target, member: url.searchParams.get("accountType") === "MEMBER",
+    target,
   };
   const signed = seal("oauth", transaction);
   // Ngăn trình duyệt chuyển tiếp phần # của URL ban đầu sang Google.
@@ -92,14 +91,14 @@ function readTransaction(request: Request, url: URL) {
 }
 
 async function exchange(request: Request, query: URLSearchParams, transaction: Transaction) {
-  const { target, member, challenge } = transaction;
+  const { target, challenge } = transaction;
   const verifier = query.getAll("neon_auth_session_verifier");
   if (query.has("error") || verifier.length !== 1 || !verifier[0] || verifier[0].length > 1024 || /[\s\p{Cc}]/u.test(verifier[0])
     || await currentSession(request)) return failure(target);
   const upstream = await neonAuth(request).call("/get-session?neon_auth_session_verifier=" + encodeURIComponent(verifier[0]),
     undefined, undefined, { ...middleware, cookie: challenge });
   if (!upstream.ok) return failure(target);
-  const login = await finishLogin(request, upstream, "google", member);
+  const login = await finishLogin(request, upstream, "google");
   if (!login.ok) return failure(target, login.status === 403);
   const response = redirect(target);
   for (const cookie of login.headers.getSetCookie()) response.headers.append("set-cookie", cookie);
@@ -117,6 +116,7 @@ export async function googleLogin(request: Request) {
   let target = "/";
   try {
     if (url.pathname === "/api/auth-google") {
+      if (url.searchParams.has("accountType")) return new Response(null, { status: 400, headers });
       target = safeDestination(url);
       return await begin(request, url, target);
     }

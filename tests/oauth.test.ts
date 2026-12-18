@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import google, { config } from "../netlify/functions/auth-google";
+import google, { config } from "../netlify/functions/auth";
 
 const { call, currentSession, finishLogin } = vi.hoisted(() => ({
   call: vi.fn(), currentSession: vi.fn(), finishLogin: vi.fn(),
@@ -30,9 +30,9 @@ function provider(url = authorize, cookie = challenge) {
   });
 }
 
-async function begin(target = destination, type = "CUSTOMER", cookie = challenge) {
+async function begin(target = destination, cookie = challenge) {
   call.mockResolvedValueOnce(provider(authorize, cookie));
-  const params = new URLSearchParams({ tiep: target, accountType: type, callbackURL: "https://outside.test" });
+  const params = new URLSearchParams({ tiep: target, callbackURL: "https://outside.test" });
   const response = await google(new Request(start + "?" + params, { headers: { "sec-fetch-site": "same-origin" } }));
   expect(response.status).toBe(303);
   const body = call.mock.calls.at(-1)![1];
@@ -57,9 +57,15 @@ function expectClean(response: Response, location: string) {
 
 it("định tuyến Google và callback vào Function có giới hạn tần suất", () => {
   expect(config).toMatchObject({
-    path: ["/api/auth-google", "/api/auth-google/callback"],
+    path: ["/api/auth", "/api/auth-google", "/api/auth-google/callback"],
     rateLimit: { windowLimit: 10, windowSize: 60, aggregateBy: ["ip", "domain"] },
   });
+});
+
+it("không khởi tạo Google khi còn tham số chọn tư cách cũ", async () => {
+  const response = await google(new Request(start + "?accountType=MEMBER", { headers: { origin } }));
+  expect(response.status).toBe(400);
+  expect(call).not.toHaveBeenCalled();
 });
 
 it("chỉ khởi tạo bằng GET từ ứng dụng và khi chưa có phiên", async () => {
@@ -78,7 +84,7 @@ it("chỉ khởi tạo bằng GET từ ứng dụng và khi chưa có phiên", a
   expect(call).not.toHaveBeenCalled();
 });
 
-it("chỉ gửi nonce tới callback cố định, giữ đích và lựa chọn trong cookie bảo vệ", async () => {
+it("chỉ gửi nonce tới callback cố định, giữ đích trong cookie bảo vệ", async () => {
   const { response, body, callback, header } = await begin();
   expect(call.mock.calls[0][0]).toBe("/sign-in/social");
   expect(body).toMatchObject({ provider: "google", disableRedirect: true });
@@ -108,7 +114,7 @@ it("từ chối đích giả mạo, thiếu challenge và lỗi dịch vụ", as
 
 it.each(["challenge", "challange"])("đổi verifier bằng đúng cookie Neon session_%s", async key => {
   const token = challenge.replace("challenge", key);
-  const { callback, cookie } = await begin(destination, "MEMBER", token);
+  const { callback, cookie } = await begin(destination, token);
   const exchange = Response.json({ session: {}, user: {} });
   call.mockResolvedValueOnce(exchange);
   finishLogin.mockResolvedValueOnce(Response.json({ success: true }, { headers: { "set-cookie": session } }));
@@ -116,7 +122,7 @@ it.each(["challenge", "challange"])("đổi verifier bằng đúng cookie Neon s
     "neon_auth_session_verifier=one%2Btime&tiep=//outside.test&accountType=CUSTOMER");
   expect(call).toHaveBeenLastCalledWith("/get-session?neon_auth_session_verifier=one%2Btime", undefined, undefined,
     { cookie: token, "x-neon-auth-middleware": "true" });
-  expect(finishLogin).toHaveBeenCalledWith(expect.any(Request), exchange, "google", true);
+  expect(finishLogin).toHaveBeenCalledWith(expect.any(Request), exchange, "google");
   expectClean(response, destination);
   expect(response.headers.getSetCookie()).toContain(session);
 });
@@ -135,7 +141,7 @@ it("không chuyển hướng ngoài, tới API hoặc tới trang đăng nhập 
     call.mockResolvedValueOnce(Response.json({}));
     finishLogin.mockResolvedValueOnce(Response.json({ success: true }, { headers: { "set-cookie": session } }));
     expectClean(await complete(callback, cookie), "/");
-    expect(finishLogin).toHaveBeenLastCalledWith(expect.any(Request), expect.any(Response), "google", false);
+    expect(finishLogin).toHaveBeenLastCalledWith(expect.any(Request), expect.any(Response), "google");
   }
 });
 

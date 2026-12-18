@@ -20,11 +20,11 @@ async function checkWidths(page: Page) {
   }
 }
 
-test("A02 chọn tư cách, đổi lối đăng nhập bằng bàn phím và xóa mật khẩu cũ", async ({ page }) => {
-  const guest = page.getByRole("tab", { name: "Khách / Thành viên" });
+test("A02 đổi lối đăng nhập bằng bàn phím và xóa mật khẩu cũ", async ({ page }) => {
+  const guest = page.getByRole("tab", { name: "Khách hàng" });
   const staff = page.getByRole("tab", { name: "Ban Chủ nhiệm" });
   await expect(guest).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("radio", { name: "Khách hàng" })).toBeChecked();
+  await expect(page.getByRole("radio")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Về trang giới thiệu" })).toHaveAttribute("href", "/");
   await expect(page.locator('input[type="password"]')).toHaveCount(0);
   await checkWidths(page);
@@ -43,7 +43,7 @@ test("A02 chọn tư cách, đổi lối đăng nhập bằng bàn phím và xó
   await checkWidths(page);
 });
 
-test("A02 OTP giữ số 0 đầu, báo lỗi, gửi lại và đổi email không đổi tư cách", async ({ page }) => {
+test("A02 OTP giữ số 0 đầu, báo lỗi, gửi lại và đổi email", async ({ page }) => {
   const sends: unknown[] = [];
   const attempts: unknown[] = [];
   await page.route("**/api/auth-otp-send", route => {
@@ -54,7 +54,6 @@ test("A02 OTP giữ số 0 đầu, báo lỗi, gửi lại và đổi email khô
     attempts.push(route.request().postDataJSON());
     return route.fulfill({ status: 401, json: { error: "Không thể xác thực." } });
   });
-  await page.getByRole("radio", { name: "Thành viên CLB" }).check();
   await field(page, "Email").fill("sai@diachi");
   await button(page, "Gửi mã OTP").click();
   await expect(field(page, "Email")).toBeFocused();
@@ -73,7 +72,7 @@ test("A02 OTP giữ số 0 đầu, báo lỗi, gửi lại và đổi email khô
   await code.press("Enter");
   await expect(page.getByRole("alert")).toContainText("Mã không đúng hoặc đã hết hạn");
   await expect(code).toHaveAttribute("aria-invalid", "true");
-  expect(attempts).toEqual([{ action: "verify-otp", email, otp, accountType: "MEMBER" }]);
+  expect(attempts).toEqual([{ action: "verify-otp", email, otp }]);
   await checkWidths(page);
   await button(page, "Gửi lại mã").click();
   await expect(code).toHaveValue("");
@@ -82,7 +81,7 @@ test("A02 OTP giữ số 0 đầu, báo lỗi, gửi lại và đổi email khô
   expect(sends).toEqual(Array(2).fill({ email, purpose: "sign-in" }));
   await button(page, "Đổi email").click();
   await expect(field(page, "Email")).toBeFocused();
-  await expect(page.getByRole("radio", { name: "Thành viên CLB" })).toBeChecked();
+  await expect(page.getByRole("radio")).toHaveCount(0);
   await expect(page).toHaveURL("/dang-nhap");
 });
 
@@ -117,7 +116,7 @@ test("A02 đổi email trong lúc xác minh hủy đăng nhập và xóa mã cũ
   const pending = page.waitForRequest("**/api/auth");
   await button(page, "Xác minh").click();
   const request = await pending;
-  expect(request.postDataJSON()).toEqual({ action: "verify-otp", email, otp, accountType: "CUSTOMER" });
+  expect(request.postDataJSON()).toEqual({ action: "verify-otp", email, otp });
   const cancelled = page.waitForEvent("requestfailed", r => r === request);
   await button(page, "Đổi email").click();
   await cancelled;

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { api, googleUrl, type AccountInfo, type Credentials } from "../auth/client";
+import { api, googleUrl, type Credentials } from "../auth/client";
 import { StaffPassword } from "./StaffPassword";
 
 type LoginProps = {
@@ -10,32 +10,17 @@ type LoginProps = {
 
 type Step = "guest" | "verify" | "staff" | "request" | "reset";
 type Field = "email" | "otp" | "password" | "confirm";
-type AccountType = AccountInfo["accountType"];
-const tabs = { guest: "Khách / Thành viên", staff: "Ban Chủ nhiệm" };
+const tabs = { guest: "Khách hàng", staff: "Ban Chủ nhiệm" };
 const actions = {
   guest: "Gửi mã OTP", verify: "Xác minh", staff: "Đăng nhập", request: "Gửi mã OTP", reset: "Lưu mật khẩu",
 };
 const textButton = "mx-auto flex min-h-11 items-center justify-center gap-2 text-center font-medium underline underline-offset-4 hover:text-burnt";
 
-function GuestOptions({ accountType, onChange, busy }: {
-  accountType: AccountType;
-  onChange: (value: AccountType) => void;
-  busy: boolean;
-}) {
+function GuestOptions({ busy }: { busy: boolean }) {
   return (
     <>
-      <fieldset className="grid grid-cols-2 gap-2 sm:gap-3">
-        <legend className="sr-only">Tư cách đăng nhập</legend>
-        {(["CUSTOMER", "MEMBER"] as const).map(type => (
-          <label key={type} className="flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border border-muted/60 bg-surface p-2 text-sm leading-tight font-bold has-checked:border-accent has-checked:bg-accent/15 min-[360px]:p-3 min-[360px]:text-base">
-            <input type="radio" className="size-5 shrink-0 accent-burnt" name="accountType" value={type}
-              checked={accountType === type} onChange={() => onChange(type)} />
-            {type === "CUSTOMER" ? "Khách hàng" : "Thành viên CLB"}
-          </label>
-        ))}
-      </fieldset>
       <a className="flex min-h-13 items-center justify-center gap-3 rounded-lg border border-ink bg-white text-lg font-bold hover:bg-surface"
-        href={busy ? undefined : googleUrl(accountType)} aria-disabled={busy}>
+        href={busy ? undefined : googleUrl()} aria-disabled={busy}>
         <svg className="size-6 stroke-none" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="#4285f4" d="M22.6 12.25q0-1.05-.2-2H12v4.1h5.95a5 5 0 0 1-2.2 3.3l3.45 2.7c2.1-1.95 3.4-4.8 3.4-8.1" />
           <path fill="#34a853" d="M12 23q4.4 0 7.2-2.65l-3.45-2.7a6.7 6.7 0 0 1-10-3.55l-3.6 2.75A11 11 0 0 0 12 23" />
@@ -53,7 +38,6 @@ function GuestOptions({ accountType, onChange, busy }: {
 
 export function Login({ message, onSubmit }: LoginProps) {
   const [step, setStep] = useState<Step>("guest");
-  const [accountType, setAccountType] = useState<AccountType>("CUSTOMER");
   const [email, setEmail] = useState("");
   const [error, setError] = useState<{ field?: Field; text: string }>();
   const [notice, setNotice] = useState(message);
@@ -126,7 +110,7 @@ export function Login({ message, onSubmit }: LoginProps) {
       } else if (step === "staff") {
         await onSubmit({ action: "staff-login", email, password }, signal);
       } else {
-        await onSubmit({ action: "verify-otp", email, otp, accountType }, signal);
+        await onSubmit({ action: "verify-otp", email, otp }, signal);
       }
     } catch (reason) {
       if (signal.aborted) return;
@@ -171,7 +155,7 @@ export function Login({ message, onSubmit }: LoginProps) {
           onInput={() => setError(undefined)}
           onSubmit={event => { event.preventDefault(); void submit(new FormData(event.currentTarget)); }}>
           <fieldset disabled={!!busy} className="mt-5 min-w-0 space-y-4">
-            {step === "guest" && <GuestOptions accountType={accountType} onChange={setAccountType} busy={!!busy} />}
+            {step === "guest" && <GuestOptions busy={!!busy} />}
             {entry || step === "request" ? (
               <div>
                 <label className="mb-1.5 block font-bold" htmlFor="email">Email</label>

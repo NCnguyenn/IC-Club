@@ -20,8 +20,8 @@ function destination() {
   return hash ? next.split("#")[0] + hash : next;
 }
 
-export function googleUrl(accountType: AccountInfo["accountType"]) {
-  const params = new URLSearchParams({ tiep: destination(), accountType });
+export function googleUrl() {
+  const params = new URLSearchParams({ tiep: destination() });
   return "/api/auth-google?" + params;
 }
 
@@ -49,16 +49,12 @@ export type AccountInfo = {
   email: string;
   role: "CUSTOMER" | "ADMIN" | "SUB_ADMIN";
   emailVerified: boolean;
-  accountType: "MEMBER" | "CUSTOMER";
-  major: string | null;
-  studentId: string | null;
 };
 
 export type Credentials =
-  | { action: "verify-otp"; email: string; otp: string; accountType: AccountInfo["accountType"] }
+  | { action: "verify-otp"; email: string; otp: string }
   | { action: "staff-login"; email: string; password: string };
 
-export type MemberChanges = { fullName: string; major: string; studentId: string } | { skip: true };
 type ApiPath = "/api/auth" | "/api/auth-otp-send" | "/api/me";
 
 function request(path: ApiPath | `/api/admin-customers?${string}`, signal: AbortSignal, options?: RequestInit) {
@@ -94,6 +90,5 @@ export async function api(path: ApiPath, signal: AbortSignal, options?: RequestI
   }
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || "Chưa thể thực hiện yêu cầu. Vui lòng thử lại.");
-  if (path === "/api/me" && !options) return { ...data, profileTag: response.headers.get("etag") };
   return data;
 }

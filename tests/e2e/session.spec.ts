@@ -2,7 +2,7 @@ import { test, expect, type Page, type Route } from "@playwright/test";
 
 const local = "http://localhost:5173";
 const destination = "/theo-doi-yeu-cau.html?nguon=a#ma=abc";
-const profile = { id: "a", fullName: "Khách thử A", role: "CUSTOMER", email: "a@example.test", emailVerified: true, accountType: "CUSTOMER" };
+const profile = { id: "a", fullName: "Khách thử A", role: "CUSTOMER", email: "a@example.test", emailVerified: true };
 
 test("Vite chuyển đúng API cục bộ, Guest không nhận HTML hoặc dữ liệu riêng", async ({ request }) => {
   const guest = await request.get("/api/me");
@@ -25,11 +25,10 @@ test("Google giữ đích trong cùng ứng dụng, lỗi callback được xóa
   await page.goto("/dang-nhap?loi=google&tiep=" + encodeURIComponent(destination));
   await expect(page.getByRole("alert")).toContainText("Google");
   await expect(page).toHaveURL(local + "/dang-nhap?tiep=%2Ftheo-doi-yeu-cau.html%3Fnguon%3Da#ma=abc");
-  await page.getByRole("radio", { name: "Thành viên CLB" }).check();
   const link = await page.getByRole("link", { name: /Google/ }).getAttribute("href");
   const url = new URL(link!, local);
   expect(url.origin + url.pathname).toBe(local + "/api/auth-google");
-  expect(url.searchParams.get("accountType")).toBe("MEMBER");
+  expect(url.searchParams.has("accountType")).toBe(false);
   expect(url.searchParams.get("tiep")).toBe(destination);
 });
 
@@ -66,6 +65,7 @@ test("giữ liên kết nội bộ, đăng xuất hai tab và chặn dữ liệu
   await submitLogin(page);
   await expect(page).toHaveURL(local + destination);
   await expect(page.getByText(profile.fullName)).toBeVisible();
+  await expect(page.locator("body")).not.toContainText(/Tư cách|Thành viên|MSSV|Chuyên ngành/);
   await expect(page.getByText("Yêu cầu của tôi")).toBeVisible();
   const second = await context.newPage();
   await second.goto(local + "/tai-khoan");

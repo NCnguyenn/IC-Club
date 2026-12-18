@@ -96,7 +96,7 @@ function readCookie(response: Response) {
   return response.headers.get("set-cookie")?.split(";")[0] ?? "";
 }
 function signed(exp = Date.now()+60000, uid: string = randomUUID(), method: "password"|"otp" = "otp") {
-  return sessionCookie({ token:"opaque%2Bsigned", uid, method, version:0, exp, member:false }).split(";")[0];
+  return sessionCookie({ token:"opaque%2Bsigned", uid, method, version:0, exp }).split(";")[0];
 }
 
 describe("4B.3 — hợp đồng xác thực", () => {
@@ -110,11 +110,11 @@ describe("4B.3 — hợp đồng xác thực", () => {
     expect(remote).not.toHaveBeenCalled();
   });
   it("tách hạn mức gửi khỏi đăng nhập, kiểm tra JSON và Origin", async () => {
-    expect(config).toMatchObject({ path: "/api/auth", rateLimit: { windowLimit: 10, windowSize: 60 } });
+    expect(config).toMatchObject({ path: ["/api/auth", "/api/auth-google", "/api/auth-google/callback"], rateLimit: { windowLimit: 10, windowSize: 60 } });
     expect(sendConfig).toMatchObject({ path: "/api/auth-otp-send",
       rateLimit: { windowLimit: 3, windowSize: 60, aggregateBy: ["ip", "domain"] } });
-    for (const handler of [auth, send, me]) {
-      const method = handler === me ? "PATCH" : "POST";
+    for (const handler of [auth, send]) {
+      const method = "POST";
       const path = handler === send ? sendConfig.path : undefined;
       for (const ref of ["https://other.test", "", "null"]) {
         expect((await handler(request(method, {}, "", ref, path))).status).toBe(403);
@@ -265,7 +265,9 @@ describe("4B.3 — bằng chứng phiên", () => {
       createdAt: new Date("2026-08-01T01:02:03Z") });
     remote.mockResolvedValueOnce(Response.json(identity));
     const response = await me(request("GET", undefined, readCookie(r)));
-    expect(Object.keys(await response.json()).sort()).toEqual(["expiresAt", "needsMemberProfile", "user"]);
+    const snapshot = await response.json();
+    expect(Object.keys(snapshot).sort()).toEqual(["expiresAt", "user"]);
+    expect(Object.keys(snapshot.user).sort()).toEqual(["email", "emailVerified", "fullName", "id", "role"]);
   });
   it("tạo đồng thời một hồ sơ, trùng email khác UUID không tự liên kết", async () => {
     const identity = session(randomUUID(), true);
@@ -328,63 +330,23 @@ describe("4B.3 — bằng chứng phiên", () => {
   });
 });
 
-describe("4B.3 — thành viên", () => {
-  it("hoàn tất trên cùng hồ sơ, giữ MEMBER khi chọn khách, không lộ dữ liệu khác", async () => {
-    const id = randomUUID();
-    const identity = session(id,true);
-    remote.mockImplementation(async () => Response.json(identity));
-    const login = await finishLogin(request(), loginResponse(identity), "google", true);
-    const raw = readCookie(login);
-    const original = await me(request("GET", undefined, raw));
-    expect((await original.json()).needsMemberProfile).toBe(true);
-    const info = { fullName:"Tên thành viên", major:"Điện tử", studentId:"0012A" };
-    const patch = request("PATCH", info, raw);
-    patch.headers.set("if-match", original.headers.get("etag")!);
-    const updated = await me(patch);
-    expect(updated.status).toBe(200);
-    const again = await finishLogin(request(), loginResponse(identity), "otp");
-    const data = await (await me(request("GET", undefined, readCookie(again)))).json();
-    expect(data.user).toMatchObject({ ...info, role:"CUSTOMER", accountType:"MEMBER" });
-    expect(data.needsMemberProfile).toBe(false);
-    expect(await db.select().from(schema.users)).toHaveLength(1);
+describe("P0 — chỉ một nhóm khách hàng", () => {
+  it.each(["CUSTOMER", "MEMBER"])("không nhận accountType %s qua OTP", async accountType => {
+    expect((await auth(request("POST", { ...verify, accountType }))).status).toBe(400);
+    expect(remote).not.toHaveBeenCalled();
   });
-  it("chống ghi đè hồ sơ từ bản đọc cũ và chặn thiếu phiên bản", async () => {
+
+  it("từ chối cập nhật hồ sơ qua PATCH, kể cả với phiên hợp lệ", async () => {
     const person = session(randomUUID(), true);
     remote.mockImplementation(async () => Response.json(person));
     const raw = readCookie(await finishLogin(request(), loginResponse(person), "otp"));
-    const original = await me(request("GET", undefined, raw));
-    const info = { fullName: "Tên thử", major: "Điện tử", studentId: "001A" };
-    expect((await me(request("PATCH", info, raw))).status).toBe(428);
-    const patch = (major: string) => {
-      const r = request("PATCH", { ...info, major }, raw);
-      r.headers.set("if-match", original.headers.get("etag")!);
-      return me(r);
-    };
-    expect((await patch("Vi mạch")).status).toBe(200);
-    expect((await patch("Dữ liệu cũ")).status).toBe(412);
-    const fresh = await me(request("GET", undefined, raw));
-    expect(fresh.headers.get("etag")).not.toBe(original.headers.get("etag"));
-    expect((await fresh.json()).user.major).toBe("Vi mạch");
-  });
-  it("bỏ qua không lưu bản nháp, xóa ý định trong cookie", async () => {
-    const identity = session(randomUUID(), true);
-    remote.mockImplementation(async () => Response.json(identity));
-    const raw = readCookie(await finishLogin(request(), loginResponse(identity), "otp", true));
-    const skip = await me(request("PATCH", { skip:true }, raw));
-    const result = await (await me(request("GET", undefined, readCookie(skip)))).json();
-    expect(result.needsMemberProfile).toBe(false);
-    expect(result.user.accountType).toBe("CUSTOMER");
-    expect(result.user.major).toBeNull();
-  });
-  it("chặn giả mạo chủ, role, trường rỗng hoặc quá dài", async () => {
-    const identity = session(randomUUID(),true);
-    remote.mockImplementation(async () => Response.json(identity));
-    const raw = readCookie(await finishLogin(request(), loginResponse(identity), "otp"));
-    const entry = {fullName:"Tên mẫu", major:"CNTT", studentId:"0123"};
-    for (const patch of [{id:randomUUID()}, {role:"ADMIN"}, {studentId: " "}, {major:" "}, {fullName:"Khách hàng"}, {major:"x".repeat(300)}]) {
-      expect((await me(request("PATCH", {...entry,...patch}, raw))).status).toBe(400);
-    }
-    expect((await me(request("PATCH", entry))).status).toBe(401);
+    const r = await me(request("PATCH", { fullName: "QA", major: "Điện tử", studentId: "001" }, raw));
+    expect(r.status).toBe(405);
+    expect(r.headers.get("allow")).toBe("GET, DELETE");
+    expect((await db.select().from(schema.users))[0]).toMatchObject({
+      accountType: "CUSTOMER", major: null, studentId: null, roleCode: "CUSTOMER",
+    });
+    expect((await me(request("DELETE", undefined, raw, "https://other.test"))).status).toBe(403);
   });
 });
 
@@ -453,13 +415,13 @@ describe("4B.3 — chống lẫn phiên, đổi quyền và rò rỉ tài khoả
     expect(r.status).toBe(200);
     expect(remote.mock.calls[0]?.[0]).toBe(upstream + "/sign-out");
   });
-  it("không mất phiên xoay khi sửa hồ sơ sai", async () => {
+  it("không mất phiên xoay khi đọc tài khoản", async () => {
     const id = randomUUID();
     const identity = session(id,true);
     await db.insert(schema.users).values({neonAuthId:id,fullName:"A",email:identity.user.email,emailVerified:true});
     remote.mockResolvedValueOnce(Response.json(identity,{headers:{"set-cookie":neonCookie}}));
-    const r = await me(request("PATCH", {}, signed(undefined,id)));
-    expect(r.status).toBe(400);
+    const r = await me(request("GET", undefined, signed(undefined,id)));
+    expect(r.status).toBe(200);
     expect(r.headers.has("set-cookie")).toBe(true);
   });
 });

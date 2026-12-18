@@ -289,7 +289,7 @@ describe("Phase 4B.2 — Tư cách và phiên bản xác thực của users", ()
     }
   });
 
-  it("mặc định là Khách hàng trên DB mới, giữ số 0 đầu và chấp nhận MSSV trùng khi thành Thành viên", async () => {
+  it("tài khoản mới luôn mặc định là Khách hàng", async () => {
     const { client, db } = await createMigratedTestDb();
     try {
       await db.insert(schema.roles).values({ code: "CUSTOMER", name: "Khách" });
@@ -298,16 +298,12 @@ describe("Phase 4B.2 — Tư cách và phiên bản xác thực của users", ()
       }))).returning();
       const defaults = { accountType: "CUSTOMER", major: null, studentId: null, authVersion: 0 };
       expect(customers).toMatchObject([defaults, defaults]);
-
-      const profile = { accountType: "MEMBER", major: "Vi mạch", studentId: "00123" } as const;
-      const members = await db.update(schema.users).set(profile).returning();
-      expect(members).toMatchObject([profile, profile]);
     } finally {
       await client.close();
     }
   });
 
-  it("từ chối tư cách, phiên bản không hợp lệ và từng trường Thành viên thiếu hoặc trắng", async () => {
+  it("giữ ràng buộc dữ liệu cũ và từ chối phiên bản âm", async () => {
     const { client } = await createMigratedTestDb();
     try {
       await client.exec(`
@@ -319,16 +315,6 @@ describe("Phase 4B.2 — Tư cách và phiên bản xác thực của users", ()
       }
       await expect(client.query("UPDATE users SET account_type = 'ADMIN'")).rejects.toMatchObject({ code: "23514" });
       await expect(client.query("UPDATE users SET auth_version = -1")).rejects.toMatchObject({ code: "23514" });
-
-      const fields = ["Họ tên", "Vi mạch", "00123"];
-      for (const position of fields.keys()) {
-        for (const value of [null, "", "   ", " \t\n "]) {
-          await expect(client.query(
-            "UPDATE users SET account_type = 'MEMBER', full_name = $1, major = $2, student_id = $3",
-            fields.map((field, i) => i === position ? value : field),
-          )).rejects.toMatchObject({ code: position === 0 && value === null ? "23502" : "23514" });
-        }
-      }
     } finally {
       await client.close();
     }

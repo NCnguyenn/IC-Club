@@ -89,6 +89,16 @@ describe("Phase 1 — Giao diện vào dành cho Guest", () => {
 });
 
 describe("Phase 1 — Cấu hình triển khai và bản dựng dist/", () => {
+  it("Netlify Free chỉ có hai quy tắc theo IP và tên miền", async () => {
+    const functions = import.meta.glob<{ config?: { rateLimit?: unknown } }>("../netlify/functions/*.ts");
+    const limited = [];
+    for (const [file, load] of Object.entries(functions)) {
+      if ((await load()).config?.rateLimit) limited.push(file.split("/").pop());
+    }
+    expect(limited.sort()).toEqual(["auth-otp-send.ts", "auth.ts"]);
+    expect(readFileSync(join(rootDir, "netlify.toml"), "utf8")).not.toMatch(/rate_limit/i);
+  });
+
   it("cấu hình netlify.toml xuất bản dist và định tuyến /api/* trước fallback SPA", () => {
     const toml = readFileSync(join(rootDir, "netlify.toml"), "utf8");
     const apiIndex = toml.indexOf('from = "/api/*"');

@@ -1,29 +1,31 @@
+import { googleLogin } from "../../server/auth/oauth";
 import { badInput, denied, hasStaffPassword, invalidateStaffSessions, lookupAccount, readAuth } from "../../server/auth/otp";
 import { finishLogin, neonAuth } from "../../server/auth/session";
 import { json } from "../../server/http";
 
 export const config = {
-  path: "/api/auth",
+  path: ["/api/auth", "/api/auth-google", "/api/auth-google/callback"],
   rateLimit: { windowLimit: 10, windowSize: 60, aggregateBy: ["ip", "domain"] },
 };
 
 export default async function handle(request: Request) {
   try {
-    const input = await readAuth(request, config.path);
+    const path = new URL(request.url).pathname;
+    if (path === "/api/auth-google" || path === "/api/auth-google/callback") return await googleLogin(request);
+    const input = await readAuth(request, config.path[0]);
     if (input instanceof Response) return input;
     const { data, email } = input;
-    const { action, password, otp, accountType } = data;
+    const { action, password, otp } = data;
     const validOtp = typeof otp === "string" && /^[0-9]{6}$/.test(otp);
     const only = (...keys: string[]) => Object.keys(data).every(key => ["action", "email", ...keys].includes(key));
     const provider = neonAuth(request);
     if (action === "verify-otp") {
-      if (!validOtp || !only("otp", "accountType") ||
-        (accountType !== undefined && accountType !== "CUSTOMER" && accountType !== "MEMBER")) return badInput();
+      if (!validOtp || !only("otp")) return badInput();
       const { customer, uid, version } = await lookupAccount(email);
       if (!customer) return denied();
       const result = await provider.call("/sign-in/email-otp", { email, otp }).catch(() => null);
       if (!result?.ok) return denied();
-      const login = await finishLogin(request, result, "otp", accountType === "MEMBER", { email, uid, version });
+      const login = await finishLogin(request, result, "otp", { email, uid, version });
       return login.status === 401 || login.status === 403 ? denied() : login;
     }
 
@@ -41,7 +43,7 @@ export default async function handle(request: Request) {
     if (!await hasStaffPassword(staff.uid, staff.version)) return denied();
     const result = await provider.call("/sign-in/email", { email, password, rememberMe: false }).catch(() => null);
     if (!result?.ok) return denied();
-    const login = await finishLogin(request, result, "password", false, { email, uid: staff.uid, version: staff.version });
+    const login = await finishLogin(request, result, "password", { email, uid: staff.uid, version: staff.version });
     return login.status === 401 || login.status === 403 ? denied() : login;
   } catch {
     return json({ error: "Không thể xác thực. Vui lòng thử lại." }, 503);

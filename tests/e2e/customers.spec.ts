@@ -3,7 +3,7 @@ import { expect, test, type Page, type Route } from "@playwright/test";
 const path = "/admin/khach-hang";
 const first = "?page=1&pageSize=10";
 const customer = {
-  fullName: "Nguyễn Như Ý", accountType: "CUSTOMER",
+  fullName: "Nguyễn Như Ý",
   email: "nguyen.nhu.y.dia.chi.email.thu.nghiem.dai@example.test",
   createdAt: "2026-12-16T18:05:00.000Z",
 };
@@ -20,14 +20,14 @@ async function mockApi(page: Page, role: "ADMIN" | "SUB_ADMIN" | "CUSTOMER" | nu
       }
       state.checks++;
       if (!state.role) return route.fulfill({ status: 401, json: {} });
-      const user = { id: "a", fullName: "Người thử", email: "a@example.test", role: state.role, emailVerified: true, accountType: "CUSTOMER" };
+      const user = { id: "a", fullName: "Người thử", email: "a@example.test", role: state.role, emailVerified: true };
       return route.fulfill({ json: { user, expiresAt: new Date(Date.now() + 3600000).toISOString() } });
     }
     if (url.pathname !== "/api/admin-customers" || request.method() !== "GET") return route.abort();
     state.reads.push(url.search);
     const index = Number(url.searchParams.get("page"));
     const customers = index === 1 ? Array.from({ length: 10 }, (_, i) => i === 0 ? customer :
-      { ...customer, accountType: "MEMBER", major: "Điện tử", studentId: "000" + i, fullName: "Người " + i, email: i + "@example.test" }) :
+      { ...customer, fullName: "Người " + i, email: i + "@example.test" }) :
       state.total > 10 ? [{ ...customer, fullName: "Khách cuối", email: "last@example.test" }] : [];
     return route.fulfill({ json: { customers, page: index, pageSize: 10, total: state.total } });
   });
@@ -70,7 +70,7 @@ for (const role of ["SUB_ADMIN", "CUSTOMER"] as const) {
   });
 }
 
-test("Admin xem đúng tư cách, MSSV, giờ Việt Nam và chuyển trang trên các cỡ màn hình", async ({ page }) => {
+test("Admin xem ba cột, giờ Việt Nam và chuyển trang trên các cỡ màn hình", async ({ page }) => {
   const state = await mockApi(page, "ADMIN");
   await page.goto("/tai-khoan");
   await page.getByRole("link", { name: "Danh sách khách hàng" }).click();
@@ -78,14 +78,8 @@ test("Admin xem đúng tư cách, MSSV, giờ Việt Nam và chuyển trang trê
   await expect(page.getByText(customer.email)).toBeVisible();
   await expect(page.getByText(customer.fullName)).toBeVisible();
   await expect(page.getByText("17/12/2026").first()).toBeVisible();
-  await expect(page.getByRole("columnheader")).toHaveCount(4);
-  const guest = page.getByRole("row").filter({ hasText: customer.fullName });
-  await expect(guest).toContainText("Khách hàng");
-  await expect(guest).not.toContainText("MSSV");
-  const member = page.getByRole("row").filter({ hasText: "Người 1" });
-  await expect(member).toContainText("Thành viên CLB");
-  await expect(member).toContainText("Điện tử");
-  await expect(member).toContainText("0001");
+  await expect(page.getByRole("columnheader")).toHaveCount(3);
+  await expect(page.getByRole("table")).not.toContainText(/Tư cách|Thành viên|MSSV|Chuyên ngành/);
   await expect(page.getByText("11 khách hàng")).toBeVisible();
   for (const width of [320, 390, 768, 1366]) {
     await page.setViewportSize({ width, height: 800 });

@@ -44,7 +44,7 @@ function settings(who = admin) {
 function request(who?: Actor, query = "", body?: unknown, source = origin, postPath = "/api/admin-roles") {
   const write = body !== undefined;
   const cookie = who ? sessionCookie({
-    token: who.neonAuthId, uid: who.neonAuthId, exp: Date.now() + 60000, member: false,
+    token: who.neonAuthId, uid: who.neonAuthId, exp: Date.now() + 60000,
     version: who.version ?? 0, method: who.method ?? (who === admin || who === deputy ? "password" : "otp"),
   }).split(";")[0] : "";
   return new Request(origin + (write ? postPath : "/api/admin-customers") + query, {
@@ -292,7 +292,7 @@ describe("API danh sách khách và quyền Phó Admin", () => {
       req.headers.set("If-None-Match", tag!);
       return customers(req);
     };
-    let tag = (await customers(request(admin))).headers.get("etag");
+    const tag = (await customers(request(admin))).headers.get("etag");
     expect(tag).toBeTruthy();
     const same = await get(admin);
     expect(same.status).toBe(304);
@@ -302,16 +302,12 @@ describe("API danh sách khách và quyền Phó Admin", () => {
     expect(same.headers.get("referrer-policy")).toBe("same-origin");
     expect(same.headers.get("etag")).toBe(tag);
     expect((await get(deputy)).status).toBe(403);
-    for (const patch of [
-      { fullName: "Đổi tên" }, { accountType: "MEMBER", major: "Vi mạch", studentId: "000123" },
-      { major: "Điện tử" }, { studentId: "000124" },
-    ] as const) {
-      await db.update(schema.users).set(patch).where(eq(schema.users.id, first.id));
-      const changed = await get(admin);
-      expect(changed.status).toBe(200);
-      expect(changed.headers.get("etag")).not.toBe(tag);
-      tag = changed.headers.get("etag");
-    }
+    await db.update(schema.users).set({ major: "Ẩn", studentId: "Ẩn" }).where(eq(schema.users.id, first.id));
+    expect((await get(admin)).status).toBe(304);
+    await db.update(schema.users).set({ fullName: "Đổi tên" }).where(eq(schema.users.id, first.id));
+    const changed = await get(admin);
+    expect(changed.status).toBe(200);
+    expect(changed.headers.get("etag")).not.toBe(tag);
   });
   it("không cho phiên đang hoạt động đăng nhập chồng tài khoản", async () => {
     for (const actor of [first, deputy, admin]) {
@@ -341,10 +337,8 @@ describe("API danh sách khách và quyền Phó Admin", () => {
     if (!who) expect(provider).not.toHaveBeenCalled();
     expect((await admins())).toEqual([{ id: admin.id }]);
   });
-  it("chỉ ADMIN đọc khách theo trang, chỉ trả chuyên ngành và MSSV cho Thành viên", async () => {
-    const member = { accountType: "MEMBER", major: "Vi mạch", studentId: "000123" } as const;
+  it("chỉ ADMIN đọc khách theo trang, chỉ trả ba trường được phép", async () => {
     await db.update(schema.users).set({ major: "Ẩn", studentId: "Ẩn" }).where(eq(schema.users.id, second.id));
-    await db.update(schema.users).set(member).where(eq(schema.users.id, first.id));
     for (const [index, p] of [second, first].entries()) {
       const result = await customers(request(admin, "?page=" + (index + 1) + "&pageSize=1"));
       expect(result.status).toBe(200);
@@ -352,7 +346,6 @@ describe("API danh sách khách và quyền Phó Admin", () => {
       expect(await result.json()).toEqual({
         customers: [{
           fullName: p.fullName, email: p.email, createdAt: p.createdAt.toISOString(),
-          ...(p === first ? member : { accountType: "CUSTOMER" }),
         }],
         total: 2, page: index + 1, pageSize: 1,
       });
@@ -402,9 +395,8 @@ describe("API danh sách khách và quyền Phó Admin", () => {
     expect((await roles(request(admin, "", { ...grant, action: "revoke", userId: second.id }))).status).toBe(403);
     expect(await admins()).toHaveLength(2);
   });
-  it("cấp, thu hồi rồi cấp lại luôn chặn phiên cũ và giữ hồ sơ Thành viên", async () => {
-    const profile = { accountType: "MEMBER", major: "Điện tử", studentId: "000123" } as const;
-    await db.update(schema.users).set(profile).where(eq(schema.users.id, first.id));
+  it("cấp, thu hồi rồi cấp lại luôn chặn phiên cũ và giữ nguyên tài khoản", async () => {
+    const profile = { fullName: first.fullName, email: first.email };
     const old = request(first);
     expect((await me(old)).status).toBe(200);
     expect((await roles(request(admin, "", grant))).status).toBe(200);
