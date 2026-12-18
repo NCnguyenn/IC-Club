@@ -1,7 +1,8 @@
 # Kế hoạch triển khai website BTEC IC Club Cần Thơ
 
-**Căn cứ duy nhất về phạm vi** — [Đặc tả sản phẩm hoàn thiện · Bản 1.0 (Đã chốt)](../MO_TA_SAN_PHAM_HOAN_THIEN.md).  
-**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Đang triển khai **Phase 4**.
+**Căn cứ duy nhất về phạm vi** — [Đặc tả sản phẩm hoàn thiện · Bản 1.1 (Đã chốt)](../MO_TA_SAN_PHAM_HOAN_THIEN.md).
+
+**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Phase 4 đang chờ nghiệm thu theo quy tắc mới. Chủ dự án đã duyệt chèn [Phase 4B](#phase-4b) ngày 2026-12-18. Hiện chỉ thực hiện **4B.1**.
 
 ## Bảng tổng hợp tiến độ các Phase
 
@@ -14,8 +15,9 @@
 | [Phase 1](#phase-1) | Kho GitHub mới, nhánh `develop` và bộ khung | A01, B01 | Hoàn thành | Đã duyệt (2026-12-17) |
 | [Phase 2](#phase-2) | Deploy Preview và PostgreSQL sạch | A02, B01, B02, C01 | Hoàn thành | Đã duyệt (2026-12-17) |
 | [Phase 3](#phase-3) | Đăng ký, đăng nhập và phiên cá nhân | A01, A02, A03 | Hoàn thành | Đã duyệt (2026-12-17) |
-| [Phase 4](#phase-4) | Admin đầu tiên, phân quyền và danh sách khách | A03, G05 | Đang triển khai | Chưa duyệt |
-| [Phase 5](#phase-5) | Trang chủ, hồ sơ CLB và giao diện chung | B01, B02, B03 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 4](#phase-4) | Admin đầu tiên, phân quyền và danh sách khách | A03, G05 | Chờ nghiệm thu tại 4B.5 | Chưa duyệt |
+| [Phase 4B](#phase-4b) | Trang giới thiệu công khai và xác thực hai nhóm | A01–A05, B01, G05 | Đang thực hiện 4B.1 | Đã duyệt kế hoạch, chưa nghiệm thu |
+| [Phase 5](#phase-5) | Trang chủ nội bộ, hồ sơ CLB và giao diện chung | B01, B02, B03 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 6](#phase-6) | Cửa hàng, tìm kiếm và chi tiết sản phẩm | C01, C02 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 7](#phase-7) | Thêm, sửa, đổi giá và ẩn sản phẩm | G02, C01, C02 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 8](#phase-8) | Giỏ hàng, yêu thích và cách ly tài khoản | A03, C03, C04, C05, D01 | Chưa bắt đầu | Chưa duyệt |
@@ -24,7 +26,7 @@
 | [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Chưa bắt đầu | Chưa duyệt |
-| [Phase 14](#phase-14) | Sao lưu, phục hồi và duyệt bản P0 trên Preview | A01–A03, B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 14](#phase-14) | Sao lưu, phục hồi và duyệt bản P0 trên Preview | A01–A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 15](#phase-15) | Phát hành P0 và xác nhận chạy ổn định | Hồi quy P0 và vận hành | Chưa bắt đầu | Chưa duyệt |
 
 ### Cụm Phase P1 · Chỉ sau khi P0 ổn định và được duyệt
@@ -34,7 +36,7 @@
 | [Phase 16](#phase-16) | Nhật ký và giao diện cấp quyền Phó Admin | G10, G11 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 17](#phase-17) | Quản lý danh mục | G07, C01, G02 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 18](#phase-18) | Thành viên CLB, thành tích và liên hệ | B04, G08, G09 | Chưa bắt đầu | Chưa duyệt |
-| [Phase 19](#phase-19) | Hồ sơ cá nhân và khôi phục mật khẩu | A04, A05 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 19](#phase-19) | Hồ sơ cá nhân và đổi mật khẩu Ban Chủ nhiệm | A04, A05 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 20](#phase-20) | Tài khoản đa thiết bị, lịch sử đơn và tải lại PDF | A06, C06, D05 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 21](#phase-21) | Dashboard và các bước giao nhận | G06, D06 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 22](#phase-22) | Nghiệm thu P1 và chuẩn bị mở bán | A04–A06, B04, C06, D05–D06, G06–G11 | Chưa bắt đầu | Chưa duyệt |
@@ -64,7 +66,7 @@
 | Ngân sách | [Netlify Free](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/how-credits-work/) có 300 credits/tháng. Deploy Preview dùng 0 credits cho lần triển khai, các lượt truy cập, Functions và băng thông vẫn được tính. Mỗi lần phát hành chính thức thành công dùng 15 credits. Không phát hành để thử hay bật nâng cấp tự động. |
 | Neon Free | Ưu tiên Singapore. Theo dõi [100 CU-giờ/tháng, 1 GB PostgreSQL, 5 GB Object Storage và 5 GB egress/tháng](https://neon.com/docs/introduction/plans). Nén WebP, ảnh nhỏ và cache theo phiên bản. Chỉ polling trên tab quản trị đang hiển thị và có mạng. |
 | Ranh giới dữ liệu | Tạo sạch bằng Drizzle. Chỉ đọc mẫu từ `catalog.js`, `index.html` và `assets/`. Không lấy dữ liệu từ `data/shop.sqlite`. Tách dữ liệu Preview, P0 chạy thử và dữ liệu vận hành thật. Không ghi đè môi trường đang phục vụ khi nạp lại mẫu hoặc thử phục hồi. |
-| Đội kiểm thử | Guest không có phiên, hai tài khoản khách A và B, một Phó Admin và một Admin chính. Mỗi ca bắt đầu với dữ liệu thử xác định trước. Vai trò dùng cho kiểm thử được chuẩn bị ở Phase 3–4. Dùng dữ liệu giả và hộp thư thử do đội kiểm thử kiểm soát. |
+| Đội kiểm thử | Guest không có phiên, hai tài khoản khách A và B, một Phó Admin và một Admin chính. Mỗi ca bắt đầu với dữ liệu thử xác định trước. Vai trò dùng cho kiểm thử được chuẩn bị ở Phase 4 và 4B. Một trong hai khách thử là Thành viên. Dùng dữ liệu giả và hộp thư thử do đội kiểm thử kiểm soát. |
 
 ### Cấu hình gửi email trên Neon Auth Free
 
@@ -72,10 +74,11 @@ Trong Neon Console, kiểm tra **Settings → Better Auth** theo đúng môi tr�
 
 | Mốc và mục đích | Thiết lập cần làm và cách xác nhận |
 |---|---|
-| P0 · Phase 3 và 15, demo chưa có SMTP riêng | Bật **Sign-up with Email**, tắt **Verify at Sign-up** trong môi trường demo. Không chờ gửi email, không tự đánh dấu đã xác minh. Mô phỏng kênh thư hỏng, khách vẫn đăng ký và đăng nhập bằng mật khẩu. Đây là cấu hình riêng của môi trường, không xử lý bằng cách bỏ qua lỗi xác minh ở ứng dụng. |
-| P0 · Phase 4, Admin đầu tiên | Dùng `INITIAL_ADMIN_EMAIL` phía máy chủ và đối chiếu ID với chủ dự án ngoài form đăng ký. Nếu email chưa xác minh thì chỉ dùng tài khoản được cấp riêng và đã đối chiếu độc lập. Thiếu bằng chứng thì dừng. Không dùng `setupCode` hay suy ra quyền từ địa chỉ người dùng tự khai. |
-| P1 · Phase 19, xác minh và quên mật khẩu | Kênh SMTP dùng chung của Neon dành cho thử nghiệm, có giới hạn gửi. Mã xác minh bằng số dùng được với kênh chung hoặc riêng. Liên kết xác minh đăng ký cần nhà cung cấp riêng. Đặt lại mật khẩu có thể dùng cả hai. Thử trên hộp thư kiểm soát được và bật **Revoke sessions on password reset** để vô hiệu phiên cũ. |
-| P1 · Phase 22, trước mở bán | Ưu tiên SMTP do CLB quản lý. Xác nhận hạn mức và chi phí trước khi chọn. Cấu hình máy chủ, cổng, TLS, tài khoản, bí mật và người gửi ở nhà cung cấp, kiểm tra miền tin cậy và đúng URL trở về. Tắt **Allow Localhost** trên môi trường thật. Thử nhận, gửi lại, hết hạn và lỗi dịch vụ. Nếu bật xác minh và gửi lỗi, cho thử lại, không tự bỏ yêu cầu xác minh. |
+| Phase 3 · Lịch sử | Đăng ký mật khẩu demo thuộc bản 1.0. Giữ nguyên bằng chứng cũ. Khi chuyển sang 1.1, đóng đăng ký mật khẩu tại giao diện và API, chỉ chấp nhận phiên có `emailVerified === true`. |
+| P0 · Phase 4B.1–4B.3 | Chỉ dùng Google và SMTP chung để thử nội bộ. Giữ chức năng tạo tài khoản qua email để OTP có thể tạo danh tính mới. Không cho phép bỏ xác minh khi lỗi thư. Bật và kiểm tra thu hồi phiên sau đặt lại mật khẩu trên Preview trước khi thử hai loại tài khoản. |
+| P0 · Phase 4 và 4B.5 | Chỉ khởi tạo Admin cho danh tính đã xác minh và được chủ dự án đối chiếu độc lập. Không tự cấp quyền theo email. Dùng OTP đặt mật khẩu Ban Chủ nhiệm, sau đó đăng nhập lại bằng mật khẩu. |
+| P0 · Phase 14–15 | Trước phục vụ người dùng thật cần Google OAuth Client riêng, origin và callback đúng môi trường. Ưu tiên đánh giá Brevo Free, sau đó Resend Free cho SMTP riêng. Kiểm tra miền, người gửi, TLS, hạn mức, chi phí, thư đến, lỗi gửi và khôi phục. Tắt localhost trên môi trường thật. Không sao chép khóa hay tài khoản thử. |
+| P1 · Phase 19 và 22 | Kiểm tra lại hồ sơ, đổi mật khẩu khi Ban Chủ nhiệm đã đăng nhập và hồi quy các luồng P0 trước mở bán. |
 
 Đối chiếu [xác minh email](https://neon.com/docs/auth/guides/email-verification), [cấu hình SMTP và tên miền](https://neon.com/docs/auth/production-checklist) và [đặt lại mật khẩu](https://neon.com/docs/auth/guides/password-reset) khi thiết lập. Chi phí dịch vụ ngoài và khả năng gửi thực tế phải được xác nhận bằng cấu hình sử dụng.
 
@@ -202,6 +205,8 @@ Có môi trường thử riêng trên Netlify và Neon cùng bộ dữ liệu m�
 
 ### Phase 3 — Đăng ký, đăng nhập và phiên cá nhân
 
+> Kết quả lịch sử bản 1.0 đã được duyệt. Từ khi chuyển sang 1.1, các tiêu chí đăng ký mật khẩu demo và truy cập `/` được thay thế bằng [Phase 4B](#phase-4b).
+
 #### 1) Mục tiêu & mã yêu cầu liên kết
 
 **Liên kết** — A01, A02, A03 · Mục 2.5, 5.a, 6.3.
@@ -321,11 +326,13 @@ Cho phép khách đăng ký demo không phụ thuộc việc nhận email, đăn
 
 100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 4.**
 
-**Kết quả ngày 2026-12-17** — Các ca bắt buộc A01–A03 đạt sau sửa, bản mã nguồn cuối là `f9ec572`. Các dòng FAIL được giữ lại để đối chiếu. Chủ dự án đã bật đăng ký và đăng nhập bằng email trên Neon `preview`, cho phép localhost và đúng tên miền Deploy Preview, tắt xác minh lúc đăng ký. Đã kiểm tra cả hai chế độ ở API và từ chối phiên thật chưa xác minh khi bật yêu cầu phía máy chủ cục bộ. Không bật gửi thư thật, không thay đổi Production hoặc Realtime. Phần giỏ hàng, giá và quyền truy cập phiếu tại mục 6.2 vẫn theo các mốc nghiệm thu riêng. **Chủ dự án đã đối chiếu độc lập và duyệt Phase 3 ngày 2026-12-17.**
+**Kết quả ngày 2026-12-17** — Các ca bắt buộc A01–A05 (phần P0) đạt sau sửa, bản mã nguồn cuối là `f9ec572`. Các dòng FAIL được giữ lại để đối chiếu. Chủ dự án đã bật đăng ký và đăng nhập bằng email trên Neon `preview`, cho phép localhost và đúng tên miền Deploy Preview, tắt xác minh lúc đăng ký. Đã kiểm tra cả hai chế độ ở API và từ chối phiên thật chưa xác minh khi bật yêu cầu phía máy chủ cục bộ. Không bật gửi thư thật, không thay đổi Production hoặc Realtime. Phần giỏ hàng, giá và quyền truy cập phiếu tại mục 6.2 vẫn theo các mốc nghiệm thu riêng. **Chủ dự án đã đối chiếu độc lập và duyệt Phase 3 ngày 2026-12-17.**
 
 <a id="phase-4"></a>
 
 ### Phase 4 — Admin đầu tiên, phân quyền và danh sách khách
+
+> Chủ dự án duyệt thay đổi ngày 2026-12-18. Các kết quả dưới đây mô tả bản đã kiểm tra. Ba ca Preview chưa chạy được nghiệm thu tại 4B.5. Mọi thay đổi vai trò sẽ làm mất hiệu lực phiên cũ, gồm cả khi tạo Admin lần đầu.
 
 #### 1) Mục tiêu & mã yêu cầu liên kết
 
@@ -342,7 +349,7 @@ Thiết lập quyền máy chủ dùng chung và kiểm tra bốn vai trò. Giao
 #### 3) Các bước triển khai cụ thể
 
 - [x] Viết ma trận kiểm tra quyền theo mục 4. Mặc định từ chối. API đọc quyền hiện hành theo ID đã xác thực cho từng lần gọi.
-- [ ] Chuẩn bị tài khoản do chủ dự án kiểm soát, đối chiếu ID độc lập nếu chưa xác minh được qua thư. Chạy bước khởi tạo một lần trên máy chủ với `INITIAL_ADMIN_EMAIL` đúng môi trường. Không có màn hình tự nhận quyền, không in `setupCode`.
+- [ ] Chuẩn bị tài khoản do chủ dự án kiểm soát, bắt buộc xác minh email và đối chiếu ID độc lập. Chạy bước khởi tạo một lần trên máy chủ với `INITIAL_ADMIN_EMAIL` đúng môi trường. Không có màn hình tự nhận quyền, không in `setupCode`.
 - [ ] Chỉ gán khi duy nhất một danh tính tin cậy khớp và chưa có Admin. Khóa thao tác đồng thời, kiểm tra chạy lại không đổi quyền và gỡ biến sau khi hoàn thành.
 - [ ] Cho phép duy nhất Admin chính cấp hoặc thu hồi quyền Phó Admin qua thao tác máy chủ có xác thực ở P0, không cho tự nâng quyền. Chuẩn bị hai tài khoản khách thử, một Phó Admin và một Admin.
 - [x] Bổ sung trang danh sách khách phân trang, chỉ trả tên, email và ngày đăng ký cho Admin chính. Áp dụng giới hạn quyền cho dữ liệu và chỉ số đếm.
@@ -355,7 +362,7 @@ Thiết lập quyền máy chủ dùng chung và kiểm tra bốn vai trò. Giao
 
 - **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/roles.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
 - **Vitest và API** — Thử thiếu email, sai ID, chưa xác nhận chủ sở hữu, chạy hai lần và chạy đồng thời. Mỗi môi trường có đúng một Admin khởi tạo. Guest nhận 401, Customer và Phó Admin nhận 403 ở API danh sách khách. Chỉ Admin chính có quyền quản lý Phó Admin.
-- **Admin chính** đăng nhập, xem danh sách khách, cấp và thu hồi Phó Admin thử. Xác nhận lần gọi kế tiếp áp dụng quyền mới dù phiên cũ vẫn còn.
+- **Admin chính** đăng nhập bằng mật khẩu, xem danh sách khách và thành viên, cấp và thu hồi Phó Admin thử. Phiên cũ bị từ chối ở lần gọi kế tiếp, chỉ phiên mới với phương thức phù hợp mới nhận quyền hiện hành.
 - **Phó Admin** không thấy danh sách hoặc số lượng khách và không thể cấp quyền. **Customer** không vào được trang quản trị. **Guest** phải đăng nhập.
 
 #### 5) Bảng ghi nhận kết quả test
@@ -400,23 +407,153 @@ Thiết lập quyền máy chủ dùng chung và kiểm tra bốn vai trò. Giao
 | 2026-12-17 | Guest thật | GET /api/admin-customers và POST /api/admin-roles | PASS | `49cabf9`, cả hai 401, chỉ trường lỗi, đủ no-store, nosniff và same-origin | URL quản trị về đăng nhập, giữ query và hash |
 | 2026-12-17 | Customer thật | Đăng ký riêng A và B bằng Chrome trên Preview, truy cập thẳng và thử cả hai API | PASS | `49cabf9`, cả hai tài khoản đều nhận 403, không lộ tổng, không có nút, không gọi dữ liệu từ trang bị chặn | Thử lại đăng nhập khi đang có phiên cũng nhận 403. Đăng xuất cả hai trả 200 |
 | 2026-12-17 | Đối chiếu Neon Preview | SELECT kiểm tra ngày đăng ký, vai trò và số bảng | PASS | 7 Customer gồm 5 hồ sơ cũ và 2 hồ sơ thử mới, 0 Admin, 8 bảng nghiệp vụ | Ngày đăng ký theo giờ Việt Nam trùng ngày tạo danh tính cho cả hai tài khoản mới. Không xóa dữ liệu cũ |
-|  | Đối chiếu và khởi tạo thật | Chủ dự án kiểm soát tài khoản, xác nhận ID độc lập, hai kết nối và chạy lại | Chưa chạy | Chờ chủ dự án xác nhận | Không chạy script trên Preview trước khi xác nhận |
+| 2026-12-17 | Đối chiếu nhánh trước khi khởi tạo | `BEGIN READ ONLY`, `current_setting('neon.branch_id', true)`, `ROLLBACK` | PASS | `79c6df8`, cả kết nối trực tiếp và qua pool đều ở chế độ chỉ đọc, trả cùng mã đúng dạng `br-…`. Điểm kết nối Auth tương ứng | 8 bảng nghiệp vụ, 0 Admin, 0 Phó Admin. Không ghi mã nhánh hay thông tin đối chiếu |
+| 2026-12-17 | Kiểm tra tài khoản trước khi cấp quyền | Đếm hồ sơ và đối chiếu danh tính Neon Auth bằng truy vấn chỉ đọc | FAIL | Lần kiểm tra đầu chỉ có 7 hồ sơ thử cũ, gồm 5 ở Phase 3 và 2 ở Phase 4. Chưa thấy hồ sơ mới để đối chiếu | Chủ dự án đã xác nhận quyền sở hữu. Tạm dừng khởi tạo, không dùng thứ tự tạo hoặc email để suy đoán danh tính |
+| 2026-12-17 | Hồi quy kiểu tĩnh | `npm run typecheck` | PASS | `79c6df8`, exit 0 | Giữ quyết định mật khẩu 8–128 ký tự |
+| 2026-12-17 | Hồi quy ESLint | `npm run lint` | PASS | `79c6df8`, exit 0 | Windows cục bộ |
+| 2026-12-17 | Hồi quy bản dựng | `npm run build` | PASS | `79c6df8`, Vite 673 ms, exit 0 | 5 tệp trong dist |
+| 2026-12-17 | Hồi quy phân quyền | `npm run vitest -- tests/roles.test.ts` | PASS | `79c6df8`, 37/37, exit 0 | PGlite cục bộ |
+| 2026-12-17 | Hồi quy toàn bộ | `npm run vitest` | PASS | `79c6df8`, 95/95 trong 4 tệp, exit 0 | Không bỏ qua ca nào |
+| 2026-12-17 | Hồi quy trình duyệt | `npm run test:e2e` | PASS | `79c6df8`, 31/31 trong 14,3 giây, exit 0 | Chrome cục bộ, dữ liệu mô phỏng |
+| 2026-12-17 | Rà soát bí mật | Đối chiếu giá trị cấu hình và mẫu bí mật trong Git và dist | PASS | `79c6df8`, 65 tệp văn bản, lịch sử thay đổi từ `27b6e12` và 5 tệp bản dựng đều không có kết quả khớp | Tệp môi trường thật được bỏ qua |
+| 2026-12-17 | Kiểm tra Preview sau đổi mật khẩu tối thiểu | PR #1 và 8 yêu cầu HTTP không có phiên | PASS | `79c6df8`, Netlify SUCCESS. Trang chủ và đường dẫn quản trị 200, health GET 200 và POST 405. Hai API quản trị 401 chỉ trả lỗi, đủ 3 header bảo vệ. API không tồn tại và POST khởi tạo đều 404 | PR OPEN, main `4686437` |
+|  | Đối chiếu và khởi tạo thật | Đăng nhập tài khoản chủ dự án, xác nhận ID độc lập, hai kết nối và chạy lại | Chưa chạy | Chờ đối chiếu trong phiên cục bộ | Không đưa dữ liệu đối chiếu vào Git |
 |  | Admin thật | Đăng nhập, danh sách phân trang, ETag, cấp và thu hồi | Chưa chạy | Cần phiên của Admin đã xác nhận | Không chia sẻ thông tin đăng nhập |
 |  | Phó Admin thật | Giữ phiên cũ khi đổi quyền, kiểm tra API và URL, không xem được dữ liệu khách | Chưa chạy | Cần Admin cấp quyền cho tài khoản thử riêng | Chưa đạt Stop Gate |
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
-100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 5.**
+Giữ lịch sử kiểm thử, kể cả FAIL. Theo thay đổi ngày 2026-12-18, chủ dự án cho phép thực hiện 4B.1 trong khi chờ ba ca thật. Chỉ khép Phase 4 khi đã có bằng chứng nghiệm thu tại 4B.5 và được duyệt. Chưa chuyển sang Phase 5.
+
+<a id="phase-4b"></a>
+
+### Phase 4B — Trang giới thiệu công khai và xác thực hai nhóm tài khoản
+
+**Liên kết** — A01–A05, B01, G05 · Đặc tả v1.1, mục 1.1, 2.2–2.5, 3.a, 3.b, 3.g, 4, 5.a, 6.1–6.4 và 7.
+
+Ngày 2026-12-18, chủ dự án duyệt 12 quyết định thiết kế, bổ sung 6 yêu cầu và cho phép thực hiện trước **4B.1**. Tạm dừng khởi tạo Admin thật. Giữ nguyên lịch sử Phase 1–4 và hoàn tất phần nghiệm thu quyền còn thiếu tại 4B.5. Chỉ sửa mã của từng chặng sau khi được phép. Ghi riêng từng lần chạy và giữ cả các dòng FAIL.
+
+| Chặng | Kết quả cần bàn giao | Trạng thái |
+|---|---|---|
+| 4B.1 | Đặc tả 1.1, kế hoạch, bằng chứng và kiểm tra Neon Preview | Đang kiểm chứng, chủ dự án sẽ tự chạy các ca tương tác |
+| 4B.2 | Migration bổ sung trường trên `public.users` | Chưa bắt đầu |
+| 4B.3 | API cùng miền, phiên và phân quyền theo phương thức đăng nhập | Chưa bắt đầu |
+| Trước 4B.4 | Chủ dự án duyệt ảnh mockup máy tính và điện thoại | Chưa tạo, chưa duyệt |
+| 4B.4 | Landing Page, đăng nhập, hồ sơ và danh sách khách | Chưa bắt đầu |
+| 4B.5 | Nghiệm thu thật cả Phase 4 và 4B trên PR #1 | Chưa bắt đầu |
+
+#### 4B.1 — Tài liệu và kiểm chứng khả năng của Neon Preview
+
+- [x] Cập nhật hai tài liệu, đối chiếu mã trên `develop` và giữ lịch sử kiểm thử kể cả thay đổi cục bộ chưa commit.
+- [x] Đọc cấu hình, số lượng và schema trên nhánh thử trong giao dịch chỉ đọc. Đối chiếu [OpenAPI của từng nhánh](https://neon.com/docs/auth/guides/plugins/openapi) và [hướng dẫn OTP](https://neon.com/docs/auth/guides/plugins/email-otp). Phân biệt API được công bố với kết quả giao dịch thực.
+- [ ] Trước khi thử đặt mật khẩu, chủ dự án bật **Revoke sessions on password reset** tại **Settings → Better Auth → Sign-in with Email** đúng nhánh `preview`, lưu và kiểm tra lại bằng phiên cũ. Giữ đăng ký qua email để OTP tạo được danh tính mới. Không sửa Production.
+- [ ] Kiểm chứng độc lập **hai lần đặt mật khẩu đầu tiên** cho danh tính chỉ dùng Google và danh tính chỉ dùng Email OTP. Chỉ thử liên kết hai phương thức sau khi chứng minh từng trạng thái ban đầu.
+- [ ] Đo giới hạn OTP có sẵn, thời hạn phiên và gia hạn. Xác định được giới hạn nào theo IP, email và mục đích. Chốt cách tách đường gửi OTP ở 4B.3 trước khi cân nhắc lưu trạng thái bổ sung. Không thêm bảng trong phạm vi đã duyệt.
+
+**Cách chủ dự án tự kiểm thử trên Preview**
+
+Dùng các danh tính thử mới, hai hộp thư riêng do người thử kiểm soát và hai hồ sơ trình duyệt độc lập. Kiểm tra nhà cung cấp ở Neon Auth và công cụ kiểm thử cục bộ đáng tin cậy, không dùng màn đăng ký mật khẩu cũ của PR #1 để tạo mẫu. Không cần cấp quyền quản trị. Các ca dưới đây xác nhận khả năng nhà cung cấp. Việc chặn truy cập qua ứng dụng được nghiệm thu riêng sau 4B.3. Không ghi email, UUID, mã nhánh, OTP, mật khẩu, cookie, URL OAuth hoặc nội dung thư vào biên bản. Chỉ ghi nhãn ca, ngày, môi trường, HTTP, thời gian, số lượng và kết quả so khớp.
+
+| Ca | Thao tác trên đúng nhánh thử | Điều kiện đạt |
+|---|---|---|
+| G1 | Dùng Google với tài khoản thử mới G. Gọi `POST /sign-in/social` với `provider=google`, `callbackURL` thuộc origin tin cậy và `disableRedirect=true`. Qua Google về callback, đổi verifier bằng `GET /get-session` cùng cookie challenge | Xác thực thành công, email đã xác minh, chỉ có Google, chưa có mật khẩu. Giữ phiên cũ để thử G2 |
+| G2 | Với G chưa từng dùng OTP đăng nhập, thực hiện quy trình đặt mật khẩu lần đầu bên dưới | Đặt thành công, phiên Google cũ mất hiệu lực, đăng nhập mật khẩu thành công với cùng danh tính |
+| O1 | Dùng email mới O, `POST /email-otp/send-verification-otp` với `email`, `type=sign-in`, sau đó `POST /sign-in/email-otp` với `email`, `otp` | Nhận mã 6 chữ số, kể cả số 0 đầu, xác minh thành công. O chưa dùng Google và chưa có mật khẩu. Giữ phiên cũ để thử O2 |
+| O2 | Với O chỉ từng dùng OTP, thực hiện cùng quy trình đặt mật khẩu lần đầu | Đặt thành công, phiên OTP cũ mất hiệu lực, đăng nhập mật khẩu thành công với cùng danh tính |
+| G3 và O3 | Sau G2 và O2, giữ phiên vừa đăng nhập bằng mật khẩu. Thử quên mật khẩu riêng cho từng danh tính, dùng OTP mới để đổi sang mật khẩu thử khác rồi đăng nhập lại | Mật khẩu trước đó và phiên cũ hết hiệu lực. Mật khẩu mới vào đúng ID, mã đặt lại chỉ dùng một lần |
+| L1 | Thử lần lượt Google → OTP và OTP → Google trên các địa chỉ cùng chủ. Dùng danh tính riêng nếu cần loại ảnh hưởng của bước đặt mật khẩu | Mỗi email giữ cùng ID Neon Auth. Không hợp nhất nếu ID khác. Kiểm tra duy nhất một hồ sơ ứng dụng ở 4B.3 |
+| S1 | Đọc `expiresAt`, thời điểm tạo, thuộc tính thời hạn cookie ở lần đầu và sau mốc gia hạn, kiểm tra lại sau khi đóng và mở trình duyệt | Ghi thời lượng thực và hành vi gia hạn hoặc xoay phiên. Không suy ra 7 hay 30 ngày từ cấu hình mặc định của thư viện |
+| R1 | Chỉ với hộp thư thử do mình quản lý, kiểm tra gửi lại có giới hạn, mã cũ, mã sai, mã hết hạn và dùng lại. Dừng khi bị giới hạn, ghi HTTP, thời gian chờ và số thư thực nhận | Phân biệt chặn ở Neon và chặn ở Netlify. Không coi HTTP 200 là bằng chứng có thư. Nếu chưa quan sát được ngưỡng, ghi chưa xác định, không gửi dồn để tìm ngưỡng |
+| R2 | Thử liên kết sai đích, state hoặc challenge thiếu, verifier hết hạn và gửi lại callback trong phạm vi môi trường thử | Không tạo phiên BFF trái phép. Kiểm tra hợp đồng OAuth trước, chạy lại qua BFF tại 4B.3 |
+
+**Quy trình chung G2 và O2.** Xác nhận tài khoản chưa có thông tin đăng nhập mật khẩu, kiểm tra phiên ban đầu còn hiệu lực. Gửi `POST /email-otp/request-password-reset` với `email`. Nhận mã cho mục đích `forget-password`. Gửi `POST /email-otp/reset-password` với `email`, `otp` và `password` mới 8–128 ký tự. Không dùng mã đăng nhập thay mã đặt mật khẩu. Kiểm tra `GET /get-session` bằng phiên cũ không còn trả danh tính hợp lệ. Dùng phiên trình duyệt sạch gọi `POST /sign-in/email` với `email`, `password`, xác nhận cùng danh tính đã xác minh và mã cũ không dùng lại được. Đăng xuất các phiên thử. Ghi riêng G2 và O2 dù kết quả giống nhau. Tham khảo [thu hồi phiên khi đặt lại mật khẩu](https://neon.com/docs/auth/guides/password-reset).
+
+**Ghi kết quả.** Tách kết quả kiểm tra nhà cung cấp khỏi kiểm thử giao diện ứng dụng. Bản đang chạy trên Preview chưa có nút Google và OTP mới. Nếu chưa có công cụ kiểm thử OAuth an toàn, để ca đó ở trạng thái chưa chạy. Không nhập mã hoặc mật khẩu vào URL, lịch sử lệnh hoặc chat. Chỉ cần báo theo mẫu “G2 · ngày thử · tình trạng đăng nhập mới · phiên cũ còn / hết hiệu lực · mã cũ còn / hết hiệu lực · kết quả”.
+
+**Điểm dừng 4B.1.** Báo cáo bằng chứng đã có và phần chủ dự án tự kiểm tra sau. Khi thiếu thư thử, cấu hình hoặc kết quả bắt buộc thì để mở. Không khởi tạo Admin, chạy migration, lập trình BFF hoặc giao diện trong chặng này. Chờ chủ dự án đối chiếu kết quả và duyệt trước 4B.2.
+
+#### 4B.2 — Migration Drizzle
+
+- [ ] Viết ca RED trong `tests/database-preview.test.ts` trên PGlite, cả DB rỗng và DB đã có dữ liệu từ `0000`. Giữ nguyên `drizzle/0000_init_core_tables.sql`, tạo `drizzle/0001_*.sql` và metadata, cập nhật `server/db/schema.ts`. Chỉ sửa `public.users`, giữ 8 bảng, giữ `neon_auth` do Neon quản lý.
+- [ ] Bổ sung `account_type text NOT NULL DEFAULT 'CUSTOMER'` nhận `CUSTOMER` hoặc `MEMBER`, `major text`, `student_id text` và `auth_version integer NOT NULL DEFAULT 0` không âm. CHECK thành viên có đầy đủ ba trường sau khi cắt khoảng trắng, từ chối cả NULL và chuỗi rỗng. Giữ số 0 đầu MSSV, chưa đặt UNIQUE vì đây là thông tin tự khai.
+- [ ] Kiểm tra giữ nguyên ID, vai trò, liên kết, mốc thời gian và cờ xác minh của 7 hồ sơ cũ. Kiểm tra backup, cách khôi phục, phạm vi migration và xác nhận nhánh trước khi áp dụng Preview. Không sửa dữ liệu cũ để vượt qua xác minh.
+
+#### 4B.3 — API cùng miền và bằng chứng phiên
+
+**TDD.** Viết kiểm thử trước trong `tests/session.test.ts`, `tests/roles.test.ts` và các nhóm `tests/otp.test.ts`, `tests/oauth.test.ts`, `tests/member-profile.test.ts`. Lưu kết quả RED, sau đó triển khai tối thiểu, kiểm tra GREEN và hồi quy. Dùng PGlite cho ràng buộc, dữ liệu đối chiếu và đổi quyền. Mô phỏng nhà cung cấp cho ca lỗi, kiểm tra thật trên Preview trước nghiệm thu.
+
+| Đường dẫn BFF | Thao tác và ranh giới quyền |
+|---|---|
+| `POST /api/auth-otp-send` | Tách riêng gửi OTP đăng nhập và gửi OTP thiết lập/khôi phục mật khẩu. Nhận mục đích trong danh sách cho phép. Kiểm tra vai trò trước khi gọi Neon, ngăn gửi mã đăng nhập cho Ban Chủ nhiệm và ngăn gửi mã khôi phục quản trị cho khách. Dùng phản hồi chung |
+| `POST /api/auth` | Chỉ chấp nhận `verify-otp`, `staff-login`, `staff-reset-password`. Gỡ đăng ký mật khẩu công khai và đường đăng nhập mật khẩu cũ. Kiểm tra lại danh tính, loại mã, quyền hiện tại và mục đích trước khi cấp phiên. Sau đặt mật khẩu, yêu cầu đăng nhập lại |
+| `GET /api/auth-google` và `GET /api/auth-google/callback` | Khởi tạo, xác minh state ngắn hạn gắn với trình duyệt, đổi `neon_auth_session_verifier` kèm challenge, xóa dữ liệu tạm và làm sạch URL. Từ chối phát lại. Kiểm tra vai trò sau callback, đăng xuất ngay phiên Google của Admin hoặc Phó Admin, không cấp cookie ứng dụng. Chỉ giữ `tiep` nội bộ cùng query và hash ở phía ứng dụng |
+| `GET/PATCH/DELETE /api/me` | Đọc hồ sơ của chính mình, cập nhật ba trường thành viên sau kiểm tra dữ liệu, đăng xuất. GET trả `accountType`, `major`, `studentId` cho chủ tài khoản. Không nhận role, ID chủ, cờ xác minh hoặc phiên bản bảo mật từ form |
+| `GET /api/admin-customers` | Chỉ Admin chính nhận tên, email, ngày tạo, loại tài khoản và chuyên ngành, MSSV tương ứng cho thành viên. Kiểm tra quyền trước ETag, phân trang và số lượng. Không trả dữ liệu riêng cho Guest, Customer hoặc Phó Admin |
+| `POST /api/admin-roles` | Chỉ Admin chính được cấp/thu hồi Phó Admin. Khóa hàng, kiểm tra phiên bản cập nhật và đổi quyền trong giao dịch. Không hạ Admin cuối, không tự cấp. Không mở API tự nhận Admin |
+
+- [ ] Cập nhật `server/auth/session.ts`, `permissions.ts`, `roles.ts`, thêm `server/auth/otp.ts` và `oauth.ts`, cập nhật `scripts/initial-admin.ts`, `netlify/functions/{auth,me,admin-customers,admin-roles}.ts` và tạo `auth-otp-send.ts`, `auth-google.ts` trong thư mục Functions. Kiểm tra định tuyến `netlify.toml`, `scripts/dev-api.ts` cho callback, PATCH và nhiều header Set-Cookie. Giữ kiểm tra Origin khi ghi, chống giả mạo callback, giới hạn JSON, no-store và lỗi chung trước xác thực.
+- [ ] Chỉ kê tên trống `AUTH_PROOF_SECRET` trong `.env.example`. Dùng bí mật ngẫu nhiên riêng phía máy chủ, khác nhau giữa Deploy Previews và Production, độc lập với cấu hình DB và URL Auth. Không đưa vào Vite, Git, trình duyệt hoặc log. Khi thiếu hay sai bí mật phải từ chối. Không cài SDK xác thực ở frontend.
+- [ ] Ký bằng chứng liên kết ID đã xác thực, phiên Neon cụ thể, phương thức thực sự đã dùng, `auth_version` và hạn dùng. Xác minh chữ ký, thời hạn, `emailVerified === true` từ Neon và quyền hiện hành từ DB trên từng API bảo vệ. Chặn cookie cũ không có bằng chứng, hoán đổi giữa hai phiên, bằng chứng giả mạo và cả 7 hồ sơ cũ nếu chưa xác minh. Không tin cờ xác minh do trình duyệt khai.
+- [ ] `scripts/initial-admin.ts` và `changeDeputyRole()` tăng `auth_version` trong cùng giao dịch với mỗi lần đổi quyền thành công. Không tăng khi lệnh bị từ chối, phát lại hoặc rollback. Kiểm thử hai kết nối, thu hồi rồi cấp lại, phiên cũ bị từ chối ngay lần gọi tiếp theo. Phiên OTP/Google không được dùng quyền quản trị. Tài khoản mới được nâng quyền phải thiết lập mật khẩu đã kiểm chứng trước khi sử dụng cổng quản trị, kể cả nếu có mật khẩu cũ chưa tin cậy. Sau thu hồi dùng lại Google/OTP.
+- [ ] Giữ `__Host-btec-session`, HttpOnly, Secure, SameSite=Lax, Path=/. Khách và thành viên dùng cookie lâu dài tối đa đến hạn phiên thật, đồng bộ khi gia hạn hoặc xoay phiên. Ban Chủ nhiệm dùng phiên ngắn có giới hạn máy chủ. Đăng xuất xóa cookie và bằng chứng, thu hồi phiên, kiểm tra hết phiên, Back, đổi tab, đổi tài khoản và thiết bị mới. Email đơn lẻ không tạo phiên.
+- [ ] Kiểm tra `rateLimit` riêng của Function gửi OTP theo IP/domain, HTTP 429 trên đúng đường dẫn Preview và mọi alias. Đối chiếu hạn mức của Neon theo mục đích, thời gian gửi lại và số lần thử. Kiểm tra hạn mức gửi không chặn xác minh, đăng xuất hoặc polling. Không dùng biến bộ nhớ Function để giả lập giới hạn dùng chung. Chỉ đề xuất bảng kỹ thuật nếu đã chứng minh còn thiếu sau cả hai lớp và phải xin duyệt riêng.
+
+#### Điểm dừng bắt buộc trước 4B.4 — Duyệt ảnh mockup
+
+- [ ] Tạo **ảnh mockup** cho ba màn hình gồm Landing Page công khai, đăng nhập hai nhóm tư cách và bước nhập hồ sơ Thành viên. Mỗi màn có bản máy tính và điện thoại, tối thiểu 6 khung hình. Thể hiện cả hai lối đăng nhập, thao tác OTP, trạng thái lỗi và lối bỏ qua hồ sơ.
+- [ ] Dùng logo BTEC IC Club, nền vi mạch và bộ màu `#F8F6F1`, `#FFFDFA`, `#1C1814`, `#FF8726`. Đặt ảnh tạm ngoài kho mã và `dist/`, không commit. Gửi chủ dự án xem trực tiếp và ghi nhận phiên bản, ngày, phạm vi được duyệt.
+- [ ] **Dừng và chờ duyệt rõ ràng trước khi viết bất kỳ mã giao diện 4B.4 nào.** Duyệt kế hoạch hoặc API không thay thế duyệt ảnh. Nếu yêu cầu sửa, gửi lại ảnh rồi chờ duyệt.
+
+#### 4B.4 — Giao diện sau duyệt mockup
+
+- [ ] Viết Playwright RED cho `tests/e2e/{landing,session,member-profile,customers}.spec.ts`. Kiểm tra 320, 390, 768, 1366 px, điều hướng bàn phím, thông báo lỗi và trạng thái tải. Sửa `web/src/main.tsx`, `styles.css`, `auth/client.ts`, `auth/SessionProvider.tsx`, `pages/Login.tsx`, `pages/Account.tsx`, `admin/Customers.tsx`. Thêm `pages/Landing.tsx`, `pages/MemberProfile.tsx` và `pages/StaffPassword.tsx`.
+- [ ] Guest tại `/` thấy logo, banner, mục tiêu, hoạt động, địa chỉ cơ sở và Đăng nhập. Không tải ảnh chân dung, liên hệ cá nhân, sản phẩm hoặc dữ liệu nội bộ qua HTML, API, JS hay tệp công khai. Các trang bảo vệ giữ đích nội bộ hợp lệ cả query và hash qua Google/OTP, chặn chuyển hướng ngoài.
+- [ ] Khách vào thẳng. OTP lần đầu thiếu tên dùng đúng **Khách hàng**, không ghi đè tên có sẵn, không dùng tên tạm làm tên người nhận. Nếu chọn Thành viên khi hồ sơ chưa đủ, yêu cầu họ tên, chuyên ngành, MSSV để lưu hoặc chọn **Bỏ qua, tiếp tục với tư cách Khách hàng**. Bỏ qua không ghi hồ sơ dở dang. Không hỏi lại khi đã đủ và không hạ `MEMBER` khi đăng nhập theo lựa chọn mặc định. Nâng tư cách từ trang Tài khoản trên cùng hồ sơ, không thay quyền.
+- [ ] Ban Chủ nhiệm chỉ vào bằng mật khẩu, có lối đặt lần đầu và quên mật khẩu. Hủy yêu cầu cũ, xóa dữ liệu khi mất quyền, đổi tài khoản, hết phiên, đồng bộ giữa các tab. Kiểm tra ETag 304, Làm mới và một chu kỳ 60 giây khi tab quản trị hiển thị và có mạng.
+
+#### 4B.5 — Nghiệm thu Phase 4 và 4B
+
+- [ ] Chạy `npm run typecheck`, `npm run lint`, `npm run build`, nhóm Vitest liên quan, toàn bộ `npm run vitest` và `npm run test:e2e`. Kiểm tra Git, bản dựng, log, callback và đường dẫn không lộ dữ liệu. Ghi từng lệnh, lần thất bại và lần chạy lại.
+- [ ] Trên Preview PR #1, đối chiếu độc lập tài khoản chủ dự án đã xác minh trước khi khởi tạo Admin một lần. Kiểm tra hai kết nối thực, chạy lặp, dọn biến tạm, thiết lập mật khẩu và đăng nhập đúng cổng. Không chuyển tự động tài khoản G/O thành quản trị.
+- [ ] Kiểm tra Guest, hai Customer gồm một MEMBER, Phó Admin và Admin. Chạy G1, O1, L1, S1 và R1–R2 qua BFF. Kiểm tra cấp/thu hồi, giới hạn quyền, danh sách khách phân trang và ba ca còn chờ ở Phase 4 theo quy tắc phiên mới. Lưu bằng chứng tại từng bảng tương ứng. Không merge PR #1.
+- [ ] Với G2/O2 và G3/O3 qua BFF, kiểm tra khách bị chặn cả gửi mã lẫn đặt mật khẩu. Dùng hai danh tính thử riêng chưa có mật khẩu, chỉ từng dùng Google hoặc OTP. Sau khi được đối chiếu và cấp quyền Phó Admin từng tài khoản một, mới kiểm tra đặt lần đầu, quên mật khẩu, phiên bị thu hồi và đăng nhập lại. Thu hồi quyền thử sau mỗi ca và xác nhận không thể tiếp tục dùng cổng Ban Chủ nhiệm.
+
+#### Bảng kết quả kiểm chứng 4B
+
+| Ngày chạy | Hạng mục | Kịch bản | Kết quả | Bằng chứng đã lược dữ liệu nhạy cảm | Ghi chú |
+|---|---|---|---|---|---|
+| 2026-12-18 | 4B.1 · Cấu hình | Đọc `neon_auth.project_config` trong giao dịch chỉ đọc | PASS | `79c6df8`, email và đăng ký bật, Google dùng chung, SMTP dùng chung, localhost và origin PR #1 được phép | Chỉ xác nhận cấu hình |
+| 2026-12-18 | 4B.1 · Thu hồi phiên | Đối chiếu điều kiện bắt buộc trước G2 và O2 | FAIL | Preview đang tắt Revoke sessions on password reset | Cần bật trước khi thử G2 và O2. Giữ dòng này và thêm dòng kiểm tra lại |
+| 2026-12-18 | 4B.1 · Dữ liệu ban đầu | Đếm hồ sơ, vai trò và phiên bằng truy vấn chỉ đọc | PASS | 7 hồ sơ, 0 đã xác minh, 0 quản trị, 0 phiên đang hoạt động | Không đổi hay xóa tài khoản |
+| 2026-12-18 | 4B.1 · Hợp đồng API | GET `/open-api/generate-schema` của Preview | PASS | HTTP 200, có gửi và xác minh OTP, yêu cầu đặt lại, đổi mật khẩu OTP, social, email và get-session | OpenAPI không mô tả đủ challenge/verifier. Chưa xác nhận giao dịch thật |
+| 2026-12-18 | 4B.1 · Định dạng tài liệu | `git diff --check` | FAIL | Có khoảng trắng cuối dòng tiêu đề tham chiếu bản 1.1 | Đã tách đoạn văn |
+| 2026-12-18 | 4B.1 · Định dạng tài liệu | Chạy lại `git diff --check` | PASS | Không còn lỗi khoảng trắng | Git cảnh báo chuẩn hóa LF và CRLF trên Windows |
+| 2026-12-18 | 4B.1 · Bảo toàn lịch sử | So sánh với bản cục bộ trước cập nhật sau khi mở rộng liên kết hồi quy A04–A05 | FAIL | Một dòng lịch sử bị thay đổi phạm vi mã yêu cầu | Đã khôi phục nguyên văn |
+| 2026-12-18 | 4B.1 · Bảo toàn lịch sử | So sánh lại nội dung và thứ tự các hàng kết quả Phase 1–4 | PASS | Khớp 168/168 hàng, giữ đủ 41 hàng FAIL kể cả các hàng có ghi chú trong cột kết quả | Bao gồm kết quả chưa commit của Phase 4 |
+| 2026-12-18 | 4B.1 · Cấu trúc | Kiểm tra mã tính năng, bảng Markdown, khối sơ đồ và liên kết Phase | PASS | 43 mã giữ nguyên thứ tự, 21 bảng đặc tả và 32 bảng kế hoạch cùng số cột trong mỗi bảng, 5 khối Mermaid đủ dấu mở/đóng, 23 Phase có đích liên kết | Chưa kết xuất sơ đồ thành ảnh |
+|  | G1 | Google lần đầu | Chưa chạy | Chờ chủ dự án |  |
+|  | G2 | Mật khẩu đầu tiên cho Google-only và thu hồi phiên | Chưa chạy | Chờ chủ dự án |  |
+|  | O1 | OTP đăng nhập lần đầu | Chưa chạy | Chờ chủ dự án |  |
+|  | O2 | Mật khẩu đầu tiên cho OTP-only và thu hồi phiên | Chưa chạy | Chờ chủ dự án |  |
+|  | G3 | Khôi phục sau khi đã đặt mật khẩu cho G | Chưa chạy | Chờ chủ dự án |  |
+|  | O3 | Khôi phục sau khi đã đặt mật khẩu cho O | Chưa chạy | Chờ chủ dự án |  |
+|  | L1 | Liên kết hai chiều | Chưa chạy | Chờ chủ dự án |  |
+|  | S1 | Thời hạn và gia hạn phiên | Chưa chạy | Chờ chủ dự án |  |
+|  | R1 | Chống spam và vòng đời mã tại Neon | Chưa chạy | Chờ chủ dự án |  |
+|  | R2 | Trao đổi OAuth và xử lý callback không hợp lệ | Chưa chạy | Chờ chủ dự án |  |
+|  | 4B.3 | Giới hạn riêng của đường gửi OTP trên Netlify | Chưa triển khai | Chờ 4B.3 | Không suy từ 429 của API cũ |
+
+**Điều kiện qua Phase.** Chỉ đánh dấu hoàn thành khi đủ kết quả bắt buộc của Phase 4 và 4B trên phiên bản tương ứng, các lỗi đã có bằng chứng kiểm tra lại đạt và chủ dự án duyệt. Dừng báo cáo sau từng chặng, đặc biệt sau 4B.1 và trước lập trình giao diện. Không tự chuyển sang Phase 5.
 
 <a id="phase-5"></a>
 
-### Phase 5 — Trang chủ, hồ sơ CLB và giao diện chung
+### Phase 5 — Trang chủ nội bộ, hồ sơ CLB và giao diện chung
 
 #### 1) Mục tiêu & mã yêu cầu liên kết
 
 **Liên kết** — B01, B02, B03 · Mục 1.3, 2.3, 3.b.
 
-Hiển thị nhận diện và sáu hồ sơ mẫu sau đăng nhập, chuẩn bị cơ chế lưu ảnh dùng chung.
+Hiển thị nhận diện và sáu hồ sơ mẫu sau đăng nhập, chuẩn bị cơ chế lưu ảnh dùng chung. Dùng lại phần nhận diện công khai đã duyệt ở 4B.4. Giữ chân dung, liên hệ cá nhân và dữ liệu nội bộ sau kiểm tra quyền.
 
 #### 2) Phạm vi file/module dự kiến tạo hoặc sửa
 
@@ -567,7 +704,7 @@ Nghiệm thu dứt điểm lỗi thứ nhất. Cả dữ liệu đã lưu và th
 
 #### 3) Các bước triển khai cụ thể
 
-- [ ] Viết ca A đăng xuất rồi B đăng nhập cùng trình duyệt. Kiểm tra cả phản hồi chậm của A đến sau khi B đã vào.
+- [ ] Viết ca A đăng xuất rồi B đăng nhập cùng trình duyệt. Kiểm tra cả phản hồi chậm của A đến sau khi B đã vào. Lặp lại với phiên Google/OTP lâu dài sau khi đóng và mở lại trình duyệt, kể cả khi A là MEMBER.
 - [ ] Lưu theo ID từ phiên, ràng buộc duy nhất cho từng cặp người dùng và sản phẩm. Bỏ các khóa giỏ, yêu thích và người mua dùng chung của demo trên cùng nguồn web. Không nhập dữ liệu cũ cho người đăng nhập kế tiếp.
 - [ ] Thêm hoặc bỏ yêu thích, lọc đã lưu, gộp dòng trùng, đổi số lượng, xóa dòng và tính tổng tạm. Tạo giỏ trượt cạnh phải có thể thao tác bằng bàn phím.
 - [ ] Tạo lối “Mua ngay” giữ nguyên giỏ. Kiểm tra họ tên, điện thoại 9–15 chữ số, giao tận nơi cần địa chỉ, nhận tại CLB hiện địa điểm và ghi chú phí chưa chốt. Chỉ dùng dữ liệu tạm của phiên hiện tại.
@@ -709,7 +846,7 @@ Khách gửi được hai loại yêu cầu, có mã riêng, liên kết theo d�
 
 #### 3) Các bước triển khai cụ thể
 
-- [ ] Viết ca hai loại phiếu cùng một chủ và yêu cầu bị gửi hai lần. Dùng ID từ phiên để gắn chủ. Email liên hệ chỉ phục vụ trao đổi.
+- [ ] Viết ca hai loại phiếu cùng một chủ và yêu cầu bị gửi hai lần. Dùng ID từ phiên để gắn chủ. Email liên hệ chỉ phục vụ trao đổi. Giữ liên kết nội bộ gồm query và hash qua cả hai phương thức đăng nhập và bước hồ sơ, không chuyển khóa theo dõi sang nhà cung cấp.
 - [ ] Biểu mẫu đặt làm riêng nhận tên sản phẩm, 1–999 đơn vị, mô tả và liên kết mẫu tùy chọn. Chỉ chấp nhận liên kết HTTP hoặc HTTPS hợp lệ.
 - [ ] Tạo hướng dẫn nhanh và form hỗ trợ đủ điện tử, bài thực hành, đồ án, thông tin và giá sản phẩm. Kết nối nút hỏi báo giá với tên sản phẩm có sẵn.
 - [ ] Trả mã theo từng loại, ví dụ `YC-0001` hoặc `HT-0002` cùng liên kết. Giữ nội dung hợp lệ nếu gặp lỗi. Lần gửi lại cùng khóa trả đúng kết quả đã lưu.
@@ -756,7 +893,7 @@ Nghiệm thu dứt điểm lỗi thứ ba. Mỗi hội thoại chỉ mở cho ch
 
 #### 3) Các bước triển khai cụ thể
 
-- [ ] Viết ca kiểm tra cả CUSTOM và SUPPORT với Guest, hai khách độc lập, Phó Admin và Admin chính. Dùng lại một quy tắc truy cập cho danh sách, chi tiết và gửi tin.
+- [ ] Viết ca kiểm tra cả CUSTOM và SUPPORT với Guest, hai khách độc lập, Phó Admin và Admin chính. Dùng lại một quy tắc truy cập cho danh sách, chi tiết và gửi tin. Thử cùng URL sau khi chuyển tài khoản Google/OTP và sau khi thu hồi quyền.
 - [ ] Kiểm tra chủ hoặc quyền quản trị, phiên và tình trạng chưa xóa tại mỗi lượt đọc và ghi. Tác giả lấy từ phiên. Chống gửi trùng và giữ thứ tự tin.
 - [ ] Bổ sung lọc theo loại và trạng thái, lịch sử hai chiều. Phản hồi đầu của CLB chuyển sang đang trao đổi. Cho hoàn tất và mở lại khi khách nhắn tiếp.
 - [ ] Dành nút xóa và API xóa riêng cho Admin chính. Hiện mã và hậu quả, cho hủy. Kiểm tra lại quyền và phiên bản khi xác nhận. Xóa mềm bằng `deleted_at` và chặn liên kết cũ.
@@ -840,7 +977,7 @@ Nghiệm thu dứt điểm lỗi thứ ba. Mỗi hội thoại chỉ mở cho ch
 
 #### 1) Mục tiêu & mã yêu cầu liên kết
 
-**Liên kết** — A01–A03, B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 · Mục 6.2–6.5.
+**Liên kết** — A01–A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 · Mục 6.2–6.5.
 
 Chốt phiên bản P0 để kiểm thử cùng bằng chứng trước phát hành. Phase này dừng ở bản xem trước và chưa gộp nhánh.
 
@@ -855,7 +992,7 @@ Chốt phiên bản P0 để kiểm thử cùng bằng chứng trước phát h�
 - [ ] Viết kiểm thử phát hiện bản thiếu ảnh, sai mã kiểm tra, mất chủ phiếu hoặc sai tổng. Chạy diễn tập ở nơi biệt lập, không phục hồi đè bản đang chạy.
 - [ ] Thiết lập lịch, người chịu trách nhiệm và người đối soát theo quy trình dưới đây. Tạo bản sao SQL và tệp ảnh từ đúng cùng một mốc thử, mã hóa và kiểm tra tính toàn vẹn.
 - [ ] Khôi phục sang database rỗng và kho ảnh thử riêng. Đối chiếu số lượng, quyền, liên kết, tổng tiền, PDF, ảnh, hội thoại và các mốc đồng bộ.
-- [ ] Chạy toàn bộ hồi quy P0 trên Deploy Preview ứng với đúng commit dự kiến phát hành. Lưu bằng chứng ba ca mục 6.2, quyền xóa phiếu, lịch polling và kiểm thử trên điện thoại. Chuẩn bị và chạy thử bộ kiểm tra sau phát hành của Phase 15 ngay ở Preview.
+- [ ] Chạy toàn bộ hồi quy P0 trên Deploy Preview ứng với đúng commit dự kiến phát hành. Lưu bằng chứng ba ca mục 6.2, quyền xóa phiếu, lịch polling và kiểm thử trên điện thoại. Chuẩn bị và chạy thử bộ kiểm tra sau phát hành của Phase 15 ngay ở Preview. Hồi quy riêng Phase 4B gồm xác minh email, hai lần đặt mật khẩu đầu tiên, thời hạn, thay đổi quyền, OTP và cấu hình OAuth/SMTP.
 - [ ] Hoàn thành phần trước khi gộp của checklist Go-Live P0. Nếu có sửa, kiểm tra lại đúng commit mới. Trình chủ dự án kết quả và phương án quay lui, chờ phê duyệt phát hành riêng.
 
 #### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
@@ -887,7 +1024,7 @@ Chốt phiên bản P0 để kiểm thử cùng bằng chứng trước phát h�
 
 #### 1) Mục tiêu & mã yêu cầu liên kết
 
-**Liên kết** — A01–A03, B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 · Mục 1.2, 2.4, 6.2–6.5 và 7.
+**Liên kết** — A01–A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 · Mục 1.2, 2.4, 6.2–6.5 và 7.
 
 Đưa P0 lên Netlify sau khi được duyệt, kiểm tra vận hành bằng dữ liệu mẫu và lấy xác nhận ổn định trước P1.
 
@@ -900,7 +1037,7 @@ Chốt phiên bản P0 để kiểm thử cùng bằng chứng trước phát h�
 #### 3) Các bước triển khai cụ thể
 
 - [ ] Xác nhận chủ dự án duyệt rõ việc phát hành, kiểm tra lại checklist và commit Phase 14. Nếu khác commit, quay lại Preview để kiểm thử, không gộp khi còn sai lệch.
-- [ ] Chuẩn bị môi trường phát hành P0 sạch, riêng với Preview. Kiểm tra URL tin cậy Neon Auth, tải mẫu, khởi tạo Admin chính một lần và chạy kiểm tra sẵn sàng. Chỉ sau đó gộp PR `develop` vào `main` của kho mới theo duyệt.
+- [ ] Chuẩn bị môi trường phát hành P0 sạch, tách biệt. Kiểm tra Google Client, OTP, SMTP, URL tin cậy, callback, khóa ký riêng và thu hồi phiên. Kiểm tra quy trình khởi tạo Admin có đối chiếu riêng cho môi trường phát hành, không dùng script chỉ cho Preview với Production. Chỉ gộp PR `develop` vào `main` khi đã được duyệt và đủ điều kiện.
 - [ ] Xác nhận Netlify phát hành đúng bản, HTTPS, dấu hiệu dữ liệu mẫu và khả năng truy cập khi máy lập trình tắt. Ghi URL thật, commit, thời gian và trạng thái triển khai.
 - [ ] Chạy phần sau phát hành của checklist Go-Live. Kiểm tra từ phiên mới, mạng khác, sau khi database nghỉ và lúc kết nối lại. Đối chiếu dữ liệu bảo toàn bằng lần triển khai lại đã kiểm tra ở Preview, tránh phát hành thừa.
 - [ ] Đo logs lỗi, số lượt API, credits, CU-giờ và egress qua các ca sử dụng mẫu, khoảng không hoạt động và lần sao lưu theo lịch. Lỗi nghiêm trọng phải xử lý theo phương án sự cố, không tiếp nhận đơn thật.
@@ -910,7 +1047,7 @@ Chốt phiên bản P0 để kiểm thử cùng bằng chứng trước phát h�
 
 - **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/p0-online.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
 - **Vitest và API** — Chạy lại bộ Vitest/API trên môi trường thử từ đúng phiên bản phát hành. Dùng `npm run test:e2e -- tests/e2e/p0-online.spec.ts` với dữ liệu mẫu kiểm soát trên URL P0. Không chạy thao tác xóa dữ liệu hàng loạt hoặc phục hồi trên môi trường đang phục vụ.
-- **Guest** mở HTTPS từ điện thoại. **A và B** thử đăng ký, đổi phiên, đặt đơn, nhận PDF và mở phiếu. **Admin và Phó Admin** thấy đúng dữ liệu qua Làm mới và chu kỳ tự động. Xác nhận Phó Admin không xóa phiếu hay xem danh sách khách.
+- **Guest** mở Landing Page qua HTTPS từ điện thoại. **A và B** thử Google và OTP, đổi phiên, đặt đơn, nhận PDF và mở phiếu. **Admin và Phó Admin** thấy đúng dữ liệu qua Làm mới và chu kỳ tự động. Xác nhận Phó Admin không xóa phiếu hay xem danh sách khách.
 - **Người vận hành** kiểm tra dữ liệu còn sau khi trở lại, sao lưu thành công, không có lỗi chặn luồng hoặc vượt hạn mức. **Chủ dự án** duyệt kết quả ổn định và quyết định riêng việc bắt đầu P1.
 
 #### 5) Bảng ghi nhận kết quả test
@@ -952,7 +1089,7 @@ Sau khi P0 chạy ổn định và được duyệt, đưa thao tác quản lý 
 - [ ] Kiểm tra biên bản chủ dự án đã duyệt P0 ổn định. Tiếp tục làm trên `develop` của kho mới, dùng Preview riêng cho P1.
 - [ ] Viết kiểm tra không thể cấp quyền cho chính mình, thay quyền Admin cuối cùng, cấp cho danh tính chưa đối chiếu hoặc cho Phó Admin xem nhật ký.
 - [ ] Ghi nhật ký cùng thao tác đổi giá, trạng thái, xóa phiếu, thay đổi quyền và công bố nội dung. Giới hạn trường lưu để loại mật khẩu, mã phiên, mã theo dõi và toàn văn tin nhắn.
-- [ ] Tạo giao diện chọn tài khoản, hiển thị vai trò hiện tại, yêu cầu xác nhận cấp/thu hồi. Dùng cùng quy tắc phía máy chủ ở Phase 4. Không cấp quyền khi sửa hồ sơ CLB.
+- [ ] Tạo giao diện chọn tài khoản, hiển thị vai trò hiện tại, yêu cầu xác nhận cấp/thu hồi. Dùng cùng quy tắc phía máy chủ ở Phase 4B, tăng `auth_version` và buộc xác thực lại. Không cấp quyền khi sửa hồ sơ CLB.
 - [ ] Bổ sung lọc nhật ký theo người, thời gian và thao tác. Chỉ cho Admin chính đọc. Không có chức năng tự sửa hoặc xóa nhật ký.
 
 #### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
@@ -1073,34 +1210,33 @@ Ban Chủ nhiệm cập nhật hồ sơ, ảnh, thành tích và nơi nhận hà
 
 <a id="phase-19"></a>
 
-### Phase 19 — Hồ sơ cá nhân và khôi phục mật khẩu
+### Phase 19 — Hồ sơ cá nhân và đổi mật khẩu Ban Chủ nhiệm
 
 #### 1) Mục tiêu & mã yêu cầu liên kết
 
 **Liên kết** — A04, A05 · Mục 2.5, 5.a, 6.2(1).
 
-Khách tự cập nhật thông tin mặc định, đổi hoặc đặt lại mật khẩu. Xác nhận quy trình gửi thư trước khi phục vụ người thật.
+Khách tự cập nhật thông tin giao hàng mặc định. Ban Chủ nhiệm đổi mật khẩu khi đang đăng nhập. Thiết lập lần đầu và khôi phục tài khoản quản trị qua OTP đã thuộc P0, kiểm tra hồi quy theo 4B.
 
 #### 2) Phạm vi file/module dự kiến tạo hoặc sửa
 
-- Cập nhật `netlify/functions/me.ts`, `web/src/auth/client.ts` và `web/src/pages/Account.tsx`. Tạo `web/src/pages/PasswordRecovery.tsx` và `web/src/pages/ResetPassword.tsx`.
+- Cập nhật `netlify/functions/me.ts`, `web/src/auth/client.ts` và `web/src/pages/Account.tsx`. Tái sử dụng `web/src/pages/StaffPassword.tsx` cho Ban Chủ nhiệm.
 - Kiểm tra cấu hình gửi thư, miền tin cậy và thu hồi phiên ở Neon Auth theo từng môi trường. Không lưu thông tin đăng nhập SMTP trong Git.
 - Kiểm thử tự động tại `tests/profile-recovery.test.ts`.
 
 #### 3) Các bước triển khai cụ thể
 
-- [ ] Viết kiểm tra email không tồn tại, liên kết đã dùng hay hết hạn, lỗi gửi thư và trường hợp đổi tài khoản trên cùng thiết bị.
+- [ ] Viết kiểm tra quyền cập nhật hồ sơ, xác thực lại khi đổi mật khẩu và trường hợp đổi tài khoản trên cùng thiết bị.
 - [ ] Cho cập nhật tên, số điện thoại, địa chỉ mặc định và xóa thông tin mặc định. Chỉ cho người sở hữu thao tác. Dùng để điền đơn mới, giữ nguyên các đơn cũ.
-- [ ] Cấu hình môi trường thử để kiểm tra gửi, nhận, gửi lại mã hoặc liên kết theo bảng email. Xác minh địa chỉ gửi, URL quay về, hạn mức và hành vi nếu nhà cung cấp từ chối.
-- [ ] Xử lý quên mật khẩu bằng thông báo chung, đặt lại qua liên kết một lần và đổi mật khẩu khi đang đăng nhập. Bật thu hồi phiên khi đặt lại. Yêu cầu đăng nhập lại.
-- [ ] Kiểm tra cả luồng email được bật và luồng đăng ký demo độc lập email. Không tự bỏ qua bước xác minh thật khi có sự cố.
+- [ ] Chỉ cho phép Ban Chủ nhiệm đổi mật khẩu sau xác thực lại. Thu hồi phiên cũ và yêu cầu đăng nhập lại. Kiểm tra khách không có chức năng đổi mật khẩu.
+- [ ] Hồi quy đặt lần đầu và khôi phục qua OTP. Kiểm tra hạn mức thư, mã hết hạn, mã đã dùng và tình huống nhà cung cấp từ chối. Không bỏ qua xác minh.
 
 #### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
 
 - **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/profile-recovery.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
-- **Vitest và API** — Thử hồ sơ không thuộc tài khoản, email sai, token không hợp lệ, hết hạn, đã dùng, phiên cũ sau đặt lại và trường hợp thư gửi lỗi. Kiểm tra không lộ tài khoản hay mã khôi phục ở URL báo cáo và log ứng dụng. Chạy lại mục 6.2(1).
+- **Vitest và API** — Thử hồ sơ không thuộc tài khoản, email sai, mã OTP không hợp lệ, hết hạn, đã dùng, phiên cũ sau đặt lại và trường hợp thư gửi lỗi. Kiểm tra không lộ tài khoản hay mã khôi phục ở URL báo cáo và log ứng dụng. Chạy lại mục 6.2(1).
 - **Customer A** sửa địa chỉ và tạo đơn mới. Đơn cũ giữ nguyên địa chỉ. **B** không tìm thấy thông tin A ở tài khoản hay lúc nhận hàng.
-- **Guest** thử khôi phục bằng hộp thư kiểm thử được kiểm soát. Kiểm tra nhận thư thực, đặt mật khẩu mới và đăng nhập lại. Mở liên kết lần hai bị từ chối. **A** kiểm tra phiên cũ đã kết thúc.
+- **Ban Chủ nhiệm** thử đổi mật khẩu và khôi phục qua OTP. Chỉ mật khẩu mới đăng nhập được, phiên cũ hết hiệu lực. **Khách hàng và Thành viên** tiếp tục đăng nhập bằng Google hoặc OTP.
 
 #### 5) Bảng ghi nhận kết quả test
 
@@ -1136,7 +1272,7 @@ Khách dùng thiết bị thứ hai để tiếp tục mua sắm, đọc yêu c�
 
 #### 3) Các bước triển khai cụ thể
 
-- [ ] Viết ca hai thiết bị cập nhật cùng giỏ, tải PDF sau đổi giá hoặc ẩn sản phẩm, thử đọc đơn khác chủ.
+- [ ] Viết ca hai thiết bị cập nhật cùng giỏ, tải PDF sau đổi giá hoặc ẩn sản phẩm, thử đọc đơn khác chủ. Xác thực độc lập thiết bị mới và kiểm tra đổi quyền làm mất hiệu lực phiên ở cả hai thiết bị.
 - [ ] Tổ chức “Đơn hàng của tôi”, “Yêu thích” và “Yêu cầu của tôi” trong tài khoản. Phân trang theo chủ và ưu tiên dữ liệu mới nhất. Có trạng thái trống.
 - [ ] Lấy phiên bản giỏ và yêu thích từ máy chủ khi đăng nhập hay quay lại trang. Phát hiện thay đổi đồng thời và cho khách đối chiếu trước khi ghi đè. Không chạy polling trên trang khách.
 - [ ] Lịch sử hiển thị mã, ngày, tiền và trạng thái. Dùng lại dữ liệu đơn đã chốt và bộ tạo PDF ở Phase 9. Lỗi tải chỉ thử lại thao tác tải.
@@ -1230,7 +1366,7 @@ Xác nhận P1 không làm hỏng P0 và Admin chính có thể chuẩn bị n�
 
 - [ ] Chạy hồi quy P0 và P1 trên Preview, đối chiếu 4 vai trò, 3 ca mục 6.2, toàn bộ màn hình di động và hạn mức. Kiểm tra nâng cấp từ cấu trúc P0 cùng phương án quay lui.
 - [ ] Tạo bản sao mới và diễn tập phục hồi riêng. Báo cáo kết quả Preview, dừng chờ duyệt bản phát hành P1 trước bất kỳ lần gộp nào vào `main`.
-- [ ] Chỉ sau duyệt phát hành P1, đối chiếu commit, đưa P1 lên môi trường được phép và kiểm tra lại. Không đưa đơn, tài khoản hoặc phiếu thử vào dữ liệu vận hành thật.
+- [ ] Chỉ sau duyệt phát hành P1, đối chiếu commit, đưa P1 lên môi trường được phép và kiểm tra lại. Không đưa đơn, tài khoản hoặc phiếu thử vào dữ liệu vận hành thật. Kiểm tra Google, OTP và ngân sách gửi trước mở bán.
 - [ ] Admin chính đăng nhập, dùng G02, G07, G08 và G09 để thay giá và ảnh thật, bổ sung ảnh Phó CLB và thành tích Mentor, duyệt danh mục, liên hệ, nơi nhận và ghi chú phí. Ẩn nội dung chưa được phép công bố.
 - [ ] Kiểm tra lại kênh gửi email, tài khoản quản trị, sao lưu, hạn mức và liên hệ bàn giao. Trình danh sách nội dung đã duyệt cho chủ dự án. Không tự mở bán hay bắt đầu P2.
 
@@ -1274,15 +1410,15 @@ Xác nhận P1 không làm hỏng P0 và Admin chính có thể chuẩn bị n�
 ### A. Trước khi gộp nhánh · Phase 14
 
 - [ ] Đúng kho GitHub mới, đúng PR `develop` → `main` và commit cần phát hành. Không có đích đẩy về kho cũ. Preview hiển thị đúng bản, chỉ xuất bản thư mục giao diện đã dựng.
-- [ ] Phase 1–13 đã có bảng kiểm thử và duyệt. Toàn bộ kiểm tra tự động, kiểm thử thực tế, hồi quy P0 và khôi phục tại Phase 14 đều đạt trên cùng bản. Không tự ghi PASS cho lần phát hành chưa chạy.
+- [ ] Phase 1–13, bao gồm 4B, đã có bảng kiểm thử và duyệt. Toàn bộ kiểm tra tự động, kiểm thử thực tế, hồi quy P0 và khôi phục tại Phase 14 đều đạt trên cùng bản. Không tự ghi PASS cho lần phát hành chưa chạy.
 - [ ] Ba ca **6.2(1), 6.2(2), 6.2(3)** có bằng chứng A/B, đổi giá 120.000đ → 160.000đ với đúng một đơn và PDF, quyền đọc/nhắn YC và HT.
-- [ ] Guest phải đăng nhập. Chỉ Admin chính xem danh sách khách và xóa phiếu sau xác nhận. Phó Admin không xóa được, không quản lý danh mục, thành viên, liên hệ, cấp quyền hay xem nhật ký. Không đưa màn hình P1 vào điều kiện hoàn thành P0.
+- [ ] Guest chỉ xem Landing Page, tài nguyên công khai và màn hình xác thực. Kiểm tra trang nội bộ bắt buộc đăng nhập. Chỉ Admin chính xem danh sách khách và xóa phiếu sau xác nhận. Phó Admin không xóa được, không quản lý danh mục, thành viên, liên hệ, cấp quyền hay xem nhật ký. Không đưa màn hình P1 vào điều kiện hoàn thành P0.
 - [ ] Kiểm tra đủ bốn vai trò, hai kiểu nhận, giỏ và Mua ngay, PDF tiếng Việt, thử lại sau gián đoạn, đổi trạng thái, xóa phiếu và chặn gửi trùng.
 - [ ] Kiểm tra giao diện màu kem–cam, hồ sơ Mentor trước, thẻ, tìm kiếm, lọc, tuyết, giỏ bên cạnh, điều hướng bàn phím và các chiều rộng 320/390/768/1366 px.
 - [ ] Nút **Làm mới** hoạt động. Mỗi tab quản trị hiển thị và có mạng chỉ có một lịch 60 giây. Ẩn tab, rời trang, mất mạng và mất quyền đều dừng. Quay lại đồng bộ ngay, không trùng. Không có kết nối Realtime, SSE hay lịch nền của khách.
 - [ ] PostgreSQL sạch trên Neon Free, ưu tiên Singapore. Đủ khóa ngoại và chỉ mục, không chuyển SQLite. Cấu hình Auth, API và Storage của Preview tách khỏi môi trường phát hành.
 - [ ] Biến kết nối và quyền máy chủ không lộ qua Git, gói giao diện hoặc log. Đã diễn tập khởi tạo Admin an toàn và gỡ `INITIAL_ADMIN_EMAIL` sau khi dùng. Không dùng mã thiết lập ở console.
-- [ ] Đăng ký demo hoạt động khi chưa có SMTP riêng. Không nâng quyền dựa trên email chưa đối chiếu. URL đăng nhập trở về đúng môi trường.
+- [ ] Google và OTP xác minh được email, khách mới không đăng ký mật khẩu. Hai nhóm dùng đúng cổng. Ban Chủ nhiệm đặt mật khẩu được, phiên cũ không dùng lại được. OAuth, SMTP, miền tin cậy và khóa ký riêng đã được kiểm tra cho đúng môi trường.
 - [ ] Ảnh mẫu nén WebP, cache theo phiên bản, quyền đọc và lỗi thay ảnh đã kiểm tra. Khách biết rõ đây là dữ liệu mẫu. Không có quy trình giao hàng thật khi thử.
 - [ ] Kiểm tra hạn mức 300 credits/tháng, 100 CU-giờ/tháng và 5 GB egress/tháng trên tài khoản thực. Đủ ngân sách cho lần phát hành và kiểm thử sau phát hành. Không bật trả phí tự động.
 - [ ] Có bản sao mã hóa và diễn tập khôi phục SQL, tệp ảnh thành công. Đã thử triển khai lại trên Preview để xác nhận đơn, thông tin giá và hội thoại không mất.
