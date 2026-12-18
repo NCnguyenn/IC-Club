@@ -41,13 +41,13 @@ function settings(who = admin) {
   };
 }
 
-function request(who?: Actor, query = "", body?: unknown, source = origin) {
+function request(who?: Actor, query = "", body?: unknown, source = origin, postPath = "/api/admin-roles") {
   const write = body !== undefined;
   const cookie = who ? sessionCookie({
     token: who.neonAuthId, uid: who.neonAuthId, exp: Date.now() + 60000, member: false,
     version: who.version ?? 0, method: who.method ?? (who === admin || who === deputy ? "password" : "otp"),
   }).split(";")[0] : "";
-  return new Request(origin + (write ? "/api/admin-roles" : "/api/admin-customers") + query, {
+  return new Request(origin + (write ? postPath : "/api/admin-customers") + query, {
     method: write ? "POST" : "GET",
     headers: {
       cookie,
@@ -319,7 +319,7 @@ describe("API danh sách khách và quyền Phó Admin", () => {
         { action: "verify-otp", email: second.email, otp: "012345" },
         { action: "staff-login", email: admin.email, password: randomUUID() },
       ]) {
-        const response = await auth(request(actor, "", payload));
+        const response = await auth(request(actor, "", payload, origin, "/api/auth"));
         expect(response.status).toBe(403);
       }
     }

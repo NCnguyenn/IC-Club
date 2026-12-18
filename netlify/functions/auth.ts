@@ -9,7 +9,7 @@ export const config = {
 
 export default async function handle(request: Request) {
   try {
-    const input = await readAuth(request);
+    const input = await readAuth(request, config.path);
     if (input instanceof Response) return input;
     const { data, email } = input;
     const { action, password, otp, accountType } = data;

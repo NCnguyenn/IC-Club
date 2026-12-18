@@ -27,8 +27,9 @@ const signup = {
 };
 const remote = vi.fn<typeof fetch>();
 
-function request(method = "GET", payload?: unknown, token = "", source = origin) {
-  return new Request(origin + (method === "POST" ? "/api/auth" : "/api/me"), {
+function request(method = "GET", payload?: unknown, token = "", source = origin,
+  path = method === "POST" ? "/api/auth" : "/api/me") {
+  return new Request(origin + path, {
     method,
     headers: { origin: source, cookie: token, "content-type": "application/json" },
     body: payload ? JSON.stringify(payload) : undefined,
@@ -99,16 +100,26 @@ function signed(exp = Date.now()+60000, uid: string = randomUUID(), method: "pas
 }
 
 describe("4B.3 — hợp đồng xác thực", () => {
+  it("chặn đường dẫn phụ ngoài quy tắc giới hạn xác thực", async () => {
+    for (const [handler, name] of [[auth, "auth"], [send, "auth-otp-send"]] as const) {
+      for (const path of ["/api/" + name + "/", "/.netlify/functions/" + name]) {
+        const result = await handler(request("POST", {}, "", origin, path));
+        expect(result.status).toBe(404);
+      }
+    }
+    expect(remote).not.toHaveBeenCalled();
+  });
   it("tách hạn mức gửi khỏi đăng nhập, kiểm tra JSON và Origin", async () => {
     expect(config).toMatchObject({ path: "/api/auth", rateLimit: { windowLimit: 10, windowSize: 60 } });
     expect(sendConfig).toMatchObject({ path: "/api/auth-otp-send",
       rateLimit: { windowLimit: 3, windowSize: 60, aggregateBy: ["ip", "domain"] } });
     for (const handler of [auth, send, me]) {
       const method = handler === me ? "PATCH" : "POST";
+      const path = handler === send ? sendConfig.path : undefined;
       for (const ref of ["https://other.test", "", "null"]) {
-        expect((await handler(request(method, {}, "", ref))).status).toBe(403);
+        expect((await handler(request(method, {}, "", ref, path))).status).toBe(403);
       }
-      const r = request(method, {});
+      const r = request(method, {}, "", origin, path);
       r.headers.set("content-type", "text/plain");
       expect((await handler(r)).status).toBe(415);
     }
@@ -128,7 +139,7 @@ describe("4B.3 — hợp đồng xác thực", () => {
     const answers = [];
     for (const purpose of ["sign-in", "forget-password"]) {
       for (const email of [staff.email, verify.email]) {
-        const response = await send(request("POST", { email, purpose }));
+        const response = await send(request("POST", { email, purpose }, "", origin, sendConfig.path));
         answers.push([response.status, await response.text()]);
       }
     }
@@ -157,7 +168,7 @@ describe("4B.3 — hợp đồng xác thực", () => {
     if (mismatch === "chưa xác minh") await client.exec('UPDATE neon_auth."user" SET "emailVerified" = false');
     if (mismatch === "trùng") await db.execute(sql`INSERT INTO neon_auth."user" VALUES (${randomUUID()}, ${staff.email}, true)`);
     remote.mockImplementation(async () => Response.json({ success: true }));
-    expect((await send(request("POST", { email: staff.email, purpose: "forget-password" }))).status).toBe(202);
+    expect((await send(request("POST", { email: staff.email, purpose: "forget-password" }, "", origin, sendConfig.path))).status).toBe(202);
     expect((await auth(request("POST", { ...staff, action: "staff-reset-password", otp: verify.otp }))).status).toBe(401);
     expect(remote).not.toHaveBeenCalled();
     expect((await db.select().from(schema.users))[0].authVersion).toBe(0);
@@ -381,7 +392,7 @@ describe("4B.3 — chống lẫn phiên, đổi quyền và rò rỉ tài khoả
   it("không gửi mã hoặc đổi mật khẩu khi thiếu khóa ký", async () => {
     await makeStaff();
     vi.stubEnv("AUTH_PROOF_SECRET", "");
-    expect((await send(request("POST", {email: verify.email, purpose:"sign-in"}))).status).toBe(503);
+    expect((await send(request("POST", {email: verify.email, purpose:"sign-in"}, "", origin, sendConfig.path))).status).toBe(503);
     expect((await auth(request("POST", {...staff, action:"staff-reset-password", otp:verify.otp}))).status).toBe(503);
     expect(remote).not.toHaveBeenCalled();
   });
@@ -432,7 +443,7 @@ describe("4B.3 — chống lẫn phiên, đổi quyền và rò rỉ tài khoả
     for (const status of [429, 500]) {
       remote.mockResolvedValueOnce(new Response(null, {status}));
       for (const email of [staff.email, verify.email]) {
-        expect((await send(request("POST", {email,purpose:"sign-in"}))).status).toBe(202);
+        expect((await send(request("POST", {email,purpose:"sign-in"}, "", origin, sendConfig.path))).status).toBe(202);
       }
     }
   });

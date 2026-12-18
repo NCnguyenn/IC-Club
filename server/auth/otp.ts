@@ -9,7 +9,9 @@ import { verifiedIdentity } from "./roles";
 export const badInput = () => json({ error: "Kiểm tra lại thông tin đã nhập." }, 400);
 export const denied = () => json({ error: "Không thể xác thực. Hãy kiểm tra thông tin và lối đăng nhập." }, 401);
 
-export async function readAuth(request: Request) {
+export async function readAuth(request: Request, limitedPath: string) {
+  // Netlify có thể chuyển cả đường dẫn có dấu / cuối tới cùng Function.
+  if (new URL(request.url).pathname !== limitedPath) return json({ error: "Không tìm thấy đường dẫn." }, 404);
   if (request.method !== "POST") return json({ error: "Phương thức không được hỗ trợ." }, 405, { allow: "POST" });
   if (!sameOrigin(request)) return json({ error: "Nguồn yêu cầu không hợp lệ." }, 403);
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
