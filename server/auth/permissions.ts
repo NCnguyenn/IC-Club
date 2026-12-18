@@ -1,5 +1,5 @@
 import { json } from "../http";
-import { currentSession } from "./session";
+import { currentSession, withSessionCookie } from "./session";
 
 // Mục 4.2. Quyền "own" vẫn đòi hỏi truy vấn giới hạn theo người sở hữu.
 // Các quyền P1/P2 chỉ mô tả ma trận, không tự mở thêm API.
@@ -32,7 +32,7 @@ export async function requirePermission(request: Request, permission: string) {
   const session = await currentSession(request);
   if (!session) return json({ error: "Vui lòng đăng nhập lại." }, 401);
   if (!can(session.user.role, permission)) {
-    return json({ error: "Bạn không có quyền thực hiện thao tác này." }, 403);
+    return withSessionCookie(json({ error: "Bạn không có quyền thực hiện thao tác này." }, 403), session);
   }
   return session;
 }

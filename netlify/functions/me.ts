@@ -1,17 +1,50 @@
-import { currentSession, sameOrigin, signOut } from "../../server/auth/session";
-import { json } from "../../server/http";
+import { and, eq } from "drizzle-orm";
+import { currentSession, sameOrigin, signOut, withSessionCookie } from "../../server/auth/session";
+import { createDbClient } from "../../server/db/client";
+import { users } from "../../server/db/schema";
+import { json, readJson } from "../../server/http";
+
+const expired = () => json({ error: "Vui lòng đăng nhập lại." }, 401);
+const field = (value: unknown, max: number) =>
+  typeof value === "string" && value.length <= max && !/\p{Cc}/u.test(value) ? value.trim() : "";
 
 export default async function handle(request: Request) {
   try {
-    if (request.method === "DELETE") {
-      if (!sameOrigin(request)) return json({ error: "Nguồn yêu cầu không hợp lệ." }, 403);
-      return await signOut(request);
+    if (!["GET", "DELETE", "PATCH"].includes(request.method)) {
+      return json({ error: "Phương thức không được hỗ trợ." }, 405, { allow: "GET, DELETE, PATCH" });
     }
-    if (request.method !== "GET") {
-      return json({ error: "Phương thức không được hỗ trợ." }, 405, { allow: "GET, DELETE" });
+    if (request.method !== "GET" && !sameOrigin(request)) return json({ error: "Nguồn yêu cầu không hợp lệ." }, 403);
+    if (request.method === "DELETE") return await signOut(request);
+    if (request.method === "PATCH" && request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
+      return json({ error: "Vui lòng gửi dữ liệu JSON." }, 415);
     }
+
     const session = await currentSession(request);
-    return session ? json(session) : json({ error: "Vui lòng đăng nhập lại." }, 401);
+    if (!session) return expired();
+    const { user, expiresAt, needsMemberProfile } = session;
+    if (request.method === "GET") return withSessionCookie(json({ user, expiresAt, needsMemberProfile }), session);
+
+    const invalid = () => withSessionCookie(json({ error: "Kiểm tra họ tên, chuyên ngành và MSSV." }, 400), session);
+    if (user.role !== "CUSTOMER") return withSessionCookie(json({ error: "Không thể cập nhật hồ sơ tại đây." }, 403), session);
+    const input = await readJson(request, 2048).catch(() => null);
+    if (input instanceof Response) return withSessionCookie(input, session);
+    if (!input || typeof input !== "object" || Array.isArray(input)) return invalid();
+    const data = input as Record<string, unknown>;
+    const done = () => json({ success: true }, 200, { "set-cookie": session.clearIntent() });
+    if (data.skip === true && Object.keys(data).length === 1 && needsMemberProfile) return done();
+    const fullName = field(data.fullName, 120);
+    const major = field(data.major, 120);
+    const studentId = field(data.studentId, 40);
+    if (Object.keys(data).length !== 3 || !fullName || fullName === "Khách hàng" || !major || !studentId) return invalid();
+    const { db, close } = createDbClient();
+    try {
+      const changed = await db.update(users).set({ fullName, major, studentId, accountType: "MEMBER", updatedAt: new Date() })
+        .where(and(eq(users.id, user.id), eq(users.roleCode, "CUSTOMER"), eq(users.authVersion, session.authVersion)))
+        .returning({ id: users.id });
+      return changed.length ? done() : expired();
+    } finally {
+      await close();
+    }
   } catch {
     return json({ error: "Không thể xử lý phiên. Vui lòng thử lại." }, 503);
   }

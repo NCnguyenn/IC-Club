@@ -1,7 +1,9 @@
 import { resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 import { PGlite } from "@electric-sql/pglite";
-import { eq } from "drizzle-orm";
+import { sql } from "drizzle-orm";
+import send, { config as sendConfig } from "../netlify/functions/auth-otp-send";
+import { finishLogin, sessionCookie } from "../server/auth/session";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -19,7 +21,6 @@ vi.mock("../server/db/client", () => ({
 const origin = "https://preview.example.test";
 const upstream = "https://ep-test.neonauth.ap-southeast-1.aws.neon.tech/neondb/auth";
 const neonCookie = "__Secure-neon-auth.session_token=opaque%2Bsigned";
-const cookie = "__Host-btec-session=opaque%2Bsigned";
 const signup = {
   action: "register", name: "Khách thử", email: "demo@example.test",
   password: "mật khẩu thử dài hơn 15",
@@ -43,11 +44,15 @@ function session(id: string, verified = false, expires = Date.now() + 3600000) {
 
 beforeAll(async () => {
   await migrate(db, { migrationsFolder: resolve(import.meta.dirname, "../drizzle") });
+  await client.exec('CREATE SCHEMA neon_auth; CREATE TABLE neon_auth.account ("userId" uuid, "providerId" text, "updatedAt" timestamptz, password text)');
   await db.insert(schema.roles).values([
     { code: "CUSTOMER", name: "Khách" }, { code: "SUB_ADMIN", name: "Phó Admin" },
   ]);
 });
-beforeEach(() => {
+beforeEach(async () => {
+  await db.delete(schema.users);
+  await client.exec("DELETE FROM neon_auth.account");
+  vi.stubEnv("AUTH_PROOF_SECRET", "x".repeat(40));
   remote.mockReset();
   vi.stubGlobal("fetch", remote);
   vi.stubEnv("NEON_AUTH_BASE_URL", upstream);
@@ -70,191 +75,347 @@ describe("A01 — chỉ quay về trang nội bộ", () => {
   );
 });
 
-describe("A02 — đăng ký và đăng nhập bằng Neon Auth", () => {
-  it("chấp nhận hostname Neon có cell số và gọi đúng API", async () => {
-    const cell = upstream.replace(".neonauth.", ".neonauth.c-12.");
-    vi.stubEnv("NEON_AUTH_BASE_URL", cell);
-    remote.mockResolvedValueOnce(Response.json(null));
-    expect((await me(request("GET", undefined, cookie))).status).toBe(401);
-    expect(remote.mock.calls[0][0]).toBe(cell + "/get-session");
-  });
-  it("không gửi cookie khi cell sai định dạng hoặc hostname sai hậu tố", async () => {
-    for (const base of [upstream.replace(".neonauth.", ".neonauth.c-x."),
-      upstream.replace(".tech/", ".tech.example.test/"), upstream.replace("https:", "http:")]) {
-      vi.stubEnv("NEON_AUTH_BASE_URL", base);
-      expect((await me(request("GET", undefined, cookie))).status).toBe(503);
+const verify = { action: "verify-otp", email: "demo@example.test", otp: "012345" };
+const staffId = randomUUID();
+const staff = { action: "staff-login", email: "staff@example.test", password: "x".repeat(8) };
+async function makeStaff(ready = true) {
+  await db.insert(schema.users).values({ neonAuthId: staffId, fullName: "QA", roleCode: "SUB_ADMIN",
+    emailVerified: true, email: staff.email, updatedAt: new Date("2026-01-01") });
+  await db.execute(sql`INSERT INTO neon_auth.account VALUES (${staffId}, 'credential',
+    ${ready ? "2026-02-01" : "2025-01-01"}::timestamptz, 'test')`);
+}
+function loginResponse(identity: ReturnType<typeof session>) {
+  return Response.json({ user: identity.user, token: "never-serialize" }, { headers: { "set-cookie": neonCookie + "; HttpOnly; Secure; Path=/" } });
+}
+function loginMock(identity: ReturnType<typeof session>) {
+  remote.mockResolvedValueOnce(loginResponse(identity)).mockResolvedValueOnce(Response.json(identity));
+}
+function readCookie(response: Response) {
+  return response.headers.get("set-cookie")?.split(";")[0] ?? "";
+}
+function signed(exp = Date.now()+60000, uid: string = randomUUID(), method: "password"|"otp" = "otp") {
+  return sessionCookie({ token:"opaque%2Bsigned", uid, method, version:0, exp, member:false }).split(";")[0];
+}
+
+describe("4B.3 — hợp đồng xác thực", () => {
+  it("tách hạn mức gửi khỏi đăng nhập, kiểm tra JSON và Origin", async () => {
+    expect(config).toMatchObject({ path: "/api/auth", rateLimit: { windowLimit: 10, windowSize: 60 } });
+    expect(sendConfig).toMatchObject({ path: "/api/auth-otp-send",
+      rateLimit: { windowLimit: 3, windowSize: 60, aggregateBy: ["ip", "domain"] } });
+    for (const handler of [auth, send, me]) {
+      const method = handler === me ? "PATCH" : "POST";
+      for (const ref of ["https://other.test", "", "null"]) {
+        expect((await handler(request(method, {}, "", ref))).status).toBe(403);
+      }
+      const r = request(method, {});
+      r.headers.set("content-type", "text/plain");
+      expect((await handler(r)).status).toBe(415);
     }
     expect(remote).not.toHaveBeenCalled();
   });
-  it("giới hạn chung tần suất tại Netlify theo tên miền và IP", () => {
-    expect(config.path).toBe("/api/auth");
-    expect(config.rateLimit).toMatchObject({ windowLimit: 10, windowSize: 60, aggregateBy: ["ip", "domain"] });
-  });
-  it("chặn yêu cầu ghi khác nguồn và thiếu Origin", async () => {
-    for (const source of ["https://outside.test", "null", ""]) {
-      expect((await auth(request("POST", signup, "", source))).status).toBe(403);
-      expect((await me(request("DELETE", undefined, cookie, source))).status).toBe(403);
+  it("đóng cả đăng ký mật khẩu, login cũ và dữ liệu không hợp lệ", async () => {
+    for (const data of [signup, { ...signup, action: "login" }, { ...verify, otp: "1234" },
+      { ...verify, otp: 123456 }, { ...verify, email: "abc" }, { ...verify, role: "ADMIN" },
+      { ...staff, password: "a".repeat(7) }, { ...staff, password: "a".repeat(129) }]) {
+      expect((await auth(request("POST", data))).status).toBe(400);
     }
     expect(remote).not.toHaveBeenCalled();
   });
-  it("chặn mật khẩu 7 ký tự, tên rỗng, email sai, action lạ và body sai loại", async () => {
-    for (const patch of [{ password: "a".repeat(7) }, { name: " " }, { email: "abc" }, { action: "admin" }]) {
-      expect((await auth(request("POST", { ...signup, ...patch }))).status).toBe(400);
+  it("giấu địa chỉ có quyền, chỉ gửi đúng loại OTP cho đúng nhóm", async () => {
+    await makeStaff();
+    remote.mockImplementation(async () => Response.json({ success: true }));
+    const answers = [];
+    for (const purpose of ["sign-in", "forget-password"]) {
+      for (const email of [staff.email, verify.email]) {
+        const response = await send(request("POST", { email, purpose }));
+        answers.push([response.status, await response.text()]);
+      }
     }
-    const req = request("POST", signup);
-    req.headers.set("content-type", "text/plain");
-    expect((await auth(req)).status).toBe(415);
+    expect(new Set(answers.map(x => JSON.stringify(x))).size).toBe(1);
+    expect(remote.mock.calls.map(([path, opts]) => [path, JSON.parse(String(opts?.body))])).toEqual([
+      [upstream + "/email-otp/send-verification-otp", { email: verify.email, type: "sign-in" }],
+      [upstream + "/email-otp/request-password-reset", { email: staff.email }],
+    ]);
+  });
+  it("chặn mã đăng nhập cho quản trị và mật khẩu cho khách trước Neon", async () => {
+    await makeStaff();
+    const results = [];
+    for (const data of [{ ...staff, email: verify.email }, { ...verify, email: staff.email },
+      { ...staff, email: verify.email, action: "staff-reset-password", otp: verify.otp }]) {
+      const r = await auth(request("POST", data));
+      results.push([r.status, await r.text()]);
+    }
+    expect(results[0][0]).toBe(401);
+    expect(results[1]).toEqual(results[0]);
+    expect(results[2]).toEqual(results[0]);
     expect(remote).not.toHaveBeenCalled();
   });
-  it.each(["register", "login"])("chỉ gửi trường được phép tới Neon, cookie HttpOnly cho %s", async (action) => {
-    const id = randomUUID();
-    const identity = session(id);
-    remote.mockResolvedValueOnce(Response.json({ token: "never-serialize", user: identity.user },
-      { headers: { "set-cookie": neonCookie + "; HttpOnly; Secure; Path=/; Max-Age=3600" } }));
-    const password = "a".repeat(8);
-    const response = await auth(request("POST", { ...signup, action, password, role: "ADMIN", emailVerified: true }));
-    expect(response.ok).toBe(true);
-    const [url, init] = remote.mock.calls[0];
-    expect(String(url)).toBe(upstream + (action === "register" ? "/sign-up/email" : "/sign-in/email"));
-    expect(new Headers(init?.headers).get("origin")).toBe(origin);
-    expect(JSON.parse(String(init?.body))).toEqual({ email: signup.email, password,
-      ...(action === "register" ? { name: signup.name } : {}) });
-    const header = response.headers.get("set-cookie");
-    for (const part of [cookie, "HttpOnly", "Secure", "Path=/", "SameSite=Lax"]) expect(header).toContain(part);
-    expect(header).not.toMatch(/domain=/i);
-    expect(await response.text()).not.toMatch(/never-serialize|signed|example.test/);
+  it("thiết lập mật khẩu chỉ cho nhân sự, không tự đăng nhập", async () => {
+    await makeStaff();
+    remote.mockResolvedValueOnce(Response.json({ success: true }));
+    const r = await auth(request("POST", { ...staff, action: "staff-reset-password", otp: verify.otp }));
+    expect(r.status).toBe(200);
+    expect(r.headers.has("set-cookie")).toBe(false);
+    expect(remote.mock.calls[0][0]).toBe(upstream + "/email-otp/reset-password");
+    expect(JSON.parse(String(remote.mock.calls[0][1]?.body))).toEqual({ email: staff.email, otp: verify.otp, password: staff.password });
   });
-  it("demo tắt tự đăng nhập chỉ yêu cầu đăng nhập sau đăng ký", async () => {
-    remote.mockResolvedValueOnce(Response.json({ token: null, user: session(randomUUID()).user }));
-    const response = await auth(request("POST", signup));
-    expect(response.ok).toBe(true);
-    expect(response.headers.has("set-cookie")).toBe(false);
-    expect(await response.json()).toEqual({ loginRequired: true });
+  it("không dùng mật khẩu demo cũ sau khi cấp quyền", async () => {
+    await makeStaff(false);
+    expect((await auth(request("POST", staff))).status).toBe(401);
+    expect(remote).not.toHaveBeenCalled();
   });
-  it("chặn đăng nhập khi bắt buộc xác minh dù Neon cấp token cho email chưa xác minh", async () => {
-    vi.stubEnv("NEON_AUTH_REQUIRE_EMAIL_VERIFICATION", "true");
-    remote.mockResolvedValueOnce(Response.json({ token: "never-serialize", user: session(randomUUID()).user },
-      { headers: { "set-cookie": neonCookie } }));
-    const response = await auth(request("POST", { ...signup, action: "login" }));
-    expect(response.status).toBe(403);
-    expect(response.headers.has("set-cookie")).toBe(false);
-    expect(await response.text()).not.toMatch(/never-serialize|signed/);
+  it("Ban Chủ nhiệm có mật khẩu mới dùng phiên ngắn, không giữ đăng nhập trên thiết bị", async () => {
+    await makeStaff();
+    const identity = session(staffId, true);
+    identity.user.email = staff.email;
+    loginMock(identity);
+    const r = await auth(request("POST", staff));
+    expect(r.status).toBe(200);
+    expect(r.headers.get("set-cookie")).not.toMatch(/Max-Age|Expires/i);
+    expect(remote.mock.calls[0][0]).toBe(upstream + "/sign-in/email");
+    expect(JSON.parse(String(remote.mock.calls[0][1]?.body)).rememberMe).toBe(false);
+    remote.mockResolvedValueOnce(Response.json(identity));
+    expect((await (await me(request("GET", undefined, readCookie(r)))).json()).user.role).toBe("SUB_ADMIN");
   });
-  it("bật xác minh thì không cấp cookie hoặc bỏ qua lỗi gửi thư", async () => {
-    vi.stubEnv("NEON_AUTH_REQUIRE_EMAIL_VERIFICATION", "true");
-    remote.mockResolvedValueOnce(Response.json({ token: null, user: session(randomUUID()).user }));
-    const waiting = await auth(request("POST", signup));
-    expect(await waiting.json()).toMatchObject({ verificationRequired: true });
-    expect(waiting.headers.has("set-cookie")).toBe(false);
-    remote.mockResolvedValueOnce(Response.json({ message: "mailer internal" }, { status: 500 }));
-    const failed = await auth(request("POST", signup));
-    expect(failed.ok).toBe(false);
-    expect(failed.headers.has("set-cookie")).toBe(false);
-    expect(await failed.text()).not.toContain("mailer internal");
-  });
-  it.each([401, 403, 422, 429])("không lộ phản hồi gốc hoặc cấp phiên khi Neon từ chối %s", async (status) => {
-    remote.mockResolvedValueOnce(Response.json({ code: "INVALID_EMAIL_OR_PASSWORD", message: "sensitive" }, { status }));
-    const response = await auth(request("POST", signup));
-    expect(response.ok).toBe(false);
-    if (status === 429) expect(response.status).toBe(429);
-    expect(response.headers.has("set-cookie")).toBe(false);
-    expect(await response.text()).not.toMatch(/sensitive|INVALID_EMAIL/);
+  it.each([400, 401, 403, 422, 429, 503])("lỗi Neon %s không lộ phản hồi gốc", async status => {
+    remote.mockResolvedValueOnce(Response.json({ error: "private-error" }, { status }));
+    const r = await auth(request("POST", verify));
+    expect(r.status).toBe(401);
+    expect(r.headers.has("set-cookie")).toBe(false);
+    expect(await r.text()).not.toContain("private-error");
   });
 });
 
-describe("A03 — xác minh phiên và hồ sơ", () => {
-  it("chuẩn hóa email trước khi tạo, so sánh và cập nhật hồ sơ", async () => {
-    const id = randomUUID();
-    const data = session(id);
-    const email = data.user.email;
-    const load = async (value: string) => {
-      data.user.email = value;
-      remote.mockResolvedValueOnce(Response.json(data));
-      expect((await me(request("GET", undefined, cookie))).status).toBe(200);
-      const [row] = await db.select().from(schema.users).where(eq(schema.users.neonAuthId, id));
-      return row;
-    };
-    const first = await load(" " + email.toUpperCase() + " ");
-    expect(first.email).toBe(email);
-    expect((await load(email)).updatedAt).toEqual(first.updatedAt);
-    const edited = await load("New-" + email.toUpperCase());
-    expect(edited.id).toBe(first.id);
-    expect(edited.email).toBe("new-" + email);
-  });
-  it.each([401, 403])("đăng xuất xóa cookie cả khi Neon báo phiên không còn hợp lệ (%s)", async status => {
-    remote.mockResolvedValueOnce(new Response(null, { status }));
-    const response = await me(request("DELETE", undefined, cookie));
-    expect(response.status).toBe(200);
-    expect(response.headers.get("set-cookie")).toMatch(/^__Host-btec-session=;.*Max-Age=0/);
-    expect(await response.json()).toEqual({ success: true });
-  });
-  it("Guest nhận 401, không gọi Neon, không lưu đệm", async () => {
-    const response = await me(request());
-    expect(response.status).toBe(401);
-    expect(response.headers.get("cache-control")).toBe("no-store");
+describe("4B.3 — bằng chứng phiên", () => {
+  it("Guest và cookie cũ không được đưa lên Neon", async () => {
+    for (const raw of ["", "__Host-btec-session=legacy"]) {
+      const r = await me(request("GET", undefined, raw));
+      expect(r.status).toBe(401);
+      expect(r.headers.get("cache-control")).toBe("no-store");
+    }
     expect(remote).not.toHaveBeenCalled();
   });
-  it("không chấp nhận phiên sai chủ, hết hạn, bị thu hồi hoặc chưa xác minh khi bắt buộc", async () => {
-    const id = randomUUID();
-    const wrong = session(id, true);
-    wrong.session.userId = randomUUID();
-    vi.stubEnv("NEON_AUTH_REQUIRE_EMAIL_VERIFICATION", "true");
-    for (const value of [wrong, session(id, true, Date.now() - 1000), null, session(id)]) {
-      remote.mockResolvedValueOnce(Response.json(value));
-      expect((await me(request("GET", undefined, cookie))).status).toBe(401);
+  it("chỉ gửi cookie tới đúng máy chủ Neon có cell hợp lệ", async () => {
+    const cell = upstream.replace(".neonauth.", ".neonauth.c-12.");
+    vi.stubEnv("NEON_AUTH_BASE_URL", cell);
+    remote.mockResolvedValueOnce(Response.json(null));
+    const raw = signed();
+    expect((await me(request("GET", undefined, raw))).status).toBe(401);
+    expect(remote.mock.calls[0][0]).toBe(cell + "/get-session");
+    for (const base of [cell.replace(".c-12.", ".c-x."), cell.replace(".tech/", ".tech.example.test/"), cell.replace("https:", "http:")]) {
+      vi.stubEnv("NEON_AUTH_BASE_URL", base);
+      expect((await me(request("GET", undefined, raw))).status).toBe(503);
     }
-    expect(await db.select().from(schema.users).where(eq(schema.users.neonAuthId, id))).toHaveLength(0);
-  });
-  it("demo không cần SMTP, một ID chỉ tạo một Customer, không suy quyền từ email hoặc Neon", async () => {
-    const id = randomUUID();
-    const data = session(id);
-    vi.stubEnv("INITIAL_ADMIN_EMAIL", data.user.email);
-    remote.mockImplementation(async () => Response.json(data));
-    const load = () => me(request("GET", undefined, cookie + "; other=private"));
-    const responses = await Promise.all([load(), load(), load()]);
-    const rows = await db.select().from(schema.users).where(eq(schema.users.neonAuthId, id));
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ roleCode: "CUSTOMER", emailVerified: false });
-    for (const response of responses) {
-      expect(response.status).toBe(200);
-      expect(await response.json()).toEqual({
-        user: { id: rows[0].id, fullName: signup.name, email: data.user.email, role: "CUSTOMER", emailVerified: false },
-        expiresAt: data.session.expiresAt,
-      });
-    }
-    expect(new Headers(remote.mock.calls[0][1]?.headers).get("cookie")).toBe(neonCookie);
-    await db.update(schema.users).set({ roleCode: "SUB_ADMIN" }).where(eq(schema.users.neonAuthId, id));
-    expect(await (await load()).json()).toMatchObject({ user: { role: "SUB_ADMIN" } });
-  });
-  it("nhận người đã xác minh khi bật yêu cầu xác minh", async () => {
-    vi.stubEnv("NEON_AUTH_REQUIRE_EMAIL_VERIFICATION", "true");
-    remote.mockResolvedValueOnce(Response.json(session(randomUUID(), true)));
-    expect(await (await me(request("GET", undefined, cookie))).json()).toMatchObject({
-      user: { role: "CUSTOMER", emailVerified: true },
-    });
-  });
-  it("thiếu cấu hình hoặc lỗi mạng phải đóng quyền và giấu lỗi nội bộ", async () => {
-    remote.mockRejectedValueOnce(new Error("private internal error"));
-    const failed = await me(request("GET", undefined, cookie));
-    expect(failed.status).toBeGreaterThanOrEqual(500);
-    expect(await failed.text()).not.toContain("private");
-    vi.stubEnv("NEON_AUTH_BASE_URL", "");
-    expect((await auth(request("POST", signup))).status).toBeGreaterThanOrEqual(500);
     expect(remote).toHaveBeenCalledTimes(1);
   });
-  it("Neon lỗi khi đăng xuất thì báo lỗi và giữ cookie để thử lại", async () => {
-    remote.mockResolvedValueOnce(Response.json({ message: "private" }, { status: 500 }));
-    const response = await me(request("DELETE", undefined, cookie));
-    expect(response.status).toBeGreaterThanOrEqual(500);
-    expect(response.headers.has("set-cookie")).toBe(false);
-    expect(await response.json()).toEqual({ error: expect.not.stringContaining("private") });
+  it.each(["otp", "google"] as const)("từ chối %s khi chưa xác minh kể cả demo và thu hồi phiên", async method => {
+    const identity = session(randomUUID());
+    remote.mockResolvedValueOnce(Response.json(identity)).mockResolvedValueOnce(Response.json({ success: true }));
+    const r = await finishLogin(request(), loginResponse(identity), method);
+    expect(r.status).toBe(401);
+    expect(r.headers.has("set-cookie")).toBe(false);
+    expect(remote.mock.calls.at(-1)?.[0]).toBe(upstream + "/sign-out");
+    expect(await db.select().from(schema.users)).toHaveLength(0);
   });
-  it("đăng xuất thu hồi phiên Neon và xóa cookie", async () => {
-    remote.mockResolvedValueOnce(Response.json({ success: true }));
-    const response = await me(request("DELETE", undefined, cookie));
-    expect(response.ok).toBe(true);
-    expect(String(remote.mock.calls[0][0])).toBe(upstream + "/sign-out");
-    expect(new Headers(remote.mock.calls[0][1]?.headers).get("cookie")).toBe(neonCookie);
-    expect(response.headers.get("set-cookie")).toContain("Max-Age=0");
+  it("chặn Google cho quản trị, thu hồi phiên không cấp cookie", async () => {
+    await makeStaff();
+    const identity = session(staffId, true);
+    identity.user.email = staff.email;
+    remote.mockResolvedValueOnce(Response.json(identity)).mockResolvedValueOnce(Response.json({ success: true }));
+    const r = await finishLogin(request(), loginResponse(identity), "google");
+    expect(r.status).toBe(403);
+    expect(r.headers.has("set-cookie")).toBe(false);
+    expect(remote.mock.calls.at(-1)?.[0]).toBe(upstream + "/sign-out");
+  });
+  it("phiên OTP đúng ID, tên tạm, thời gian gốc, không nhận quyền Neon, cookie bền", async () => {
+    const identity = session(randomUUID(), true);
+    Object.assign(identity.user, { email: verify.email.toUpperCase(), name: "", createdAt: "2026-08-01T01:02:03Z" });
+    loginMock(identity);
+    const r = await auth(request("POST", verify));
+    expect(r.status).toBe(200);
+    expect(remote.mock.calls[0][0]).toBe(upstream + "/sign-in/email-otp");
+    expect(JSON.parse(String(remote.mock.calls[0][1]?.body))).toEqual({ email: verify.email, otp: verify.otp });
+    expect(r.headers.get("set-cookie")).toMatch(/Path=\/; HttpOnly; Secure; SameSite=Lax; Max-Age=35\d\d|Max-Age=3600/);
+    expect(await r.text()).not.toContain("never-serialize");
+    const [row] = await db.select().from(schema.users);
+    expect(row).toMatchObject({ fullName: "Khách hàng", email: verify.email, emailVerified: true, roleCode: "CUSTOMER",
+      createdAt: new Date("2026-08-01T01:02:03Z") });
+    remote.mockResolvedValueOnce(Response.json(identity));
+    const response = await me(request("GET", undefined, readCookie(r)));
+    expect(Object.keys(await response.json()).sort()).toEqual(["expiresAt", "needsMemberProfile", "user"]);
+  });
+  it("tạo đồng thời một hồ sơ, trùng email khác UUID không tự liên kết", async () => {
+    const identity = session(randomUUID(), true);
+    remote.mockImplementation(async () => Response.json(identity));
+    const results = await Promise.all(["otp", "google"].map(m =>
+      finishLogin(request(), loginResponse(identity), m as "google" | "otp")));
+    expect(results.map(r => r.status)).toEqual([200,200]);
+    const other = session(randomUUID(), true);
+    other.user.email = identity.user.email;
+    remote.mockResolvedValueOnce(Response.json(other)).mockResolvedValueOnce(Response.json({ success: true }));
+    expect((await finishLogin(request(), loginResponse(other), "otp")).status).toBe(401);
+    expect(await db.select().from(schema.users)).toHaveLength(1);
+  });
+  it("chặn thiếu khóa, khóa ngắn hoặc dùng chung cấu hình kết nối", async () => {
+    const raw = signed();
+    for (const weak of ["", "abc", upstream]) {
+      vi.stubEnv("AUTH_PROOF_SECRET", weak);
+      expect((await me(request("GET", undefined, raw))).status).toBe(503);
+    }
+    expect(remote).not.toHaveBeenCalled();
+  });
+  it("chặn chữ ký sửa, hết hạn, cookie trùng và khóa môi trường khác", async () => {
+    const raw = signed();
+    for (const bad of [raw + "x", raw + "; " + raw, signed(Date.now() - 1000)]) {
+      expect((await me(request("GET", undefined, bad))).status).toBe(401);
+    }
+    vi.stubEnv("AUTH_PROOF_SECRET", "z".repeat(40));
+    expect((await me(request("GET", undefined, raw))).status).toBe(401);
+    expect(remote).not.toHaveBeenCalled();
+  });
+  it("đối chiếu chủ, hạn, cờ xác minh, phương thức và phiên bản trên từng API", async () => {
+    const id = randomUUID();
+    const identity = session(id, true);
+    await db.insert(schema.users).values({ neonAuthId: id, email: identity.user.email, fullName: "A", emailVerified: true });
+    const raw = signed(undefined, id);
+    for (const item of [session(id), session(randomUUID(), true), session(id, true, Date.now()-1000), null,
+      { ...identity, session: { ...identity.session, userId: randomUUID() } }]) {
+      remote.mockResolvedValueOnce(Response.json(item));
+      expect((await me(request("GET", undefined, raw))).status).toBe(401);
+    }
+    remote.mockResolvedValueOnce(Response.json(identity));
+    expect((await me(request("GET", undefined, signed(undefined, id, "password")))).status).toBe(401);
+    await db.update(schema.users).set({ authVersion: 2 });
+    remote.mockResolvedValueOnce(Response.json(identity));
+    expect((await me(request("GET", undefined, raw))).status).toBe(401);
+  });
+  it("chỉ gia hạn khi Neon xác nhận hạn mới", async () => {
+    const id = randomUUID();
+    const identity = session(id, true);
+    await db.insert(schema.users).values({ neonAuthId:id, fullName:"A", email:identity.user.email, emailVerified:true });
+    remote.mockResolvedValueOnce(Response.json(identity));
+    const r = await me(request("GET", undefined, signed(Date.now()+5000, id)));
+    expect(r.headers.get("set-cookie")).toContain("Max-Age=");
+  });
+  it.each([200, 401, 403, 503])("đăng xuất với mã Neon %s", async status => {
+    remote.mockResolvedValueOnce(Response.json({ success: status===200 }, {status}));
+    const r = await me(request("DELETE", undefined, signed()));
+    expect(r.status).toBe(status===503 ? 502 : 200);
+    expect(r.headers.get("set-cookie")?.includes("Max-Age=0") ?? false).toBe(status!==503);
+  });
+});
+
+describe("4B.3 — thành viên", () => {
+  it("hoàn tất trên cùng hồ sơ, giữ MEMBER khi chọn khách, không lộ dữ liệu khác", async () => {
+    const id = randomUUID();
+    const identity = session(id,true);
+    remote.mockImplementation(async () => Response.json(identity));
+    const login = await finishLogin(request(), loginResponse(identity), "google", true);
+    const raw = readCookie(login);
+    expect((await (await me(request("GET", undefined, raw))).json()).needsMemberProfile).toBe(true);
+    const info = { fullName:"Tên thành viên", major:"Điện tử", studentId:"0012A" };
+    const updated = await me(request("PATCH", info, raw));
+    expect(updated.status).toBe(200);
+    const again = await finishLogin(request(), loginResponse(identity), "otp");
+    const data = await (await me(request("GET", undefined, readCookie(again)))).json();
+    expect(data.user).toMatchObject({ ...info, role:"CUSTOMER", accountType:"MEMBER" });
+    expect(data.needsMemberProfile).toBe(false);
+    expect(await db.select().from(schema.users)).toHaveLength(1);
+  });
+  it("bỏ qua không lưu bản nháp, xóa ý định trong cookie", async () => {
+    const identity = session(randomUUID(), true);
+    remote.mockImplementation(async () => Response.json(identity));
+    const raw = readCookie(await finishLogin(request(), loginResponse(identity), "otp", true));
+    const skip = await me(request("PATCH", { skip:true }, raw));
+    const result = await (await me(request("GET", undefined, readCookie(skip)))).json();
+    expect(result.needsMemberProfile).toBe(false);
+    expect(result.user.accountType).toBe("CUSTOMER");
+    expect(result.user.major).toBeNull();
+  });
+  it("chặn giả mạo chủ, role, trường rỗng hoặc quá dài", async () => {
+    const identity = session(randomUUID(),true);
+    remote.mockImplementation(async () => Response.json(identity));
+    const raw = readCookie(await finishLogin(request(), loginResponse(identity), "otp"));
+    const entry = {fullName:"Tên mẫu", major:"CNTT", studentId:"0123"};
+    for (const patch of [{id:randomUUID()}, {role:"ADMIN"}, {studentId: " "}, {major:" "}, {fullName:"Khách hàng"}, {major:"x".repeat(300)}]) {
+      expect((await me(request("PATCH", {...entry,...patch}, raw))).status).toBe(400);
+    }
+    expect((await me(request("PATCH", entry))).status).toBe(401);
+  });
+});
+
+describe("4B.3 — chống lẫn phiên, đổi quyền và rò rỉ tài khoản", () => {
+  it("không gửi mã hoặc đổi mật khẩu khi thiếu khóa ký", async () => {
+    await makeStaff();
+    vi.stubEnv("AUTH_PROOF_SECRET", "");
+    expect((await send(request("POST", {email: verify.email, purpose:"sign-in"}))).status).toBe(503);
+    expect((await auth(request("POST", {...staff, action:"staff-reset-password", otp:verify.otp}))).status).toBe(503);
+    expect(remote).not.toHaveBeenCalled();
+  });
+  it("đổi mật khẩu qua OTP tăng phiên bản và vô hiệu hóa cả phiên cũ còn ở Neon", async () => {
+    await makeStaff();
+    const cookie = signed(undefined, staffId, "password");
+    remote.mockResolvedValueOnce(Response.json({success:true}));
+    const r = await auth(request("POST", {...staff, action:"staff-reset-password", otp:verify.otp}));
+    expect(r.status).toBe(200);
+    const identity = session(staffId, true);
+    identity.user.email = staff.email;
+    remote.mockResolvedValueOnce(Response.json(identity));
+    expect((await me(request("GET", undefined, cookie))).status).toBe(401);
+    expect((await db.select().from(schema.users))[0].authVersion).toBe(1);
+  });
+  it("từ chối nếu quyền đổi trong khi Neon đặt mật khẩu", async () => {
+    await makeStaff();
+    remote.mockImplementationOnce(async () => {
+      await db.update(schema.users).set({authVersion:1,roleCode:"CUSTOMER"});
+      return Response.json({success:true});
+    });
+    const r = await auth(request("POST", {...staff, action:"staff-reset-password", otp:verify.otp}));
+    expect(r.status).toBe(401);
+    expect((await db.select().from(schema.users))[0].authVersion).toBe(1);
+  });
+  it("từ chối khi quyền bị cấp rồi thu hồi giữa lúc xác minh OTP", async () => {
+    const id = randomUUID();
+    const identity = session(id, true);
+    identity.user.email = verify.email;
+    await db.insert(schema.users).values({neonAuthId:id, fullName:"A",email:verify.email,emailVerified:true});
+    remote.mockImplementationOnce(async () => {
+      await db.update(schema.users).set({authVersion:2});
+      return loginResponse(identity);
+    }).mockResolvedValueOnce(Response.json(identity)).mockResolvedValueOnce(Response.json({success:true}));
+    const r = await auth(request("POST", verify));
+    expect(r.status).toBe(401);
+    expect(r.headers.has("set-cookie")).toBe(false);
+  });
+  it("không tạo thêm hồ sơ Google trùng email đã chuẩn hóa của UUID khác", async () => {
+    const identity = session(randomUUID(), true);
+    await db.insert(schema.users).values({neonAuthId:randomUUID(),fullName:"B",email:" "+identity.user.email.toUpperCase()+" "});
+    remote.mockResolvedValueOnce(Response.json(identity)).mockResolvedValueOnce(Response.json({ success:true }));
+    expect((await finishLogin(request(),loginResponse(identity),"google")).status).toBe(401);
+    expect(await db.select().from(schema.users)).toHaveLength(1);
+  });
+  it("lỗi nhà cung cấp khi gửi mã không để lộ nhóm tư cách qua mã HTTP", async () => {
+    await makeStaff();
+    for (const status of [429, 500]) {
+      remote.mockResolvedValueOnce(new Response(null, {status}));
+      for (const email of [staff.email, verify.email]) {
+        expect((await send(request("POST", {email,purpose:"sign-in"}))).status).toBe(202);
+      }
+    }
+  });
+  it("thu hồi phiên Neon khi đăng xuất dù phiên ngắn của BFF đã hết hạn", async () => {
+    remote.mockResolvedValueOnce(Response.json({ success:true }));
+    const r = await me(request("DELETE", undefined, signed(Date.now()-1,staffId,"password")));
+    expect(r.status).toBe(200);
+    expect(remote.mock.calls[0]?.[0]).toBe(upstream + "/sign-out");
+  });
+  it("không mất phiên xoay khi sửa hồ sơ sai", async () => {
+    const id = randomUUID();
+    const identity = session(id,true);
+    await db.insert(schema.users).values({neonAuthId:id,fullName:"A",email:identity.user.email,emailVerified:true});
+    remote.mockResolvedValueOnce(Response.json(identity,{headers:{"set-cookie":neonCookie}}));
+    const r = await me(request("PATCH", {}, signed(undefined,id)));
+    expect(r.status).toBe(400);
+    expect(r.headers.has("set-cookie")).toBe(true);
   });
 });

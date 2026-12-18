@@ -1,0 +1,41 @@
+import { createServer } from "node:http";
+import { expect, it, vi } from "vitest";
+import type { ViteDevServer } from "vite";
+import { devApi } from "../scripts/dev-api";
+
+it("Vite chuyển PATCH, callback, gửi OTP và nhiều cookie như Functions", async () => {
+  const server = createServer();
+  const mock = {
+    middlewares: { use: (_path: string, handle: () => void) => server.on("request", handle) },
+    ssrLoadModule: vi.fn(async (file: string) => ({
+      default: async (r: Request) => Response.json({
+        file: file.split("/").pop(), path: new URL(r.url).pathname, body: await r.text(),
+      }, { headers: [["set-cookie", "first=a"], ["set-cookie", "second=b"]] }),
+    })),
+  };
+  const hook = devApi().configureServer;
+  if (typeof hook !== "function") throw new Error();
+  const noEnv = vi.spyOn(process, "loadEnvFile").mockImplementation(() => {});
+  try {
+    await hook.call({} as never, mock as unknown as ViteDevServer);
+  } finally {
+    noEnv.mockRestore();
+  }
+  await new Promise<void>(done => server.listen(0, "127.0.0.1", done));
+  try {
+    const addr = server.address();
+    if (!addr || typeof addr === "string") throw new Error();
+    const url = "http://127.0.0.1:" + addr.port;
+    for (const [path, file] of [["/me", "me.ts"], ["/auth-otp-send","auth-otp-send.ts"],
+      ["/auth-google","auth-google.ts"], ["/auth-google/callback","auth-google.ts"]]) {
+      const write = path === "/me";
+      const r = await fetch(url + path, write ? { method:"PATCH", body:"{}" } : {});
+      expect(r.status).toBe(200);
+      expect(await r.json()).toEqual({file, path:"/api" + path, body:write ? "{}" : ""});
+      expect(r.headers.getSetCookie()).toEqual(["first=a","second=b"]);
+    }
+    expect((await fetch(url + "/auth-google/other")).status).toBe(404);
+  } finally {
+    server.close();
+  }
+});

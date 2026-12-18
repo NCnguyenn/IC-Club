@@ -1,6 +1,6 @@
 import { requirePermission } from "../../server/auth/permissions";
 import { changeDeputyRole, type DeputyChange } from "../../server/auth/roles";
-import { sameOrigin } from "../../server/auth/session";
+import { sameOrigin, withSessionCookie } from "../../server/auth/session";
 import { json, readJson } from "../../server/http";
 
 export const config = { path: "/api/admin-roles" };
@@ -29,14 +29,16 @@ export default async function handle(request: Request) {
     const access = await requirePermission(request, "deputy.change");
     if (access instanceof Response) return access;
     const change = await readChange(request).catch(() => null);
-    if (change instanceof Response) return change;
-    if (!change) return json({ error: "Yêu cầu đổi quyền không hợp lệ." }, 400);
+    const respond = (error: string, status: number) => withSessionCookie(json({ error }, status), access);
+    if (change instanceof Response) return withSessionCookie(change, access);
+    if (!change) return respond("Yêu cầu đổi quyền không hợp lệ.", 400);
 
-    const result = await changeDeputyRole(access.user.id, change);
-    if (result === "forbidden") return json({ error: "Bạn không có quyền thực hiện thao tác này." }, 403);
-    if (result === "missing") return json({ error: "Không tìm thấy tài khoản." }, 404);
-    if (result === "conflict") return json({ error: "Vai trò hiện tại không phù hợp với thao tác này." }, 409);
-    return json({ success: true });
+    const result = await changeDeputyRole(access.user.id, access.authVersion, change);
+    if (result === "expired") return json({ error: "Vui lòng đăng nhập lại." }, 401);
+    if (result === "forbidden") return respond("Bạn không có quyền thực hiện thao tác này.", 403);
+    if (result === "missing") return respond("Không tìm thấy tài khoản.", 404);
+    if (result === "conflict") return respond("Vai trò hiện tại không phù hợp với thao tác này.", 409);
+    return withSessionCookie(json({ success: true }), access);
   } catch {
     return json({ error: "Không thể cập nhật quyền. Vui lòng thử lại." }, 503);
   }

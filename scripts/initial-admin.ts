@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { and, eq, sql } from "drizzle-orm";
+import { roleChangeFields, verifiedIdentity } from "../server/auth/roles";
 import { type AppDatabase, createDbClient } from "../server/db/client";
 import { users } from "../server/db/schema";
 
@@ -33,14 +34,12 @@ export async function initializeAdmin(db: AppDatabase, env: Environment) {
       .from(users).where(sql`lower(btrim(${users.email})) = ${email}`).limit(2).for("update");
     if (candidates.length !== 1 || candidates[0].authId !== authId) return false;
 
-    // Kiểm tra độc lập tính duy nhất ở nguồn danh tính do Neon quản lý, chỉ đọc schema đó.
-    const updated = await tx.update(users).set({ roleCode: "ADMIN", updatedAt: new Date() })
+    const updated = await tx.update(users).set({ roleCode: "ADMIN", ...roleChangeFields })
       .where(and(
         eq(users.id, candidates[0].id),
         eq(users.roleCode, "CUSTOMER"),
         sql`current_setting('neon.branch_id', true) = ${branch}`,
-        sql`(SELECT count(*) = 1 AND bool_and(id = ${authId}::uuid)
-             FROM neon_auth."user" WHERE lower(btrim(email)) = ${email})`,
+        verifiedIdentity,
       )).returning({ id: users.id });
     return updated.length === 1;
   }, { isolationLevel: "read committed" });

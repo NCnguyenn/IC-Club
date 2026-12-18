@@ -1,60 +1,48 @@
-import { can } from "../../server/auth/permissions";
-import { currentSession, neonAuth, sameOrigin, sessionCookie } from "../../server/auth/session";
-import { json, readJson } from "../../server/http";
+import { badInput, denied, hasStaffPassword, invalidateStaffSessions, lookupAccount, readAuth } from "../../server/auth/otp";
+import { finishLogin, neonAuth } from "../../server/auth/session";
+import { json } from "../../server/http";
 
 export const config = {
   path: "/api/auth",
   rateLimit: { windowLimit: 10, windowSize: 60, aggregateBy: ["ip", "domain"] },
 };
 
-async function credentials(request: Request) {
-  const body = await readJson(request, 4096);
-  if (body instanceof Response) return body;
-  if (!body || typeof body !== "object") return null;
-  const { action, name, email, password } = body as Record<string, unknown>;
-  if (typeof email !== "string" || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
-    || typeof password !== "string" || [...password].length < 8 || password.length > 128) return null;
-  const fields = { email: email.trim(), password };
-  if (action === "login") return fields;
-  if (action === "register" && typeof name === "string" && name.trim() && name.length <= 120) {
-    return { ...fields, name: name.trim() };
-  }
-  return null;
-}
-
 export default async function handle(request: Request) {
-  if (request.method !== "POST") {
-    return json({ error: "Phương thức không được hỗ trợ." }, 405, { allow: "POST" });
-  }
-  if (!sameOrigin(request)) return json({ error: "Nguồn yêu cầu không hợp lệ." }, 403);
-  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
-    return json({ error: "Vui lòng gửi dữ liệu JSON." }, 415);
-  }
-  const fields = await credentials(request).catch(() => null);
-  if (fields instanceof Response) return fields;
-  if (!fields) return json({ error: "Kiểm tra họ tên, email và mật khẩu từ 8 đến 128 ký tự." }, 400);
-  const register = "name" in fields;
   try {
-    const session = await currentSession(request);
-    if (!can(session?.user.role ?? "GUEST", "auth.enter")) {
-      return json({ error: "Vui lòng đăng xuất trước khi dùng tài khoản khác." }, 403);
+    const input = await readAuth(request);
+    if (input instanceof Response) return input;
+    const { data, email } = input;
+    const { action, password, otp, accountType } = data;
+    const validOtp = typeof otp === "string" && /^[0-9]{6}$/.test(otp);
+    const only = (...keys: string[]) => Object.keys(data).every(key => ["action", "email", ...keys].includes(key));
+    const provider = neonAuth(request);
+    if (action === "verify-otp") {
+      if (!validOtp || !only("otp", "accountType") ||
+        (accountType !== undefined && accountType !== "CUSTOMER" && accountType !== "MEMBER")) return badInput();
+      const { customer, uid, version } = await lookupAccount(email);
+      if (!customer) return denied();
+      const result = await provider.call("/sign-in/email-otp", { email, otp }).catch(() => null);
+      if (!result?.ok) return denied();
+      const login = await finishLogin(request, result, "otp", accountType === "MEMBER", { email, uid, version });
+      return login.status === 401 || login.status === 403 ? denied() : login;
     }
-    const auth = neonAuth(request);
-    const response = await auth.call(register ? "/sign-up/email" : "/sign-in/email", fields);
-    if (response.status === 429) return json({ error: "Quá nhiều yêu cầu. Vui lòng thử lại sau." }, 429);
-    if (response.status >= 500) return json({ error: "Dịch vụ xác thực tạm gián đoạn. Vui lòng thử lại." }, 502);
-    if (!response.ok) {
-      return register
-        ? json({ error: "Không thể đăng ký. Kiểm tra thông tin hoặc đăng nhập nếu đã có tài khoản." }, 400)
-        : json({ error: "Kiểm tra email, mật khẩu và trạng thái xác minh email." }, 401);
+
+    if (action !== "staff-login" && action !== "staff-reset-password") return badInput();
+    const reset = action === "staff-reset-password";
+    if (typeof password !== "string" || [...password].length < 8 || password.length > 128 ||
+      (reset ? !validOtp || !only("otp", "password") : !only("password"))) return badInput();
+    const { staff } = await lookupAccount(email);
+    if (!staff) return denied();
+    if (reset) {
+      const result = await provider.call("/email-otp/reset-password", { email, otp, password }).catch(() => null);
+      if (!result?.ok || (await result.json())?.success !== true || !await invalidateStaffSessions(staff)) return denied();
+      return json({ success: true });
     }
-    const { token, user } = await response.json();
-    if (typeof user?.emailVerified !== "boolean") return json({ error: "Phản hồi xác thực không hợp lệ." }, 502);
-    if (register && auth.requireVerification) return json({ verificationRequired: true });
-    if (register && token === null) return json({ loginRequired: true });
-    if (auth.requireVerification && !user.emailVerified) return json({ error: "Vui lòng xác minh email trước khi đăng nhập." }, 403);
-    if (!token) return json({ error: "Chưa thể tạo phiên đăng nhập." }, 502);
-    return json({ success: true }, 200, { "set-cookie": sessionCookie(response) });
+    if (!await hasStaffPassword(staff.uid, staff.version)) return denied();
+    const result = await provider.call("/sign-in/email", { email, password, rememberMe: false }).catch(() => null);
+    if (!result?.ok) return denied();
+    const login = await finishLogin(request, result, "password", false, { email, uid: staff.uid, version: staff.version });
+    return login.status === 401 || login.status === 403 ? denied() : login;
   } catch {
     return json({ error: "Không thể xác thực. Vui lòng thử lại." }, 503);
   }
