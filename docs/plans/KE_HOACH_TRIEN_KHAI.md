@@ -2,7 +2,7 @@
 
 **Căn cứ duy nhất về phạm vi** — [Đặc tả sản phẩm hoàn thiện · Bản 1.2 (Đã chốt)](../MO_TA_SAN_PHAM_HOAN_THIEN.md).
 
-**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Chủ dự án đã duyệt Studio V3. [Phase 5](#phase-5) đã triển khai, chờ chủ dự án nghiệm thu. Chưa mở Phase 6.
+**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể.
 
 ## Bảng tổng hợp tiến độ các Phase
 
@@ -17,8 +17,8 @@
 | [Phase 3](#phase-3) | Đăng ký, đăng nhập và phiên cá nhân | A01, A02, A03 | Hoàn thành | Đã duyệt (2026-12-17) |
 | [Phase 4](#phase-4) | Admin đầu tiên, phân quyền và danh sách khách | A03, G05 | Hoàn thành | Đã duyệt (2026-12-19) |
 | [Phase 4B](#phase-4b) | Trang giới thiệu công khai và xác thực hai nhóm | A01–A03, A05, B01, G05 | Hoàn thành có điều kiện, 4 mục chuyển Phase 14 | Đã duyệt có điều kiện (2026-12-19) |
-| [Phase 5](#phase-5) | Trang chủ nội bộ, hồ sơ CLB và giao diện chung | B01, B02, B03 | Đã triển khai Studio V3 | Chờ duyệt Phase 5 |
-| [Phase 6](#phase-6) | Cửa hàng, tìm kiếm và chi tiết sản phẩm | C01, C02 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 5](#phase-5) | Trang chủ nội bộ, hồ sơ CLB và giao diện chung | B01, B02, B03 | Hoàn thành | Đã duyệt (2026-12-19) |
+| [Phase 6](#phase-6) | Cửa hàng, tìm kiếm và chi tiết sản phẩm | C01, C02 | Đã triển khai trên Preview | Chờ chủ dự án duyệt |
 | [Phase 7](#phase-7) | Thêm, sửa, đổi giá và ẩn sản phẩm | G02, C01, C02 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 8](#phase-8) | Giỏ hàng, yêu thích và cách ly tài khoản | A03, C03, C04, C05, D01 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 9](#phase-9) | Chốt giá, tạo đơn và xuất PDF tiếng Việt | D01, D02, D03, G01 (đọc chi tiết) | Chưa bắt đầu | Chưa duyệt |
@@ -26,6 +26,7 @@
 | [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 | Chưa bắt đầu | Đã duyệt bổ sung vào kế hoạch (2026-12-19) |
 | [Phase 14](#phase-14) | Sao lưu, phục hồi và duyệt bản P0 trên Preview | A01–A03, A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 15](#phase-15) | Phát hành P0 và xác nhận chạy ổn định | Hồi quy P0 và vận hành | Chưa bắt đầu | Chưa duyệt |
 
@@ -830,11 +831,11 @@ Khách phân biệt sản phẩm bán theo giá với hàng cần báo giá và 
 
 #### 3) Các bước triển khai cụ thể
 
-- [ ] Viết kiểm tra bộ lọc, thứ tự, sản phẩm bị ẩn và giá trống. Nạp ảnh sản phẩm mẫu đã tối ưu, phân biệt ảnh minh họa.
-- [ ] Tạo API danh sách có tham số tìm tên, danh mục, thứ tự, phân trang và tổng kết quả. API chi tiết chỉ trả sản phẩm khách được xem.
-- [ ] Dựng lưới thẻ, tìm kiếm, lọc, đặt lại, giá tăng/giảm và tên tiếng Việt. Để sản phẩm cần báo giá ở cuối khi sắp theo giá.
-- [ ] Hiện mô tả, giá và ảnh lớn khi chọn sản phẩm. Xác định hành động phù hợp cho hàng bán và hàng cần báo giá. Kiểm thử thông tin chuyển sang F02 bằng dữ liệu giả lập, nối biểu mẫu thật ở Phase 11.
-- [ ] Thu gọn banner trên điện thoại, thêm trạng thái đang tải, trống, mất mạng và thử lại.
+- [x] Viết kiểm tra bộ lọc, thứ tự, sản phẩm bị ẩn và giá trống. Nạp ảnh sản phẩm mẫu đã tối ưu, phân biệt ảnh minh họa.
+- [x] Tạo API danh sách có tham số tìm tên, danh mục, thứ tự, phân trang và tổng kết quả. API chi tiết chỉ trả sản phẩm khách được xem.
+- [x] Dựng lưới thẻ, tìm kiếm, lọc, đặt lại, giá tăng/giảm và tên tiếng Việt. Để sản phẩm cần báo giá ở cuối khi sắp theo giá.
+- [x] Hiện mô tả, giá và ảnh lớn khi chọn sản phẩm. Xác định hành động phù hợp cho hàng bán và hàng cần báo giá. Kiểm thử thông tin chuyển sang F02 bằng dữ liệu giả lập, nối biểu mẫu thật ở Phase 11.
+- [x] Thu gọn banner trên điện thoại, thêm trạng thái đang tải, trống, mất mạng và thử lại.
 
 #### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
 
@@ -847,13 +848,35 @@ Khách phân biệt sản phẩm bán theo giá với hàng cần báo giá và 
 
 | Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
+| 2026-12-19 | RED API | `npm run vitest -- tests/catalog.test.ts tests/product-images.test.ts` | FAIL | Trước 6b6a461 | Chưa có Function products và hàm chuẩn bị ảnh. Vitest chưa tải được bộ catalog. |
+| 2026-12-19 | RED giao diện | `npm run vitest -- tests/shop.test.ts` | FAIL | 7/7 chưa đạt lúc chỉ có khung rỗng | Chưa hiển thị bộ lọc, nhãn, ảnh lớn và dữ liệu chuyển F02. |
+| 2026-12-19 | RED thứ tự và đích đăng nhập | `npm run vitest -- tests/catalog.test.ts` | FAIL | 21/23 | PGlite thiếu quy tắc sắp xếp vi-x-icu, trả 503. Đích đăng nhập về cửa hàng bị đổi thành trang chủ. |
+| 2026-12-19 | RED thứ tự và menu | Vitest catalog và studio-layout | FAIL | 28/30 | PGlite có ICU rút gọn xếp Đ như D. Menu chưa có Cửa hàng. Sau khi sửa cả hai, đạt 30/30. |
+| 2026-12-19 | API và phân quyền | `npm run vitest -- tests/catalog.test.ts` | PASS | 6b6a461 · catalog.log · 23/23 | PGlite và phiên giả lập. Guest bị chặn trước khi truy vấn. Ba vai trò đã xác thực chỉ đọc hàng đang hiển thị. Lọc cả sản phẩm và danh mục ẩn, giá null, phân trang, tham số sai, thứ tự tiếng Việt, ảnh thiếu và khóa ngoài phạm vi. |
+| 2026-12-19 | Chuẩn bị ảnh | Kiểm tra 20 khóa bằng quyền đọc rồi chạy `npm run images:seed -- --products` | PASS | Neon Preview · không có khóa nào trước khi chạy | 6 ảnh thật, 4 góc ảnh minh họa và 10 bản nhỏ. Không sửa PostgreSQL, ảnh CLB hoặc tệp gốc. Thu hồi quyền ghi tạm. |
+| 2026-12-19 | Kiểm chứng Storage | Đọc lại bằng URL ký và so byte | PASS | 20/20 WebP riêng tư, 516.646 byte | Đường dẫn không ký trả 403. API danh sách cấp bản thu nhỏ, chi tiết cấp ảnh lớn. Hạn chữ ký 900 giây. |
+| 2026-12-19 | Dữ liệu thật | Kiểm tra chỉ đọc Neon sau khi đối chiếu nhánh | PASS | Preview · 4 danh mục, 10 sản phẩm, 10 ảnh chính | 6 hàng chưa có giá, 4 giá và ảnh minh họa. ESP32 thuộc Bo mạch, tìm không dấu và thứ tự giá hai chiều, tên tiếng Việt đúng dữ liệu. |
+| 2026-12-19 | Hành trình đầu tiên | `npm run test:e2e -- shop.spec.ts` | PASS | shop-first.log · 8/8 | Chrome với dữ liệu PGlite. Tìm, lọc, bỏ lọc, phân trang, phóng ảnh, Escape, mất mạng, đường dẫn trực tiếp, hết phiên và bốn chiều rộng. |
+| 2026-12-19 | RED ảnh lỗi | Chrome thử lại với cùng URL | FAIL | Trước 6b6a461 | Phát hiện trạng thái ảnh lỗi còn giữ sau khi tải lại. Một lần E2E chặn cả ảnh thu nhỏ nên không tìm thấy nút thử lại ở chi tiết. Đã tách URL giả lập ảnh lớn. |
+| 2026-12-19 | RED giới hạn đọc định kỳ | Chrome với đồng hồ giả lập 14 phút | FAIL | Trước 6b6a461 | Khung CLB còn gọi lại dữ liệu khi cửa hàng đang mở. Đã tắt đọc định kỳ cả trang danh sách, chi tiết và chân trang cửa hàng. |
+| 2026-12-19 | RED nạp ảnh lặp | Kiểm thử ảnh đã tồn tại với phản hồi 412 | FAIL | Vitest ảnh sản phẩm 1/2 | Tác vụ ngừng trước bản thu nhỏ còn thiếu. Đã bỏ qua riêng 412 khi tạo mới, không bỏ qua 403. |
+| 2026-12-19 | TypeScript | `npm run typecheck` | PASS | 6b6a461 · typecheck.log | Mã thoát 0. |
+| 2026-12-19 | ESLint | `npm run lint` | PASS | 6b6a461 · lint.log | Mã thoát 0. |
+| 2026-12-19 | Bản dựng | `npm run build` | PASS | 6b6a461 · build.log | Mã thoát 0. Không đưa danh mục, ảnh sản phẩm và thông tin riêng vào gói tĩnh. |
+| 2026-12-19 | Vitest hồi quy | `npm run vitest` | PASS | 6b6a461 · vitest.log | 205/205 trong 13 tệp. Gồm 23 ca catalog, 9 ca giao diện và dữ liệu giả lập F02, 2 ca ảnh sản phẩm. |
+| 2026-12-19 | Playwright hồi quy | `npm run test:e2e -- --workers=2` | PASS | 6b6a461 · test-e2e.log | 66/66 trên Chrome, gồm 11 ca cửa hàng. Kiểm tra thêm ảnh lớn sau thử lại, kết quả cũ khi đổi lọc, không đọc định kỳ và phóng ảnh thực sự lớn hơn. |
+| 2026-12-19 | Bí mật và gói phụ thuộc | Kiểm tra Git, dist, `git diff --cached --check` và `npm audit --omit=dev` | PASS | 146 tệp Git, 45 tệp dist | Không khớp giá trị bí mật cục bộ trong Git hoặc dist. Không có nội dung, ảnh sản phẩm, dữ liệu hồ sơ riêng trong dist. Audit production 0. |
+| 2026-12-19 | Khách chưa đăng nhập | Chrome và HTTP trên Deploy Preview PR #1 | PASS | 6b6a461 · Netlify SUCCESS | Trang chủ 200, đúng gói JS. Ba URL nội bộ chuyển sang đăng nhập và giữ đích. Bốn GET API trả 401 no-store, POST trả 405. Không lấy được ảnh gốc, WebP hoặc catalog.js từ đường tĩnh. |
+| 2026-12-19 | Chrome với ảnh thật | Đối chiếu bản dựng PR #1 tại 320, 390, 768, 1024 và 1366 px | PASS | 6b6a461 · 25 ảnh tại BTEC-Phase6-Shop | Phiên mô phỏng, dữ liệu lấy qua hàm đọc Neon Preview, ảnh tải trực tiếp từ Storage. Không tràn ngang, không lỗi ảnh, thẻ đầu ở 328 px trên điện thoại 390 px. Tách khỏi kiểm thử phiên đăng nhập thật. |
+| 2026-12-19 | Customer với phiên thật | Đăng nhập bằng tài khoản C trong Chrome thường trên Preview | CHỜ XÁC NHẬN | Kiểm tra bổ sung của chủ dự án | Tìm ESP32, mở và phóng ảnh, bỏ lọc rồi xem một robot báo giá. Chưa tính kết quả này vào các ca PASS tự động. |
+
+#### Ghi chú vận hành Phase 6
+
+- `/san-pham` giữ ba mô hình Studio V3. `/cua-hang` hiển thị danh mục sau đăng nhập. `/cua-hang?id=esp32` là ví dụ mở chi tiết trực tiếp. Liên kết đi qua đăng nhập bằng OTP hoặc Google phải giữ đích nội bộ hợp lệ.
+- `GET /api/products` nhận `q`, `category`, `sort`, `page`, `pageSize`. Mỗi trang mặc định 8, tối đa 50 mục. Tìm từng từ không dấu theo tên, danh mục và tóm tắt. Có thứ tự mặc định, tên tiếng Việt, giá tăng hoặc giảm. `GET /api/products?id=…` chỉ đọc một mặt hàng đang hiển thị. Bản ẩn hoặc không tồn tại đều trả 404 cho người đã đăng nhập.
+- Cửa hàng chỉ xem thử. Thẻ có giá phân biệt giá minh họa với báo giá, nhãn ảnh dựa trên cờ riêng. Không nhận đơn hoặc gửi phiếu. C03–C05 thuộc Phase 8. F02 chỉ có dữ liệu bàn giao giả lập gồm ID, tên, chủ đề và tiêu đề, nối biểu mẫu ở Phase 11.
+- Ảnh sản phẩm dùng khóa phiên bản `v1` đã ghi trong dữ liệu Phase 2. Chỉ truyền quyền ghi tạm vào tiến trình nạp ảnh đã đối chiếu Preview. `npm run images:seed -- --products` dùng điều kiện tạo mới. Khi chạy lại, khóa đã tồn tại được giữ nguyên. Nếu thay ảnh, cần dùng khóa mới. Không dùng khóa đọc của ứng dụng để ghi.
+- Bằng chứng Chrome và nhật ký lưu ngoài Git trong thư mục `BTEC-Phase6-Shop`, cùng cấp thư mục ảnh Studio V3. Tên ảnh theo chiều rộng và trạng thái `shop`, `quote`, `filter`, `detail`, `zoom`. Không dùng ảnh chụp tài khoản thật làm bằng chứng công khai.
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
@@ -1189,7 +1212,40 @@ Nghiệm thu dứt điểm lỗi thứ ba. Mỗi hội thoại chỉ mở cho ch
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
-100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 14.**
+100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 13B.**
+
+<a id="phase-13b"></a>
+
+### Phase 13B — Rà soát và hoàn thiện giao diện P0
+
+#### 1) Mục tiêu và phạm vi
+
+Chủ dự án bổ sung ngày 19/12/2026. Thực hiện sau khi duyệt Phase 13 và trước Phase 14. Dùng Landing V2 và Studio V3 làm cơ sở để đánh giá toàn bộ hành trình P0 với dữ liệu thử. Trong Phase 6–13 vẫn sửa ngay lỗi cản trở thao tác, khả năng tiếp cận, phân quyền hoặc sử dụng trên điện thoại.
+
+#### 2) Khu vực rà soát
+
+Trang giới thiệu công khai, đăng nhập, hồ sơ và nội dung CLB, cửa hàng, giỏ hàng, yêu thích, đặt hàng, PDF, yêu cầu, trao đổi, thông báo và các trang quản trị đã hoàn thành. Giữ nguyên ranh giới dữ liệu và nghiệp vụ đã duyệt.
+
+#### 3) Các bước thực hiện
+
+- [ ] Đối chiếu ảnh trước khi chỉnh, lập danh sách vấn đề theo trang và vai trò. Thống nhất với chủ dự án các thay đổi nhận diện hoặc bố cục lớn.
+- [ ] Đồng bộ màu, chữ tiếng Việt, lưới, khoảng cách, nút, biểu mẫu, hộp thoại và trạng thái tải, trống, lỗi, mất mạng. Rà nội dung và ảnh thật đã được phép sử dụng.
+- [ ] Tinh chỉnh chuyển động và phản hồi tương tác. Hỗ trợ bàn phím, giảm chuyển động, thiết bị cảm ứng, bàn phím ảo và màn hình hẹp.
+- [ ] Đo tải trang và chi phí tài nguyên trước và sau chỉnh sửa. Tối ưu ảnh, phông chữ và tài nguyên giao diện trong hạn mức miễn phí.
+
+#### 4) Tiêu chí nghiệm thu
+
+Chạy typecheck, lint, build, Vitest và Playwright hồi quy. Kiểm tra Preview ở 320, 390, 768 và 1366 px cho Guest, Customer, Phó Admin và Admin chính. Đính kèm bằng chứng trước và sau, kiểm tra không tràn ngang, mất nút, mất tiêu điểm, lộ dữ liệu riêng hoặc sai nghiệp vụ, gồm ba điều kiện Mục 6.2. Chạy lại các luồng bị tác động trước khi chuyển sang nghiệm thu tổng thể.
+
+#### 5) Bảng ghi nhận kết quả test
+
+| Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+
+#### 6) Điều kiện qua Phase (Stop Gate)
+
+Các ca bắt buộc phải đạt và có bằng chứng. Dừng, báo cáo và chờ chủ dự án duyệt giao diện hoàn thiện trước Phase 14. Giữ nguyên bốn mục còn mở từ Phase 4B tại Phase 14.
 
 <a id="phase-14"></a>
 
