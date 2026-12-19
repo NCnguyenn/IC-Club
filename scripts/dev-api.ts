@@ -6,7 +6,7 @@ import { normalizePath, type Plugin } from "vite";
 // Khi chạy Vite cục bộ, chỉ nạp Function có trong danh sách cho phép.
 const allowedPaths = new Set([
   "/auth", "/auth-otp-send", "/auth-google", "/auth-google/callback",
-  "/me", "/health", "/admin-customers", "/admin-roles", "/club",
+  "/me", "/health", "/admin-customers", "/admin-roles", "/club", "/products",
 ]);
 
 export function devApi(): Plugin {

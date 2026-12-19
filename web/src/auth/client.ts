@@ -1,11 +1,14 @@
+import type { CatalogPage, ProductInfo } from "../../../shared/catalog";
+
 export const customersPath = "/admin/khach-hang";
-const clubPages = new Map<string, "home" | "about" | "products" | "achievements">([
+const clubPages = new Map<string, "home" | "about" | "products" | "achievements" | "shop">([
+  ["/cua-hang", "shop"],
   ["/", "home"], ["/index.html", "home"], ["/ve-clb", "about"],
   ["/san-pham", "products"], ["/thanh-tich", "achievements"],
 ]);
 const titles = {
   home: "Trang chủ", about: "Về CLB", products: "Sản phẩm", achievements: "Thành tích",
-  account: "Tài khoản", blocked: "Tài khoản", customers: "Danh sách khách hàng",
+  account: "Tài khoản", blocked: "Tài khoản", customers: "Danh sách khách hàng", shop: "Cửa hàng",
 };
 const allowedPages = new Set([
   ...clubPages.keys(),
@@ -68,7 +71,7 @@ export type Credentials =
 
 type ApiPath = "/api/auth" | "/api/auth-otp-send" | "/api/me" | "/api/club";
 
-function request(path: ApiPath | `/api/admin-customers?${string}`, signal: AbortSignal, options?: RequestInit) {
+function request(path: ApiPath | `/api/admin-customers?${string}` | `/api/products?${string}`, signal: AbortSignal, options?: RequestInit) {
   return fetch(path, {
     ...options,
     credentials: "same-origin",
@@ -77,6 +80,22 @@ function request(path: ApiPath | `/api/admin-customers?${string}`, signal: Abort
     referrerPolicy: "strict-origin",
     signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]),
   });
+}
+
+async function catalog<T>(params: URLSearchParams, signal: AbortSignal): Promise<T | null> {
+  const response = await request(`/api/products?${params}`, signal);
+  if (response.status === 401 || response.status === 403) return null;
+  if (response.status === 404) throw new DOMException("Không tìm thấy sản phẩm.", "NotFoundError");
+  if (!response.ok) throw new Error();
+  return response.json();
+}
+
+export function fetchProducts(params: URLSearchParams, signal: AbortSignal) {
+  return catalog<CatalogPage>(params, signal);
+}
+
+export function fetchProduct(id: string, signal: AbortSignal) {
+  return catalog<ProductInfo>(new URLSearchParams({ id }), signal);
 }
 
 export async function fetchCustomers(page: number, signal: AbortSignal, etag: string | null) {

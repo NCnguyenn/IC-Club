@@ -59,13 +59,13 @@
   align-items: center;
   justify-content: space-evenly;
   flex: 1;
-  font-size: min(1.58vw, 22px);
+  font-size: min(1.39vw, 19px);
   font-weight: 800;
   letter-spacing: -.045em;
 }
 .studio .studio-personal .studio-nav {
   border-inline: 1px solid var(--studio-line);
-  font-size: min(1.67vw, 23px);
+  font-size: min(1.43vw, 20px);
 }
 @media (min-width: 1024px) {
   .studio .studio-personal .studio-bar {

@@ -4,6 +4,7 @@ import { Customers } from "../admin/Customers";
 import { api, type AccountInfo, type showAccount } from "../auth/client";
 import { Account } from "../pages/Account";
 import { Home } from "../pages/Home";
+import { Shop } from "../pages/Shop";
 import { Footer, Header } from "./Header";
 
 type StudioProps = {
@@ -32,7 +33,7 @@ export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
         if (!result) return deny();
         setData(result);
         // Làm mới trước khi URL hết hạn sau 15 phút. Khi tab ẩn, toàn bộ Studio được gỡ.
-        timer = window.setTimeout(load, 13 * 60000);
+        if (page !== "shop") timer = window.setTimeout(load, 13 * 60000);
       } catch {
         if (!signal.aborted) {
           setData(undefined);
@@ -45,7 +46,7 @@ export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [personal, failed]);
+  }, [personal, failed, page]);
 
   useEffect(() => {
     if (!ready || page !== "about") return;
@@ -57,6 +58,7 @@ export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
   }, [page, ready]);
 
   function content() {
+    if (page === "shop") return <Shop onDenied={onDenied} />;
     if (page === "customers") return <Customers onDenied={onDenied} onLogout={onLogout} />;
     if (page === "account" || page === "blocked") return <Account user={user} blocked={page === "blocked"} onLogout={onLogout} />;
     if (failed) return (
@@ -71,7 +73,7 @@ export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
 
   return (
     <div className="studio">
-      <Header page={page} user={user} onLogout={onLogout} />
+      <Header page={page} user={user} onLogout={onLogout} hasContact={!!data} />
       <main id="noi-dung" tabIndex={-1}>{content()}</main>
       <Footer data={data} />
     </div>

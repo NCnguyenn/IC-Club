@@ -6,14 +6,15 @@ import { SnowToggle, useSnow } from "../components/SnowToggle";
 import { Logout, PersonIcon, roles } from "../pages/Account";
 import "./studio.css";
 
-type HeaderProps = { user: AccountInfo; onLogout: () => void; page: string };
+type HeaderProps = { user: AccountInfo; onLogout: () => void; page: string; hasContact?: boolean };
 
 const links = [
   ["home", "/", "Trang chủ"], ["about", "/ve-clb", "Về CLB"],
   ["products", "/san-pham", "Sản phẩm"], ["achievements", "/thanh-tich", "Thành tích"],
+  ["shop", "/cua-hang", "Cửa hàng"],
 ];
 
-export function Header({ user, onLogout, page }: HeaderProps) {
+export function Header({ user, onLogout, page, hasContact = true }: HeaderProps) {
   const [panel, setPanel] = useState<"account" | "menu" | null>(null);
   const actions = useRef<HTMLDivElement>(null);
   const account = useRef<HTMLButtonElement>(null);
@@ -25,7 +26,7 @@ export function Header({ user, onLogout, page }: HeaderProps) {
       {links.map(([key, href, label]) => (
         <a key={key} href={href} aria-current={page === key ? "page" : undefined}>{label}</a>
       ))}
-      <a href={content ? "#lien-he" : "/#lien-he"} onClick={() => setPanel(null)}>Liên hệ</a>
+      <a href={content && hasContact ? "#lien-he" : "/#lien-he"} onClick={() => setPanel(null)}>Liên hệ</a>
     </nav>
   );
 

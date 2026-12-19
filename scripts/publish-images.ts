@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { parseStorage, storageConfig } from "../server/storage/images";
-import { prepareImages, uploadImages } from "./seed-images";
+import { prepareImages, prepareProductImages, uploadImages } from "./seed-images";
 
 async function publish() {
   if (process.env.APP_ENV !== "preview" || process.env.CONTEXT === "production"
@@ -13,6 +13,12 @@ async function publish() {
     target.accessKeyId === reader.accessKeyId) throw new Error();
   const { client, bucket } = storageConfig(process.env.CLUB_STORAGE_WRITE);
   try {
+    if (process.argv.includes("--products")) {
+      const products = await prepareProductImages();
+      await uploadImages(client, bucket, products, true);
+      console.log("Đã nạp " + products.length + " ảnh sản phẩm và bản thu nhỏ lên Preview.");
+      return;
+    }
     const images = await prepareImages();
     await uploadImages(client, bucket, images);
     const versions = Object.fromEntries(images.map(({ id, key }) => [id, key.split("/")[2].split(".")[0]]));

@@ -1,0 +1,91 @@
+import { and, asc, count, desc, eq, sql } from "drizzle-orm";
+import type { AppDatabase } from "../db/client";
+import { categories, productImages, products } from "../db/schema";
+import { signProductImages } from "../storage/images";
+import type { CatalogPage, CatalogSort, Product, ProductInfo } from "../../shared/catalog";
+
+type Filters = { category: string; q: string; sort: CatalogSort; page: number; pageSize: number };
+const slug = /^[a-z0-9][a-z0-9-]{0,99}$/;
+const sorts: CatalogSort[] = ["default", "name", "price-asc", "price-desc"];
+
+export function catalogQuery(params: URLSearchParams): Filters | { id: string } | null {
+  const id = params.get("id");
+  if (id !== null) return params.size === 1 && slug.test(id) ? { id } : null;
+  for (const key of params.keys()) {
+    if (!["q", "category", "sort", "page", "pageSize"].includes(key) || params.getAll(key).length !== 1) return null;
+  }
+  const q = (params.get("q") ?? "").normalize("NFC");
+  const category = params.get("category") ?? "";
+  const sort = sorts.find(s => s === (params.get("sort") ?? "default"));
+  const page = params.get("page") ?? "1";
+  const size = params.get("pageSize") ?? "8";
+  if (q.length > 100 || /\p{Cc}/u.test(q) || (category && !slug.test(category)) || !sort
+    || !/^[1-9]\d{0,5}$/.test(page) || !/^[1-9]\d?$/.test(size) || Number(size) > 50) return null;
+  return { category, q: q.trim(), sort, page: Number(page), pageSize: Number(size) };
+}
+
+const fields = {
+  id: products.id, name: products.name, categoryId: products.categoryId, summary: products.summary,
+  price: products.price, isSample: products.isSample,
+  isIllustrative: sql<boolean>`coalesce(${productImages.isIllustrative}, false)`,
+  altText: sql<string>`coalesce(${productImages.altText}, ${products.name})`,
+};
+const visible = and(eq(products.isVisible, true), eq(categories.isVisible, true));
+const primary = and(eq(productImages.productId, products.id), eq(productImages.isPrimary, true));
+
+// Tìm từng từ như demo, bỏ dấu cả Đ/đ mà không cần cài extension PostgreSQL.
+// strpos coi % và _ là ký tự thường. Từ khóa không bao giờ được nội suy vào SQL thô.
+const viet = "àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ";
+function fold(text: string) {
+  return text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("đ", "d");
+}
+const haystack = sql`translate(lower(concat_ws(' ', ${products.name}, ${categories.name}, ${products.summary})),
+  ${viet + viet.toUpperCase()}, ${fold(viet + viet)})`;
+
+// Bản ICU rút gọn của PGlite xếp Đ như D. Dùng cùng thứ tự chữ cái chính
+// trên cả hai hệ, sau đó dùng ICU để phân biệt dấu thanh và kiểu chữ.
+const alphabet = "aăâbcdđeêfghijklmnoôơpqrstuưvwxyz";
+const letters = alphabet + viet;
+const ranks = Array.from(letters, letter => {
+  const base = letter.normalize("NFD").replace(/[\u0300\u0301\u0303\u0309\u0323]/g, "").normalize("NFC");
+  return String.fromCharCode(97 + alphabet.indexOf(base));
+}).join("");
+const nameOrder = sql`translate(${products.name}, ${letters + letters.toUpperCase()}, ${ranks + ranks}) collate "C"`;
+
+export async function readCatalog(db: AppDatabase, filters: Filters): Promise<CatalogPage> {
+  const { category, q, sort, page, pageSize } = filters;
+  const terms = [...new Set(fold(q).split(/\s+/).filter(Boolean))];
+  const where = and(visible, category ? eq(products.categoryId, category) : undefined,
+    ...terms.map(term => sql`strpos(${haystack}, ${term}) > 0`));
+  const offset = (page - 1) * pageSize;
+  const result = await db.transaction(async tx => {
+    const options = await tx.select({ id: categories.id, name: categories.name }).from(categories)
+      .where(eq(categories.isVisible, true)).orderBy(categories.sortOrder, categories.id);
+    const join = eq(products.categoryId, categories.id);
+    const [{ total }] = await tx.select({ total: count() }).from(products).innerJoin(categories, join).where(where);
+    const query = tx.select({ ...fields, key: productImages.thumbKey }).from(products)
+      .innerJoin(categories, join).leftJoin(productImages, primary).where(where);
+    const order = sort === "price-desc" ? sql`${desc(products.price)} nulls last`
+      : sort === "price-asc" ? sql`${asc(products.price)} nulls last` : products.sortOrder;
+    const rows = sort === "name"
+      ? await query.orderBy(nameOrder, sql`${products.name} collate "vi-x-icu"`, products.id).limit(pageSize).offset(offset)
+      : await query.orderBy(order, products.sortOrder, products.id).limit(pageSize).offset(offset);
+    return { categories: options, total, rows };
+  }, { isolationLevel: "repeatable read", accessMode: "read only" });
+  const images = await signProductImages(result.rows);
+  const items: Product[] = result.rows.map(({ key, ...row }) => ({
+    ...row, image: key ? images.get(row.id) ?? null : null,
+  }));
+  return { categories: result.categories, total: result.total, products: items, page, pageSize };
+}
+
+export async function readProduct(db: AppDatabase, id: string): Promise<ProductInfo | null> {
+  const [row] = await db.select({
+    ...fields, key: productImages.objectKey, details: products.details, priceVersion: products.priceVersion,
+  }).from(products).innerJoin(categories, eq(products.categoryId, categories.id))
+    .leftJoin(productImages, primary).where(and(visible, eq(products.id, id))).limit(1);
+  if (!row) return null;
+  const { key, ...product } = row;
+  const images = await signProductImages([{ id, key }]);
+  return { ...product, image: images.get(id) ?? null };
+}

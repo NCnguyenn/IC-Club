@@ -101,7 +101,7 @@ export function SessionProvider() {
 
   const guestForm = useEffectEvent(() => session.state === "guest" || session.state === "landing");
   const onSamePage = useEffectEvent(() => session.state === "active"
-    && (session.page === "about" || session.page === "home" || session.page === "products" || session.page === "achievements"));
+    && ["about", "home", "products", "achievements", "shop"].includes(session.page));
 
   useEffect(() => {
     const events = new BroadcastChannel("btec-auth");

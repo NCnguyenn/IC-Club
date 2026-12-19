@@ -22,6 +22,7 @@ test("Điều hướng giữ thứ tự, chỉ đánh dấu trang hiện tại v
   expect(html.match(/aria-current="page"/g)).toHaveLength(1);
   expect(html).toMatch(/<a [^>]*aria-current="page"[^>]*>Sản phẩm/);
   expect(html).toContain('href="#lien-he"');
+  expect(header("shop")).toMatch(/<a [^>]*href="\/cua-hang"[^>]*aria-current="page"[^>]*>Cửa hàng/);
   expect(header("customers")).toContain('href="/#lien-he"');
   expect(header("account")).not.toContain("Đăng xuất");
 });

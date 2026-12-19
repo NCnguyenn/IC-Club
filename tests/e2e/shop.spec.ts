@@ -1,0 +1,197 @@
+import { resolve } from "node:path";
+import { expect, test, type Page } from "@playwright/test";
+import { PGlite } from "@electric-sql/pglite";
+import { drizzle } from "drizzle-orm/pglite";
+import { migrate } from "drizzle-orm/pglite/migrator";
+import { catalogQuery, readCatalog, readProduct } from "../../server/catalog/read";
+import * as schema from "../../server/db/schema";
+import { seedDemo } from "../../scripts/seed-demo";
+import { seedProducts } from "../../scripts/fixtures/club";
+
+const client = new PGlite();
+const db = drizzle(client, { schema });
+const path = "/cua-hang";
+const esp = "ESP32 DevKit V1";
+
+test.beforeAll(async () => {
+  await client.query('CREATE COLLATION IF NOT EXISTS "vi-x-icu" (provider = icu, locale = \'vi\')');
+  await migrate(db, { migrationsFolder: resolve("drizzle") });
+  await seedDemo(db);
+});
+test.afterAll(() => client.close());
+
+async function openShop(page: Page, query = "") {
+  const state = { valid: true, requests: 0 };
+  const user = { id: "customer", role: "CUSTOMER", email: "qa@example.test", fullName: "Khách thử", emailVerified: true };
+  await page.route("**/api/me", route => state.valid
+    ? route.fulfill({ json: { user, expiresAt: new Date(Date.now() + 3600000).toISOString() } })
+    : route.fulfill({ status: 401, json: {} }));
+  await page.route("**/api/club", route => route.fulfill({ json: { address: "Cần Thơ", members: [], images: {} } }));
+  await page.route("**/api/products?*", async route => {
+    state.requests++;
+    const params = catalogQuery(new URL(route.request().url()).searchParams);
+    if (!params) return route.fulfill({ status: 400, json: {} });
+    if ("id" in params) {
+      const product = await readProduct(db, params.id);
+      if (!product) return route.fulfill({ status: 404, json: {} });
+      return route.fulfill({ json: { ...product, image: "/assets/hero.jpg?large" } });
+    }
+    const data = await readCatalog(db, params);
+    return route.fulfill({ json: { ...data, products: data.products.map(p => ({ ...p, image: "/assets/hero.jpg" })) } });
+  });
+  await page.goto(path + query);
+  await expect(page.locator(".shop-card")).toHaveCount(8);
+  return state;
+}
+
+test("Guest không được xem danh sách hoặc mở thẳng sản phẩm", async ({ page, request }) => {
+  for (const query of ["", "?id=esp32"]) {
+    const response = await request.get("/api/products" + query);
+    expect(response.status()).toBe(401);
+    expect(Object.keys(await response.json())).toEqual(["error"]);
+    await page.goto(path + query);
+    await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
+    expect(new URL(page.url()).searchParams.get("tiep")).toBe(path + query);
+    await expect(page.locator("body")).not.toContainText(esp);
+  }
+});
+
+test("Customer tìm, lọc, sắp xếp và xem ảnh lớn bằng bàn phím", async ({ page }) => {
+  await openShop(page);
+  const search = page.getByRole("searchbox");
+  const sort = page.getByRole("combobox", { name: "Sắp xếp" });
+  const cards = page.locator(".shop-card");
+  await search.fill("esp32");
+  await expect(cards).toHaveCount(1);
+  await page.getByRole("combobox", { name: "Danh mục" }).selectOption("boards");
+  await search.clear();
+  await expect(cards).toHaveCount(2);
+  for (const [value, name] of [["price-asc", esp], ["price-desc", "Arduino Uno R3"], ["name", "Arduino Uno R3"]]) {
+    await sort.selectOption(value);
+    await expect(cards.first().getByRole("button")).toHaveAccessibleName(name);
+  }
+  const opener = page.getByRole("button", { name: esp });
+  await opener.press("Enter");
+  const dialog = page.getByRole("dialog", { name: esp });
+  await expect(dialog).toContainText("125.000 ₫");
+  await expect(dialog).toContainText("Giá minh họa");
+  await dialog.getByRole("button", { name: "Phóng to ảnh" }).press("Enter");
+  await expect(dialog.getByRole("button", { name: "Thu nhỏ ảnh" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toContainText("125.000 ₫");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(opener).toBeFocused();
+  await search.fill("không có mẫu này");
+  await expect(page.getByText("Không tìm thấy sản phẩm.")).toBeVisible();
+  await page.getByRole("button", { name: "Bỏ lọc" }).click();
+  await expect(cards).toHaveCount(8);
+  await expect(search).toHaveValue("");
+  await expect(sort).toHaveValue("default");
+  await page.getByRole("button", { name: "Trang sau" }).click();
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first()).toContainText("Kit lắp mạch cơ bản");
+  await page.getByRole("button", { name: "Trang trước" }).click();
+  await expect(cards).toHaveCount(8);
+});
+
+for (const width of [320, 390, 768, 1366]) {
+  test("Xem thử và hỏi báo giá ở " + width + " px", async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await openShop(page);
+    const cards = page.locator(".shop-card");
+    await page.evaluate(() => document.fonts.ready);
+    await expect(cards.first()).toBeInViewport();
+    const box = await cards.first().boundingBox();
+    expect(box!.y).toBeLessThan(540);
+    await expect(cards.filter({ hasText: "Hỏi báo giá" })).toHaveCount(6);
+    await expect(cards.filter({ hasText: "Giá minh họa" })).toHaveCount(2);
+    await expect(cards.first()).not.toContainText("0 ₫");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await cards.first().getByRole("img").click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toContainText(seedProducts[0].details);
+    await expect(dialog).toContainText("Hỏi báo giá");
+    await expect(dialog).not.toContainText(/0 ₫|Mua ngay|Thêm vào giỏ/);
+    expect(await dialog.evaluate(d => d.scrollWidth <= d.clientWidth)).toBe(true);
+    const photo = dialog.locator("img");
+    const before = await photo.boundingBox();
+    await dialog.getByRole("button", { name: "Phóng to ảnh" }).click();
+    await expect(dialog.getByRole("button", { name: "Thu nhỏ ảnh" })).toBeVisible();
+    expect((await photo.boundingBox())!.width).toBeGreaterThan(before!.width * 1.25);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.keyboard.press("Escape");
+    await dialog.getByRole("button", { name: "Đóng chi tiết" }).click();
+    await expect(dialog).toHaveCount(0);
+  });
+}
+
+test("Liên kết chi tiết, sản phẩm ẩn, mất mạng và thử lại", async ({ page }) => {
+  await openShop(page, "?id=esp32");
+  await expect(page.getByRole("dialog")).toContainText(esp);
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/\/cua-hang$/);
+  await page.goto(path + "?id=missing");
+  await expect(page.getByRole("dialog")).toContainText("Không tìm thấy sản phẩm");
+  await page.keyboard.press("Escape");
+  await page.context().setOffline(true);
+  await expect(page.getByRole("alert")).toContainText("Mất kết nối mạng");
+  await page.context().setOffline(false);
+  await page.getByRole("button", { name: "Thử lại" }).click();
+  await expect(page.locator(".shop-card")).toHaveCount(8);
+});
+
+test("Phiên hết hạn khi tải chi tiết xóa ngay dữ liệu cửa hàng", async ({ page }) => {
+  const state = await openShop(page);
+  state.valid = false;
+  await page.route("**/api/products?*", route => route.fulfill({ status: 401, json: {} }));
+  await page.getByRole("button", { name: esp }).click();
+  await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
+  await expect(page.locator(".shop-card,dialog")).toHaveCount(0);
+  await expect(page.locator("body")).not.toContainText(esp);
+});
+
+test("Thử lại sau lỗi không hiện kết quả trước đó dưới bộ lọc mới", async ({ page }) => {
+  await openShop(page);
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  let reads = 0;
+  await page.route("**/api/products?*", async route => {
+    if (++reads === 1) return route.fulfill({ status: 503, json: {} });
+    await gate;
+    return route.fallback();
+  });
+  await page.getByRole("searchbox").fill("esp32");
+  await page.getByRole("button", { name: "Thử lại" }).click();
+  await expect.poll(() => reads).toBe(2);
+  try {
+    expect(await page.locator(".shop-card").count()).toBe(0);
+  } finally {
+    release();
+  }
+  await expect(page.locator(".shop-card")).toHaveCount(1);
+});
+
+test("Tải lại ảnh lớn khi máy chủ cấp lại cùng URL", async ({ page }) => {
+  await openShop(page);
+  await page.route("**/assets/hero.jpg?large", route => route.abort(), { times: 1 });
+  await page.getByRole("button", { name: esp }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Thử lại" }).click({ timeout: 3000 });
+  await expect(dialog.getByRole("button", { name: "Phóng to ảnh" })).toBeVisible();
+});
+
+test("Không đọc định kỳ ở trang khách, kể cả khi chi tiết đang mở", async ({ page }) => {
+  await page.clock.install();
+  const state = await openShop(page, "?id=esp32");
+  await expect(page.getByRole("dialog")).toContainText(esp);
+  const calls = state.requests;
+  const reads: string[] = [];
+  page.on("request", req => {
+    if (req.url().includes("/api/club")) reads.push("club");
+  });
+  await page.clock.fastForward(14 * 60000);
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
+  expect(state.requests).toBe(calls);
+  expect(reads).toHaveLength(0);
+});

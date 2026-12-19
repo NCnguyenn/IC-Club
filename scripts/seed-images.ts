@@ -3,7 +3,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { PutObjectCommand, type S3Client } from "@aws-sdk/client-s3";
 import sharp, { type Region } from "sharp";
-import { seedMembers } from "./fixtures/club";
+import { clubImageManifest, seedMembers, seedProductImages } from "./fixtures/club";
 
 const activities = {
   team: "08", solder: "04", track: "18", model: "10", lab: "11", loader: "12",
@@ -86,16 +86,52 @@ export async function prepareImages(assetsDir = join(import.meta.dirname, "../as
   return images;
 }
 
+export async function prepareProductImages(root = join(import.meta.dirname, "..")) {
+  const images = [];
+  for (const row of seedProductImages) {
+    const source = clubImageManifest.find(item => item.kind === "product" && item.refId === row.productId);
+    if (!source?.sourcePath || source.objectKey !== row.objectKey || source.thumbKey !== row.thumbKey) {
+      throw new Error("Ảnh không khớp dữ liệu mẫu.");
+    }
+    const image = sharp(join(root, source.sourcePath));
+    if (source.cropQuadrant) {
+      const { width, height } = await image.metadata();
+      const w = Math.floor(width / 2);
+      const h = Math.floor(height / 2);
+      image.extract({
+        left: source.cropQuadrant.endsWith("right") ? width - w : 0,
+        top: source.cropQuadrant.startsWith("bottom") ? height - h : 0,
+        width: w, height: h,
+      });
+    }
+    const webp = (size: number) => image.clone()
+      .resize(size, size, { fit: "inside", withoutEnlargement: true }).webp({ quality: 87 }).toBuffer();
+    images.push({
+      id: row.productId, key: row.objectKey, thumbKey: row.thumbKey,
+      body: await webp(1280), thumb: await webp(400),
+    });
+  }
+  return images;
+}
+
 export async function uploadImages(
   client: S3Client,
   bucket: string,
   images: Awaited<ReturnType<typeof prepareImages>>,
+  createOnly = false,
 ) {
   for (const { key, body, thumbKey, thumb } of images) {
     for (const [Key, Body] of [[key, body], [thumbKey, thumb]] as const) {
-      await client.send(new PutObjectCommand({
-        Bucket: bucket, Key, Body, ContentType: "image/webp", CacheControl: "private, max-age=300",
-      }));
+      try {
+        await client.send(new PutObjectCommand({
+          Bucket: bucket, Key, Body, ContentType: "image/webp", CacheControl: "private, max-age=300",
+          ...(createOnly ? { IfNoneMatch: "*" } : {}),
+        }));
+      } catch (error) {
+        // Chạy lại sau khi gián đoạn chỉ bổ sung các khóa còn thiếu.
+        const status = (error as { $metadata?: { httpStatusCode?: number } })?.$metadata?.httpStatusCode;
+        if (!createOnly || status !== 412) throw error;
+      }
     }
   }
 }

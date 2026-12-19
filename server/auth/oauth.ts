@@ -6,7 +6,7 @@ const cookieName = "__Host-btec-oauth-challenge";
 const lifetime = 300;
 const middleware = { "x-neon-auth-middleware": "true" };
 const pages = new Set([
-  "/ve-clb", "/san-pham", "/thanh-tich",
+  "/ve-clb", "/san-pham", "/thanh-tich", "/cua-hang",
   "/admin/khach-hang", "/", "/index.html", "/tai-khoan", "/tai-khoan.html", "/yeu-cau",
   "/theo-doi-yeu-cau.html", "/san-pham.html", "/ho-tro-ky-thuat.html", "/dat-lam-rieng.html",
 ]);
