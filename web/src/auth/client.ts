@@ -1,0 +1,105 @@
+export const customersPath = "/admin/khach-hang";
+const clubPages = new Map<string, "home" | "about" | "products" | "achievements">([
+  ["/", "home"], ["/index.html", "home"], ["/ve-clb", "about"],
+  ["/san-pham", "products"], ["/thanh-tich", "achievements"],
+]);
+const titles = {
+  home: "Trang chủ", about: "Về CLB", products: "Sản phẩm", achievements: "Thành tích",
+  account: "Tài khoản", blocked: "Tài khoản", customers: "Danh sách khách hàng",
+};
+const allowedPages = new Set([
+  ...clubPages.keys(),
+  customersPath,
+  "/tai-khoan", "/tai-khoan.html", "/yeu-cau",
+  "/theo-doi-yeu-cau.html", "/san-pham.html", "/ho-tro-ky-thuat.html", "/dat-lam-rieng.html",
+]);
+
+export function safeDestination(target: string | null) {
+  if (!target || !allowedPages.has(target.split(/[?#]/, 1)[0])) return "/";
+  if (target.includes("\\") || /[\p{Cc}]/u.test(target)) return "/";
+  return target;
+}
+
+function destination() {
+  const { pathname, search, hash } = location;
+  if (pathname !== "/dang-nhap" && pathname !== "/dang-nhap.html") {
+    return safeDestination(pathname + search + hash);
+  }
+  const next = safeDestination(new URLSearchParams(search).get("tiep"));
+  return hash ? next.split("#")[0] + hash : next;
+}
+
+export function googleUrl() {
+  const params = new URLSearchParams({ tiep: destination() });
+  return "/api/auth-google?" + params;
+}
+
+// Giữ phần sau dấu # ở trình duyệt, kể cả khi người dùng tải lại trang đăng nhập.
+export function showLogin(forgetDestination = false) {
+  const target = new URL(forgetDestination ? "/" : destination(), location.origin);
+  const path = target.pathname + target.search;
+  const query = path === "/" ? "" : "?tiep=" + encodeURIComponent(path);
+  history.replaceState(null, "", "/dang-nhap" + query + target.hash);
+  document.title = "Đăng nhập · BTEC IC Club";
+}
+
+export function showAccount(role: AccountInfo["role"], denied: boolean) {
+  const target = destination();
+  const path = target.split(/[?#]/, 1)[0];
+  const customers = path === customersPath;
+  const blocked = denied || (customers && role !== "ADMIN");
+  history.replaceState(null, "", blocked ? "/tai-khoan" : target);
+  const page = blocked ? "blocked" : customers ? "customers" : clubPages.get(path) ?? "account";
+  document.title = titles[page] + " · BTEC IC Club";
+  return page;
+}
+
+export type AccountInfo = {
+  id: string;
+  fullName: string;
+  email: string;
+  role: "CUSTOMER" | "ADMIN" | "SUB_ADMIN";
+  emailVerified: boolean;
+};
+
+export type Credentials =
+  | { action: "verify-otp"; email: string; otp: string }
+  | { action: "staff-login"; email: string; password: string };
+
+type ApiPath = "/api/auth" | "/api/auth-otp-send" | "/api/me" | "/api/club";
+
+function request(path: ApiPath | `/api/admin-customers?${string}`, signal: AbortSignal, options?: RequestInit) {
+  return fetch(path, {
+    ...options,
+    credentials: "same-origin",
+    redirect: "error",
+    cache: "no-store",
+    referrerPolicy: "strict-origin",
+    signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]),
+  });
+}
+
+export async function fetchCustomers(page: number, signal: AbortSignal, etag: string | null) {
+  const response = await request(`/api/admin-customers?page=${page}&pageSize=10`, signal, {
+    headers: etag ? { "If-None-Match": etag } : {},
+  });
+  if (response.status === 401 || response.status === 403) return null;
+  if (response.status === 304 && etag) return "unchanged";
+  if (!response.ok) throw new Error();
+  return { data: await response.json(), etag: response.headers.get("ETag") };
+}
+
+export async function api(path: ApiPath, signal: AbortSignal, options?: RequestInit) {
+  const response = await request(path, signal, options);
+  if (response.status === 429) throw new Error("Bạn đã thử quá nhiều lần. Hãy chờ một phút rồi thử lại.");
+  if ((path === "/api/me" || path === "/api/club") && (response.status === 401 || response.status === 403)) return null;
+  if (path === "/api/auth" && (response.status === 401 || response.status === 403)
+    && typeof options?.body === "string" && JSON.parse(options.body).otp) {
+    const error = new Error("Mã không đúng hoặc đã hết hạn.");
+    error.name = "OtpError";
+    throw error;
+  }
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "Chưa thể thực hiện yêu cầu. Vui lòng thử lại.");
+  return data;
+}

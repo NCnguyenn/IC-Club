@@ -1,0 +1,96 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import type { ClubData, ClubMember } from "../shared/club";
+import { showcase } from "../server/showcase";
+import { Home } from "../web/src/pages/Home";
+
+const members = Array.from({ length: 6 }, (_, index): ClubMember => ({
+  id: `profile-${index}`,
+  fullName: `Hồ sơ ${index}`,
+  groupCode: index < 3 ? "MENTOR" : "LEADERSHIP",
+  title: `Vai trò ${index}`,
+  initials: `HS${index}`,
+  phone: null,
+  image: index === 4 ? null : `/private/${index}.webp`,
+  imageAlt: index === 4 ? null : `Chân dung ${index}`,
+  achievements: [
+    ["Tham gia hoạt động chuyên môn."],
+    ["Đang cập nhật."],
+    ["Đang cập nhật."],
+    ["Knight · Fall 2025", "Excellent Student · Spring 2026"],
+    ["Outstanding Student · Fall 2025", "Excellent Student · Spring 2026"],
+    ["Outstanding Active Student · Spring 2026", "Outstanding Active Student · Summer 2026", "Knight · Summer 2026"],
+  ][index],
+}));
+
+const data: ClubData = {
+  showcase,
+  address: "",
+  members,
+  images: { team: "/private/team.webp", model: "/private/model.webp", "profile-4": "/private/award.webp" },
+};
+
+function render(page: Parameters<typeof Home>[0]["page"], club = data) {
+  return renderToStaticMarkup(createElement(Home, { page, data: club }));
+}
+
+describe("Studio V3 sau đăng nhập", () => {
+  it("trang chủ dùng ảnh hoạt động từ API và dẫn đến các mục nội bộ", () => {
+    const html = render("home");
+    expect(html).toContain('src="/private/team.webp"');
+    for (const url of ["/ve-clb", "/san-pham", "/thanh-tich", "#lien-he"]) {
+      expect(html).toContain(`href="${url}"`);
+    }
+  });
+
+  it("sơ đồ nối từng tên với thẻ nhận tiêu điểm, Mentor trước Ban Chủ nhiệm", () => {
+    const html = render("about");
+    expect(html).toContain("Sơ đồ tổ chức");
+    expect(html.match(/aria-expanded="false"/g)).toHaveLength(7);
+    let last = -1;
+    for (const member of members) {
+      expect(html).toContain(`href="#${member.id}"`);
+      const position = html.indexOf(`id="${member.id}"`);
+      expect(position).toBeGreaterThan(last);
+      last = position;
+      expect(html).toContain(member.fullName);
+      expect(html).toContain(member.title);
+      expect(html).toContain(member.imageAlt ?? member.initials);
+    }
+    expect(html.match(/tabindex="-1"/gi)).toHaveLength(6);
+    expect(html.match(/Đang cập nhật\./g)).toHaveLength(2);
+  });
+
+  it("chỉ trưng bày ba mô hình, không có thao tác bán hàng", () => {
+    const html = render("products");
+    expect(html.match(/<h2\b/g)).toHaveLength(3);
+    expect(html).toContain("Phòng sạch quang khắc");
+    expect(html).toContain("Robot xe xúc mini");
+    expect(html.replace(/<[^>]+>/g, "")).toContain("Hiệp sĩ BTEC &amp; Koala");
+    expect(html).toContain('src="/private/model.webp"');
+    expect(html).not.toMatch(/<button|<form|giỏ hàng|đặt mua|₫/i);
+  });
+
+  it("vinh danh đúng hồ sơ có kỳ, dùng ảnh vinh danh hoặc chân dung dự phòng", () => {
+    const html = render("achievements");
+    expect(html).toContain('aria-pressed="true"');
+    expect(html.match(/aria-pressed="false"/g)).toHaveLength(3);
+    for (const member of members.slice(3)) {
+      expect(html).toContain(`href="/ve-clb#${member.id}"`);
+      expect(html).toContain(member.fullName);
+    }
+    expect(html).toContain("Knight · Fall 2025");
+    expect(html).toContain("Outstanding Active Student");
+    expect(html).toContain("Knight · Summer 2026");
+    expect(html).toContain('src="/private/award.webp"');
+    expect(html).toContain('src="/private/3.webp"');
+    expect(html).not.toMatch(/Đang cập nhật|Tham gia hoạt động|Hồ sơ [012]/);
+  });
+
+  it("báo trống khi chưa có danh hiệu theo kỳ", () => {
+    const html = render("achievements", { ...data, members: members.slice(0, 3) });
+    expect(html).toContain("Chưa có thành tích");
+    expect(html).not.toContain("/ve-clb#");
+  });
+});

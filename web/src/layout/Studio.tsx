@@ -1,0 +1,79 @@
+import { useEffect, useEffectEvent, useState } from "react";
+import type { ClubData } from "../../../shared/club";
+import { Customers } from "../admin/Customers";
+import { api, type AccountInfo, type showAccount } from "../auth/client";
+import { Account } from "../pages/Account";
+import { Home } from "../pages/Home";
+import { Footer, Header } from "./Header";
+
+type StudioProps = {
+  user: AccountInfo;
+  page: ReturnType<typeof showAccount>;
+  onLogout: () => void;
+  onDenied: () => void;
+};
+
+export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
+  const personal = page === "customers" || page === "account" || page === "blocked";
+  const [data, setData] = useState<ClubData>();
+  const [failed, setFailed] = useState(false);
+  const deny = useEffectEvent(onDenied);
+  const ready = !!data;
+
+  useEffect(() => {
+    if (personal || failed) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    let timer: number;
+    async function load() {
+      try {
+        const result: ClubData | null = await api("/api/club", signal);
+        if (signal.aborted) return;
+        if (!result) return deny();
+        setData(result);
+        // Làm mới trước khi URL hết hạn sau 15 phút. Khi tab ẩn, toàn bộ Studio được gỡ.
+        timer = window.setTimeout(load, 13 * 60000);
+      } catch {
+        if (!signal.aborted) {
+          setData(undefined);
+          setFailed(true);
+        }
+      }
+    }
+    timer = window.setTimeout(load, 0);
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [personal, failed]);
+
+  useEffect(() => {
+    if (!ready || page !== "about") return;
+    const card = document.getElementById(location.hash.slice(1));
+    if (card?.matches("article")) {
+      card.focus({ preventScroll: true });
+      card.scrollIntoView();
+    }
+  }, [page, ready]);
+
+  function content() {
+    if (page === "customers") return <Customers onDenied={onDenied} onLogout={onLogout} />;
+    if (page === "account" || page === "blocked") return <Account user={user} blocked={page === "blocked"} onLogout={onLogout} />;
+    if (failed) return (
+      <div className="mx-auto max-w-lg px-5 py-20 text-center" role="alert">
+        <p>Chưa thể tải thông tin CLB. Vui lòng kiểm tra kết nối.</p>
+        <button className="primary mt-4" onClick={() => setFailed(false)}>Thử lại</button>
+      </div>
+    );
+    if (!data) return <p role="status" className="py-20 text-center">Đang tải thông tin CLB…</p>;
+    return <Home page={page} data={data} />;
+  }
+
+  return (
+    <div className="studio">
+      <Header page={page} user={user} onLogout={onLogout} />
+      <main id="noi-dung" tabIndex={-1}>{content()}</main>
+      <Footer data={data} />
+    </div>
+  );
+}
