@@ -1,12 +1,12 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { fetchCustomers } from "../auth/client";
+import { AccountTitle, Logout } from "../pages/Account";
 
 type Customer = { fullName: string; email: string; createdAt: string };
 type Result = { customers: Customer[]; page: number; pageSize: number; total: number };
 const date = new Intl.DateTimeFormat("vi-VN", {
   day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh",
 });
-const button = "min-h-11 rounded-xl border border-line bg-surface px-3 font-semibold enabled:hover:border-burnt disabled:opacity-50";
 
 export function Customers({ onDenied, onLogout }: { onDenied: () => void; onLogout: () => void }) {
   const [request, setRequest] = useState({ page: 1 });
@@ -55,7 +55,9 @@ export function Customers({ onDenied, onLogout }: { onDenied: () => void; onLogo
           snapshot = response.etag ? { etag: response.etag, data } : undefined;
           setResult(data);
         }
-        setUpdated(new Date().toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }));
+        setUpdated(new Date().toLocaleTimeString("vi-VN", {
+          hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh",
+        }));
       } catch {
         if (signal.aborted) return;
         setResult("error");
@@ -87,27 +89,40 @@ export function Customers({ onDenied, onLogout }: { onDenied: () => void; onLogo
 
   return (
     <section className="customers">
-      <nav className="mb-3 flex justify-between font-semibold text-burnt" aria-label="Tài khoản">
-        <a href="/tai-khoan" className="py-3 hover:underline">Tài khoản</a>
-        <button type="button" className="py-3 hover:underline" onClick={onLogout}>Đăng xuất</button>
+      <nav className="studio-trail" aria-label="Đường dẫn">
+        <a href="/">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 11 10-9 10 9M4 10v12h6v-7h4v7h6V10" /></svg>
+          Trang chủ
+        </a>
+        <span aria-hidden="true">/</span>
+        <a href="/tai-khoan">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7" /></svg>
+          Tài khoản
+        </a>
+        <Logout onLogout={onLogout} />
       </nav>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1>Danh sách khách hàng</h1>
-          {updated && <p className="mt-2 text-sm text-muted">Cập nhật lần cuối lúc {updated}</p>}
-        </div>
-        <button className="primary min-h-11 w-auto px-5" disabled={loading || result === "offline"}
-          onClick={() => load(request.page)}>Làm mới</button>
+      <AccountTitle>Danh sách khách hàng</AccountTitle>
+      <div className="studio-refresh">
+        {updated && <p>Cập nhật lần cuối lúc {updated}</p>}
+        <button disabled={loading || result === "offline"} onClick={() => load(request.page)}>
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M22 8a10 10 0 1 0-1 10M22 2v6h-6" />
+          </svg>
+          Làm mới
+        </button>
+        {loading && <p role="status">Đang tải danh sách…</p>}
+        {result && typeof result === "object" && (
+          <p role="status">{result.total ? result.total + " khách hàng" : "Chưa có khách hàng."}</p>
+        )}
       </div>
-      {loading && <p role="status">Đang tải danh sách…</p>}
       {result === "offline" && <p role="alert">Mất kết nối mạng. Danh sách sẽ tự tải lại khi có mạng.</p>}
       {result === "error" && (
         <div role="alert">
           <p>Chưa thể tải danh sách khách hàng.</p>
-          <button className={button + " mt-3"} disabled={loading} onClick={() => load(request.page)}>Thử lại</button>
+          <button className="mt-3" disabled={loading} onClick={() => load(request.page)}>Thử lại</button>
         </div>
       )}
-      {result && typeof result === "object" && (
+      {result && typeof result === "object" && result.customers.length > 0 && (
         <CustomerTable data={result} loading={loading} load={load} />
       )}
     </section>
@@ -119,37 +134,38 @@ function CustomerTable({ data, loading, load }: { data: Result; loading: boolean
   const pages = Math.ceil(total / pageSize);
   return (
     <>
-      <p role="status" className="mb-3 font-semibold">{total ? total + " khách hàng" : "Chưa có khách hàng."}</p>
-      {customers.length > 0 && (
-        <div className="rounded-2xl border border-line bg-surface">
-          <table className="w-full table-fixed text-left wrap-anywhere" aria-label="Danh sách khách hàng">
-            <thead className="text-sm text-muted max-sm:sr-only">
-              <tr>
-                <th scope="col" className="w-[30%] p-4">Họ và tên</th>
-                <th scope="col" className="p-4">Email</th>
-                <th scope="col" className="w-40 p-4">Ngày đăng ký</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line sm:border-t sm:border-line">
-              {customers.map(({ fullName, email, createdAt }) => (
-                <tr key={email} className="max-sm:grid max-sm:gap-1 max-sm:p-4">
-                  <th scope="row" className="font-semibold sm:p-4">{fullName}</th>
-                  <td className="sm:p-4">{email}</td>
-                  <td className="text-muted tabular-nums max-sm:text-sm sm:p-4">
-                    <span className="sm:hidden" aria-hidden="true">Đăng ký </span>
-                    <time dateTime={createdAt}>{date.format(new Date(createdAt))}</time>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <table className="w-full table-fixed text-left wrap-anywhere" aria-label="Danh sách khách hàng">
+        <thead className="max-sm:sr-only">
+          <tr>
+            <th scope="col" className="w-[31%]">Họ và tên</th>
+            <th scope="col" className="w-[36%]">Email</th>
+            <th scope="col">Ngày đăng ký</th>
+          </tr>
+        </thead>
+        <tbody>
+          {customers.map(({ fullName, email, createdAt }) => (
+            <tr key={email} className="max-sm:grid">
+              <th scope="row">{fullName}</th>
+              <td>{email}</td>
+              <td>
+                <span className="sm:hidden" aria-hidden="true">Đăng ký </span>
+                <time dateTime={createdAt}>{date.format(new Date(createdAt))}</time>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
       {(pages > 1 || page > 1) && (
-        <nav className="mt-5 flex flex-wrap items-center justify-between gap-2 text-sm" aria-label="Phân trang">
-          <button className={button} disabled={loading || page === 1} onClick={() => load(page - 1)}>Trang trước</button>
-          <span className="tabular-nums">{page} / {pages}</span>
-          <button className={button} disabled={loading || page >= pages} onClick={() => load(page + 1)}>Trang sau</button>
+        <nav className="studio-pagination" aria-label="Phân trang">
+          <button disabled={loading || page === 1} onClick={() => load(page - 1)}>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg>
+            Trang trước
+          </button>
+          <span>{page} / {pages}</span>
+          <button disabled={loading || page >= pages} onClick={() => load(page + 1)}>
+            Trang sau
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg>
+          </button>
         </nav>
       )}
     </>

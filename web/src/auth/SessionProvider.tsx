@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Customers } from "../admin/Customers";
+import { Studio } from "../layout/Studio";
 import { AccountLayout } from "./AccountLayout";
 import { Landing } from "../pages/Landing";
-import { Account } from "../pages/Account";
 import { Login } from "../pages/Login";
 import { api, customersPath, showAccount, showLogin, type AccountInfo, type Credentials } from "./client";
 
@@ -101,6 +100,8 @@ export function SessionProvider() {
   }
 
   const guestForm = useEffectEvent(() => session.state === "guest" || session.state === "landing");
+  const onSamePage = useEffectEvent(() => session.state === "active"
+    && (session.page === "about" || session.page === "home" || session.page === "products" || session.page === "achievements"));
 
   useEffect(() => {
     const events = new BroadcastChannel("btec-auth");
@@ -126,7 +127,7 @@ export function SessionProvider() {
     };
     const recheck = () => void check();
     const navigate = () => {
-      if (!(isHome() && guestForm())) recheck();
+      if (!onSamePage() && !(isHome() && guestForm())) recheck();
     };
     const restore = (event: PageTransitionEvent) => {
       if (event.persisted) recheck();
@@ -166,14 +167,13 @@ export function SessionProvider() {
   }, [session, check]);
 
   if (session.state === "landing") return <Landing />;
+  if (session.state === "active") {
+    return <Studio user={session.user} page={session.page} onLogout={logout} onDenied={() => check("denied")} />;
+  }
 
   return <AccountLayout>{content()}</AccountLayout>;
 
   function content() {
-    if (session.state === "active") {
-      if (session.page === "customers") return <Customers onDenied={() => check("denied")} onLogout={logout} />;
-      return <Account user={session.user} blocked={session.page === "blocked"} onLogout={logout} />;
-    }
     if (session.state === "guest") {
       return <Login message={session.message} onSubmit={authenticate} />;
     }

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import logo from "../../../assets/btec-ic-logo.png";
+const logo = "/assets/btec-ic-logo.png";
 
 export function AccountLayout({ children }: { children: ReactNode }) {
   return (

@@ -1,39 +1,90 @@
 import { customersPath, type AccountInfo } from "../auth/client";
 
-const roles = { CUSTOMER: "Khách hàng", SUB_ADMIN: "Phó Admin", ADMIN: "Admin chính" };
+export const roles = { CUSTOMER: "Khách hàng", SUB_ADMIN: "Phó Admin", ADMIN: "Admin chính" };
+
+export function PersonIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <circle cx="12" cy="6.5" r="5.1" />
+      <path d="M3 22a9 9 0 0 1 18 0" />
+    </svg>
+  );
+}
+
+export function Logout({ onLogout }: { onLogout: () => void }) {
+  return (
+    <button className="studio-logout" type="button" onClick={onLogout}>
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M15 6V4q0-2-2-2H4Q2 2 2 4v16q0 2 2 2h9q2 0 2-2v-2M8 12h14m-5-5 5 5-5 5" />
+      </svg>
+      Đăng xuất
+    </button>
+  );
+}
+
+export function AccountTitle({ children }: { children: string }) {
+  return (
+    <div className="studio-title">
+      <h1>{children}</h1>
+      <svg aria-hidden="true" viewBox="0 0 360 74">
+        <path d="M15 61h185l29-28h60M88 42h102l30-30h124" />
+        <circle cx="9" cy="61" r="6" /><circle cx="295" cy="33" r="6" />
+        <circle cx="82" cy="42" r="6" /><circle cx="350" cy="12" r="6" />
+      </svg>
+    </div>
+  );
+}
+
+function Inbox() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 54 48">
+      <path d="M2 23 10 8q1-3 5-3h24q4 0 5 3l8 15v12q0 6-6 6H8q-6 0-6-6zM2 23h13q2 0 3 2l2 3q1 1 3 1h8q2 0 3-1l2-3q1-2 3-2h13" />
+    </svg>
+  );
+}
 
 export function Account({ user, blocked, onLogout }: { user: AccountInfo; blocked: boolean; onLogout: () => void }) {
   return (
-    <>
-      <div className="flex items-center gap-4">
-        <a href="/tai-khoan" aria-label="Tài khoản của tôi" className="rounded-full bg-accent/20 p-3 text-burnt hover:bg-accent/35">
-          <svg aria-hidden="true" className="size-7" viewBox="0 0 24 24">
-            <circle cx="12" cy="7" r="4" /><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2" />
-          </svg>
-        </a>
-        <h1>Tài khoản</h1>
-      </div>
+    <div className="studio-account">
+      <nav className="studio-trail" aria-label="Đường dẫn">
+        <a href="/">Trang chủ</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Tài khoản</span>
+      </nav>
+      <AccountTitle>Tài khoản</AccountTitle>
       {blocked && <p role="alert" className="mt-4 text-burnt">Bạn không có quyền truy cập trang này.</p>}
-      <dl className="mt-7 space-y-4 border-y border-line py-6 wrap-anywhere">
-        <div><dt>Họ và tên</dt><dd>{user.fullName}</dd></div>
-        <div><dt>Email</dt><dd>{user.email}</dd></div>
-        <div><dt>Vai trò</dt><dd>{roles[user.role]}</dd></div>
-      </dl>
-      <section className="my-7">
-        <h2 className="text-xl font-bold">Yêu cầu của tôi</h2>
-        <p className="mt-2 text-muted">Bạn chưa có yêu cầu nào.</p>
-      </section>
-      {user.role === "ADMIN" && (
-        <a href={customersPath} className="mb-3 flex min-h-13 items-center justify-center rounded-xl border border-burnt font-bold text-burnt hover:bg-accent/10">
-          Danh sách khách hàng
-        </a>
-      )}
-      <button type="button" className="primary" onClick={onLogout}>
-        Đăng xuất
-        <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24">
-          <path d="M10 3H4v18h6m-1-9h12m-5-5 5 5-5 5" />
-        </svg>
-      </button>
-    </>
+      <div className="studio-profile">
+        <section>
+          <h2><span aria-hidden="true">01</span><PersonIcon />Thông tin cá nhân</h2>
+          <dl>
+            <div><dt>Họ và tên</dt><dd>{user.fullName}</dd></div>
+            <div><dt>Email</dt><dd>{user.email}</dd></div>
+            <div><dt>Vai trò</dt><dd><span className="studio-role">{roles[user.role]}</span></dd></div>
+          </dl>
+        </section>
+        <section>
+          <h2><span aria-hidden="true">02</span><Inbox />Yêu cầu của tôi</h2>
+          <div className="studio-empty">
+            <div>
+              <svg aria-hidden="true" viewBox="0 0 500 145">
+                <path d="M18 47h70l23 24h50m-106 3h47l21 21h35M480 26h-90l-30 31h-30m103-10h-37l-30 32h-32" />
+                <circle cx="12" cy="47" r="6" /><circle cx="49" cy="74" r="6" />
+                <circle cx="486" cy="26" r="6" /><circle cx="439" cy="47" r="6" />
+                <path strokeWidth="5" d="M250 4v20m-30-12 10 14m50-14-10 14" />
+              </svg>
+              <Inbox />
+            </div>
+            <p>Bạn chưa có yêu cầu nào.</p>
+          </div>
+        </section>
+        {user.role === "ADMIN" && (
+          <a href={customersPath}>
+            Danh sách khách hàng
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></svg>
+          </a>
+        )}
+        <Logout onLogout={onLogout} />
+      </div>
+    </div>
   );
 }

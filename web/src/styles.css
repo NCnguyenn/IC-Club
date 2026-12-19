@@ -64,7 +64,7 @@
   @media (width >= 48rem) {
     .club-cover {
       background: linear-gradient(transparent 32%, rgb(16 10 5 / 94%)),
-        #1c1814 url("../../assets/hero.jpg") center / cover;
+        #1c1814 url("/assets/hero.jpg") center / cover;
     }
   }
 }

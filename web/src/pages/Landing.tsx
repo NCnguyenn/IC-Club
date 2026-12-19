@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import logo from "../../../assets/btec-ic-logo.png";
-import hero from "../../../assets/hero.jpg";
 import team from "../../../assets/landing/team.jpg";
 import board from "../../../assets/landing/board.jpg";
 import scope from "../../../assets/landing/scope.jpg";
@@ -8,6 +6,9 @@ import chip from "../../../assets/landing/chip.svg";
 import light from "../../../assets/landing/light.jpg";
 import bridge from "../../../assets/landing/bridge.svg";
 import "./landing.css";
+
+const logo = "/assets/btec-ic-logo.png";
+const hero = "/assets/hero.jpg";
 
 const activities = [
   {

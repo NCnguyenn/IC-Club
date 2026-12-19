@@ -1,4 +1,5 @@
 import { test, expect, type Page, type Route } from "@playwright/test";
+import { showcase } from "../../server/showcase";
 
 const local = "http://localhost:5173";
 const destination = "/theo-doi-yeu-cau.html?nguon=a#ma=abc";
@@ -106,7 +107,8 @@ test("đổi tài khoản trong tab khác, bỏ qua phản hồi cũ và kiểm 
     return route.fulfill({ json: { success: true } });
   });
   const second = await context.newPage();
-  await second.goto(local);
+  await context.route("**/api/club", route => route.fulfill({ json: { address: "Cần Thơ", members: [], images: {}, showcase } }));
+  await second.goto(local + "/tai-khoan");
   await expect(second.getByText(profile.email)).toBeVisible();
   slow = true;
   const pending = page.waitForRequest("**/api/me");
@@ -115,6 +117,7 @@ test("đổi tài khoản trong tab khác, bỏ qua phản hồi cũ và kiểm 
   await second.getByRole("button", { name: "Đăng xuất" }).click();
   await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
   await submitLogin(second);
+  await page.getByRole("button", { name: "Tài khoản" }).click();
   await expect(page.getByText(userB.email)).toBeVisible();
   release();
   await responded;
@@ -128,6 +131,7 @@ test("đổi tài khoản trong tab khác, bỏ qua phản hồi cũ và kiểm 
 });
 
 test("A01 giữ hash của trang gốc qua đăng nhập", async ({ page }) => {
+  await page.route("**/api/club", route => route.fulfill({ json: { address: "Cần Thơ", members: [], images: {}, showcase } }));
   let loggedIn = false;
   await page.route("**/api/auth", route => {
     loggedIn = true;
@@ -139,6 +143,8 @@ test("A01 giữ hash của trang gốc qua đăng nhập", async ({ page }) => {
   await page.goto(local + "/dang-nhap#muc");
   await expect(page).toHaveURL(local + "/dang-nhap#muc");
   await submitLogin(page);
+  await expect(page.locator(".studio main h1")).toContainText("Vi mạch BTEC");
+  await page.getByRole("button", { name: "Tài khoản" }).click();
   await expect(page.getByText(profile.email)).toBeVisible();
   await expect(page).toHaveURL(local + "/#muc");
 });
@@ -224,7 +230,7 @@ test("đăng xuất lỗi phải ẩn hồ sơ ở cả hai tab và có thể th
   });
   const other = await context.newPage();
   for (const tab of [page, other]) {
-    await tab.goto(local);
+    await tab.goto(local + "/tai-khoan");
     await expect(tab.getByText(profile.email)).toBeVisible();
   }
   await page.getByRole("button", { name: "Đăng xuất" }).click();
@@ -263,7 +269,7 @@ test("đóng tab đang đăng xuất không làm kẹt tab còn lại", async ({
   });
   const other = await context.newPage();
   for (const tab of [page, other]) {
-    await tab.goto(local);
+    await tab.goto(local + "/tai-khoan");
     await expect(tab.getByText(profile.email)).toBeVisible();
   }
   await other.getByRole("button", { name: "Đăng xuất" }).click();

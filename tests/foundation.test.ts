@@ -136,6 +136,7 @@ describe("Phase 1 — Cấu hình triển khai và bản dựng dist/", () => {
     for (const file of files) {
       if (!/\.(html|js|css|json)$/.test(file)) continue;
       const content = readFileSync(file, "utf8");
+      expect(/quang khắc|Robot xe xúc mini|BTEC & Koala|s3_secret_access_key|X-Amz-Signature/i.test(content)).toBe(false);
       for (const marker of forbiddenDemoMarkers) {
         expect(content, `${relative(distDir, file)} chứa "${marker}"`).not.toContain(marker);
       }
