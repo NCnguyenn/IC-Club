@@ -175,14 +175,16 @@ P0 không nhận đơn hoặc tạo tư cách `MEMBER`, kể cả qua tham số 
 
 | Mã · Mức | Tính năng và đầu vào | Kết quả và trạng thái |
 |---|---|---|
-| B01 · P0 | Mở `/` trước và sau đăng nhập | **Trang giới thiệu công khai (Landing Page)** có logo `btec-ic-logo.png`, banner `hero.jpg`, tên CLB, sứ mệnh, mục tiêu, hoạt động điện tử và vi mạch, địa chỉ BTEC FPT Cần Thơ và nút **Đăng nhập**. **Trang chủ nội bộ** giữ nội dung giới thiệu, bổ sung số liên hệ bấm gọi, sơ đồ và hồ sơ CLB, lối vào cửa hàng, đặt riêng và hỗ trợ. |
+| B01 · P0 | Mở `/` trước và sau đăng nhập | **Trang giới thiệu công khai (Landing Page)** có logo `btec-ic-logo.png`, banner `hero.jpg`, tên CLB, sứ mệnh, mục tiêu, hoạt động điện tử và vi mạch, địa chỉ BTEC FPT Cần Thơ và nút **Đăng nhập**. **Trang chủ nội bộ** có số liên hệ bấm gọi. Điều hướng Studio V3 gồm Trang chủ, Về CLB, Sản phẩm, Thành tích và Liên hệ. Chỉ mở các lối vào cửa hàng, đặt riêng và hỗ trợ khi chức năng tương ứng đã sẵn sàng. |
 | B02 · P0 | Chọn tên trong sơ đồ tổ chức | Cuộn đến đúng thẻ hồ sơ có ảnh, tên, chức vụ và thành tích. Mentor ở nhóm đầu, Ban Chủ nhiệm ở dưới. Thành tích mở hoặc thu gọn độc lập. |
 | B03 · P0 | Bật hoặc tắt tuyết trên thanh điều hướng | Ghi nhớ tùy chọn giao diện trên thiết bị, không ảnh hưởng thao tác mua hàng hay đọc tin. |
 | B04 · P1 | Chỉ Admin chính sửa nhóm, thứ tự, ảnh, thành tích hoặc thông tin liên hệ | Hiện hồ sơ đã công bố sau đăng nhập. Bản ẩn biến mất ở cả danh sách tên và thẻ chi tiết. Thông tin liên hệ nội bộ dùng chung cho đầu trang, chân trang và nơi hướng dẫn nhận hàng. |
 
+**Bổ sung B01–B03 theo Studio V3 được duyệt ngày 19/12/2026** — Sau đăng nhập, xem giới thiệu và sơ đồ sáu hồ sơ tại `/ve-clb`. Trang `/thanh-tich` ghi nhận giải tập thể và các danh hiệu có học kỳ, cho phép lọc theo kỳ và đi đến hồ sơ. Trang `/san-pham` chỉ trưng bày ba mô hình gồm phòng sạch quang khắc, robot xe xúc mini, hiệp sĩ BTEC và Koala. Chưa có giá hoặc thao tác mua ở Phase 5. Mốc 13/12/2026 là ngày lập đề án. Chưa xác nhận ngày công nhận CLB, tác giả từng mô hình hoặc cá nhân nhận giải robot.
+
 **Ranh giới công khai** — Guest không được xem chân dung Mentor hoặc Ban Chủ nhiệm, số điện thoại cá nhân của Trưởng/Phó CLB, danh mục, sản phẩm, đơn hàng, phiếu yêu cầu hoặc dữ liệu quản trị. Không gửi các dữ liệu này qua HTML, gói tĩnh, API hay đường dẫn ảnh công khai. Kiểm tra cả khi mở URL trực tiếp.
 
-**Dữ liệu khởi đầu** — P0 giữ nội dung mẫu trong dự án với ba Mentor và ba thành viên Ban Chủ nhiệm. Hồ sơ Phó CLB còn thiếu ảnh, hai Mentor còn mục “Đang cập nhật”. Địa chỉ demo là Đường số 22, phường Cái Răng, thành phố Cần Thơ. Dùng ảnh thay thế rõ ràng khi thiếu. Trước mở bán, Admin chính bổ sung ảnh, chức vụ, thành tích và kiểm tra địa chỉ, số liên hệ trên giao diện G08–G09.
+**Dữ liệu khởi đầu** — P0 giữ nội dung mẫu trong dự án với ba Mentor và ba thành viên Ban Chủ nhiệm. Studio V3 dùng chân dung Phó CLB từ ảnh vinh danh mới. Nếu ảnh lỗi thì hiện NPN. Hai Mentor giữ mục “Đang cập nhật”. Địa chỉ demo là Đường số 22, phường Cái Răng, thành phố Cần Thơ. Dùng ảnh thay thế rõ ràng khi thiếu. Trước mở bán, Admin chính bổ sung ảnh, chức vụ, thành tích và kiểm tra địa chỉ, số liên hệ trên giao diện G08–G09.
 
 ### 3.c. Cửa hàng, sản phẩm, yêu thích và giỏ hàng
 

@@ -2,7 +2,7 @@
 
 **Căn cứ duy nhất về phạm vi** — [Đặc tả sản phẩm hoàn thiện · Bản 1.2 (Đã chốt)](../MO_TA_SAN_PHAM_HOAN_THIEN.md).
 
-**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19 đã kiểm tra bốn vai trò thật của Phase 4 trên Preview. Chủ dự án đã duyệt chèn [Phase 4B](#phase-4b) ngày 2026-12-18. Giữ Landing Page V2. Theo bản 1.2, P0 chỉ còn Khách hàng và Ban Chủ nhiệm. **4B.5 còn mở** cho các ca tích hợp còn lại và duyệt của chủ dự án. Chưa sang Phase 5.
+**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Chủ dự án đã duyệt Studio V3. [Phase 5](#phase-5) đã triển khai, chờ chủ dự án nghiệm thu. Chưa mở Phase 6.
 
 ## Bảng tổng hợp tiến độ các Phase
 
@@ -15,9 +15,9 @@
 | [Phase 1](#phase-1) | Kho GitHub mới, nhánh `develop` và bộ khung | A01, B01 | Hoàn thành | Đã duyệt (2026-12-17) |
 | [Phase 2](#phase-2) | Deploy Preview và PostgreSQL sạch | A02, B01, B02, C01 | Hoàn thành | Đã duyệt (2026-12-17) |
 | [Phase 3](#phase-3) | Đăng ký, đăng nhập và phiên cá nhân | A01, A02, A03 | Hoàn thành | Đã duyệt (2026-12-17) |
-| [Phase 4](#phase-4) | Admin đầu tiên, phân quyền và danh sách khách | A03, G05 | Đạt ma trận quyền trên Preview, còn ca tích hợp 4B.5 | Chưa duyệt |
-| [Phase 4B](#phase-4b) | Trang giới thiệu công khai và xác thực hai nhóm | A01–A03, A05, B01, G05 | Đã triển khai, đang nghiệm thu 4B.5 | Đã duyệt mockup V2, chưa nghiệm thu |
-| [Phase 5](#phase-5) | Trang chủ nội bộ, hồ sơ CLB và giao diện chung | B01, B02, B03 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 4](#phase-4) | Admin đầu tiên, phân quyền và danh sách khách | A03, G05 | Hoàn thành | Đã duyệt (2026-12-19) |
+| [Phase 4B](#phase-4b) | Trang giới thiệu công khai và xác thực hai nhóm | A01–A03, A05, B01, G05 | Hoàn thành có điều kiện, 4 mục chuyển Phase 14 | Đã duyệt có điều kiện (2026-12-19) |
+| [Phase 5](#phase-5) | Trang chủ nội bộ, hồ sơ CLB và giao diện chung | B01, B02, B03 | Đã triển khai Studio V3 | Chờ duyệt Phase 5 |
 | [Phase 6](#phase-6) | Cửa hàng, tìm kiếm và chi tiết sản phẩm | C01, C02 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 7](#phase-7) | Thêm, sửa, đổi giá và ẩn sản phẩm | G02, C01, C02 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 8](#phase-8) | Giỏ hàng, yêu thích và cách ly tài khoản | A03, C03, C04, C05, D01 | Chưa bắt đầu | Chưa duyệt |
@@ -435,7 +435,7 @@ Thiết lập quyền máy chủ dùng chung và kiểm tra bốn vai trò. Giao
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
-Giữ toàn bộ lịch sử, kể cả FAIL và các dòng chờ từ những lần trước. Ngày 2026-12-19 đã có bằng chứng thực tế cho cả ba mục khởi tạo Admin, quyền Admin và quyền Phó Admin. Phần phân quyền của Phase 4 đã đạt trên Preview. Chỉ khép Phase 4 sau khi nghiệm thu các mục còn mở tại 4B.5 và chủ dự án duyệt. Chưa chuyển sang Phase 5.
+**Chủ dự án đã duyệt Phase 4 ngày 2026-12-19.** Đã đối chiếu độc lập việc khởi tạo một Admin, phân quyền, thu hồi phiên, cấp và thu hồi quyền Phó Admin, danh sách khách và bốn vai trò trên Preview. Giữ nguyên các dòng FAIL và các dòng chờ từ lần kiểm tra trước.
 
 <a id="phase-4b"></a>
 
@@ -453,12 +453,12 @@ Ngày 2026-12-18, chủ dự án duyệt 12 quyết định thiết kế, bổ s
 
 | Chặng | Kết quả cần bàn giao | Trạng thái |
 |---|---|---|
-| 4B.1 | Đặc tả 1.2, kế hoạch, bằng chứng và kiểm tra Neon Preview | Đang kiểm chứng, chủ dự án sẽ tự chạy các ca tương tác |
+| 4B.1 | Đặc tả 1.2, kế hoạch, bằng chứng và kiểm tra Neon Preview | Đã kiểm tra tài khoản thật, phần còn lại chuyển Phase 14 |
 | 4B.2 | Migration bổ sung trường trên `public.users` | Đã áp dụng Preview và đối chiếu 7/7 hồ sơ |
-| 4B.3 | API cùng miền, phiên và phân quyền theo phương thức đăng nhập | Cục bộ đạt, chờ kiểm thử tích hợp thật |
+| 4B.3 | API cùng miền, phiên và phân quyền theo phương thức đăng nhập | Đã kiểm tra quyền và phiên trên Preview. Xem các ca bổ sung tại Phase 14 |
 | Trước 4B.4 | Chủ dự án duyệt ảnh mockup máy tính và điện thoại | Đã duyệt mockup V2 ngày 2026-12-18 |
 | 4B.4 | Landing Page, đăng nhập, hồ sơ và danh sách khách | Đã triển khai, kiểm thử tự động đạt |
-| 4B.5 | Nghiệm thu thật cả Phase 4 và 4B trên PR #1 | Đạt bốn vai trò, G2/O2, G3/O3 và L1. Còn S1, R1, R2 và việc chọn tài khoản Google |
+| 4B.5 | Nghiệm thu thật cả Phase 4 và 4B trên PR #1 | Đạt bốn vai trò, G2/O2, G3/O3 và L1. Chủ dự án duyệt có điều kiện và chuyển bốn mục sang Phase 14 |
 
 #### 4B.1 — Tài liệu và kiểm chứng khả năng của Neon Preview
 
@@ -684,16 +684,16 @@ Chủ dự án duyệt V2 ngày 2026-12-18 và yêu cầu tiếp tục tới h�
 | 2026-12-19 | 4B.5 · R2 · Preview, nhánh lỗi khi hủy Google | Bắt đầu giao dịch với đích ngoài, hủy khi thiếu state, thử callback không có challenge và lặp callback đã hủy | PASS | Cả ba trả 303 về đăng nhập nội bộ kèm lỗi Google. Đều no-store, xóa challenge, không cấp cookie phiên. GET phiên trước và sau đều 401 | Không sử dụng verifier thật. Chưa kiểm tra hết hạn và phát lại giao dịch thành công trên nhà cung cấp |
 | 2026-12-19 | 4B.5 · Bảo toàn lịch sử và quét bí mật | Git, bản dựng và phần thay đổi dựa trên `885a0b7` | PASS | 111 tệp theo dõi, 9 tệp dist, 86 đầu vào quét. Không phát hiện mẫu khóa, giá trị cấu hình cục bộ hoặc thông tin nhận diện trong phần thêm. Giữ đúng thứ tự 414 dòng kết quả trước đó | Không đưa ảnh, dữ liệu phiên, OTP hoặc thông tin đối chiếu vào kho |
 
-#### Trạng thái và các bước nghiệm thu Preview còn lại
+#### Kết quả Preview và quyết định ngày 2026-12-19
 
 1. Chủ dự án đã thêm khóa riêng cho **Deploy Previews**, triển khai lại PR #1 tại `3c328f3` lúc 11:28 và bật thu hồi phiên sau đặt mật khẩu trên Neon Preview. Không thay đổi Production.
 2. Netlify đã trả HTTP 429 trên Preview cho cả hai quy tắc. Lần thử dùng JSON rỗng, không phát sinh thư. Phần còn lại là kiểm tra vòng đời mã và giới hạn của Neon với tài khoản do chủ dự án kiểm soát, không gửi dồn vào hộp thư.
 3. A khởi đầu bằng Google và B bằng Email OTP. C đã qua luồng Google → OTP → Google trên cùng hồ sơ, giữ CUSTOMER. Giữ nguyên tài khoản thử thứ tư và bảy hồ sơ cũ chưa xác minh.
 4. Ngày 2026-12-19 đã xác thực A và B, kiểm tra quyền với Guest, phiên B còn là Khách hàng, Admin chính A và Phó Admin B. A đã cấp, thu hồi và cấp lại B qua API thật. Hai tài khoản đã đặt mật khẩu lần đầu, khôi phục, từ chối mật khẩu cũ, đăng nhập với mật khẩu mới và đăng xuất thành công. Xem các dòng ngày 2026-12-19 trong bảng Phase 4 và 4B. Giữ các dòng ghi nhận chưa chạy trước đây để đối chiếu.
-5. Ca đổi tài khoản Google còn mở. Đã xác nhận nhánh Preview dùng khóa riêng nhưng chưa có tham số chọn tài khoản ở đích Google. Kiểm tra lại với trình duyệt đã đăng nhập một tài khoản Google. Đăng xuất khỏi website, bấm **Tiếp tục với Google**, kiểm tra có thể chọn tài khoản khác, quay về đúng đích và không còn dữ liệu cũ. Phải giữ bước đặt cookie của Neon, state, PKCE và kiểm tra challenge. [Google mô tả tham số chọn tài khoản](https://developers.google.com/identity/protocols/oauth2/web-server). [Better Auth có tùy chọn cấp nhà cung cấp](https://better-auth.com/docs/authentication/google). [Neon hướng dẫn dùng khóa Google riêng trước khi phát hành](https://neon.com/docs/auth/guides/setup-oauth). Giữ nguyên Production.
-6. S1 đã đo hạn cấp lần đầu cho C, chưa theo dõi qua kỳ gia hạn tự nhiên. R1 chưa xác định được ngưỡng riêng của Neon, chưa thử đủ vòng đời mã. R2 đã thử callback thiếu tham số trên Preview, các ca hết hạn và phát lại mới có mô phỏng cục bộ. Không gộp PR #1 vào `main`. Chờ đủ bằng chứng và chủ dự án duyệt trước Phase 5.
+5. Dùng khóa Google riêng thành công trên Chrome thông thường. Chưa ép được màn chọn tài khoản. Giữ bằng chứng ở các bảng trên và [kiểm tra lại tại Phase 14](#bo-sung-4b).
+6. S1 đã đo hạn phiên C lúc cấp. R1 chưa xác định ngưỡng riêng của Neon và chưa thử đủ vòng đời mã. R2 đã từ chối callback thiếu tham số và lặp giao dịch hủy. Kết quả mô phỏng cho hết hạn hoặc phát lại chưa chứng minh được hành vi của nhà cung cấp.
 
-**Điều kiện qua Phase.** Chỉ đánh dấu hoàn thành khi đủ kết quả bắt buộc của Phase 4 và 4B trên phiên bản tương ứng, các lỗi đã có bằng chứng kiểm tra lại đạt và chủ dự án duyệt. Dừng báo cáo sau từng chặng, đặc biệt sau 4B.1 và trước lập trình giao diện. Không tự chuyển sang Phase 5.
+**Chủ dự án duyệt có điều kiện Phase 4B ngày 2026-12-19**, cho phép mở Phase 5. Bốn mục còn lại được theo dõi tại Phase 14 trước Go-Live. Giữ trạng thái lịch sử, chưa đánh dấu đạt các ca chưa có bằng chứng thực tế.
 
 <a id="phase-5"></a>
 
@@ -703,7 +703,30 @@ Chủ dự án duyệt V2 ngày 2026-12-18 và yêu cầu tiếp tục tới h�
 
 **Liên kết** — B01, B02, B03 · Mục 1.3, 2.3, 3.b.
 
-Hiển thị nhận diện và sáu hồ sơ mẫu sau đăng nhập, chuẩn bị cơ chế lưu ảnh dùng chung. Dùng lại phần nhận diện công khai đã duyệt ở 4B.4. Giữ chân dung, liên hệ cá nhân và dữ liệu nội bộ sau kiểm tra quyền.
+Hiển thị nhận diện và sáu hồ sơ mẫu sau đăng nhập, chuẩn bị cơ chế lưu ảnh dùng chung. Dùng lại phần nhận diện công khai đã duyệt ở 4B.4. Giữ chân dung, liên hệ cá nhân và dữ liệu nội bộ sau kiểm tra quyền. Giữ nguyên Landing Page V2 công khai. Các điều chỉnh dưới đây chỉ áp dụng cho khu vực sau đăng nhập.
+
+#### Studio V3 được duyệt ngày 19/12/2026
+
+Sáu trang dùng chung một khung, tương ứng 12 bố cục chính tại 1366 và 390 px. Các trạng thái bên dưới có thể cùng xuất hiện. Liên hệ cuộn đến chân trang. Không tạo trang Đội ngũ riêng.
+
+| Khu vực | Số trạng thái minh họa hoặc cần kiểm tra | Bố cục và hành vi dự kiến |
+|---|---:|---|
+| Điều hướng chung | 6 | Thu gọn, mở menu điện thoại, mở tài khoản, bật tuyết, tắt tuyết, giảm chuyển động. Giữ logo và chân trang. Menu theo thứ tự Trang chủ, Về CLB, Sản phẩm, Thành tích, Liên hệ. Dừng tuyết khi tab ẩn. |
+| Trang chủ | 1 | Giữ banner vi mạch. Dùng ảnh thực hành nhóm, hàn mạch, các lĩnh vực chuyên môn và hai liên kết đến sản phẩm, giải thưởng. Nút Về CLB dẫn đến phần giới thiệu. Chân trang có địa chỉ và hai số bấm gọi sau đăng nhập. |
+| Về CLB | 6 | Giới thiệu, mục tiêu, ảnh nhóm. Sơ đồ đóng hoặc mở. Thẻ thành tích đóng hoặc mở độc lập. Hồ sơ được chọn có tiêu điểm. Ảnh thiếu dùng chữ viết tắt. Giữ 3 Mentor trước 3 Ban Chủ nhiệm, NPN và hai mục “Đang cập nhật.” |
+| Sản phẩm | 1 | Trưng bày phòng sạch quang khắc, robot xe xúc mini, hiệp sĩ BTEC và Koala. Không tải danh mục hoặc hiển thị dữ liệu bán hàng. Cửa hàng, tìm kiếm và chi tiết vẫn thuộc Phase 6. |
+| Thành tích | 4 | Đang tải, có dữ liệu, trống, lỗi kèm Thử lại. Giải Ba robot 2025 và danh hiệu cá nhân lọc theo Fall 2025, Spring 2026, Summer 2026. Dùng chung dữ liệu thành tích của hồ sơ, bấm tên để đến đúng thẻ trong Về CLB. Không tính các mục đang cập nhật vào thành tích. |
+| Tài khoản | 3 | Khách hàng, Phó Admin và Admin chính. Chỉ Admin chính có lối vào Danh sách khách hàng. Giữ trạng thái trống của Yêu cầu của tôi. |
+| Danh sách khách hàng | 6 | Đang tải, có dữ liệu phân trang, trống, lỗi kèm Thử lại, mất mạng, mất quyền. Bảng trên máy tính, xếp dọc trên điện thoại. Không để lộ dữ liệu hoặc tổng số khi mất quyền. |
+
+Khi tải dữ liệu CLB, dùng chung các trạng thái tải, trống và lỗi có nút Thử lại. Với Guest, giữ ranh giới công khai và yêu cầu đăng nhập khi mở liên kết nội bộ. Đặt riêng và Hỗ trợ chỉ xuất hiện khi đã hoạt động. Không mở rộng nghiệp vụ hay thêm bảng cho mockup.
+
+#### Điểm dừng trước lập trình giao diện
+
+- [x] Trình 11 ảnh mockup Studio V2 cho hai chiều rộng mục tiêu 1366 px và 390 px. Ảnh 01–06 trình bày bốn trang nội dung, ảnh 07–09 trình bày điều hướng, tài khoản và quản trị, ảnh 10–11 minh họa các trạng thái và sơ đồ. Dùng chân dung minh họa, che số điện thoại và dùng khách giả lập. Lưu ngoài Git và `dist/`. Ảnh là bản thiết kế tham khảo, chưa xác minh bố cục bằng trình duyệt.
+- [x] Chủ dự án chọn 12 ảnh Studio V3 với ảnh thật, thay bản nháp V2. Duyệt cả trang trưng bày ba mô hình. Thực hiện kiểm thử trước mã thực thi, xác nhận RED, triển khai và kiểm tra Chrome ở 320, 390, 768 và 1366 px.
+- [x] Kiểm tra chỉ đọc Neon Preview. API trạng thái Storage trả `enabled=true`, danh sách bucket trống. Chưa thấy biến Storage trong cấu hình cục bộ và danh sách biến dự án Netlify. Chưa thử ghi hay đọc ảnh.
+- [x] Sau khi duyệt, chuẩn bị bucket riêng tư và kiểm tra quyền truy cập trên Preview. Tách quyền đọc để ký URL và quyền ghi của tác vụ nạp ảnh. Chỉ logo và nền được bổ sung vào `web/public/assets/`. Không đưa ảnh chân dung hay số cá nhân vào gói tĩnh. Giữ nguyên `assets/`, dùng WebP, bản thu nhỏ, khóa phiên bản, URL có hạn và `Cache-Control: private`.
 
 #### 2) Phạm vi file/module dự kiến tạo hoặc sửa
 
@@ -713,16 +736,16 @@ Hiển thị nhận diện và sáu hồ sơ mẫu sau đăng nhập, chuẩn b�
 
 #### 3) Các bước triển khai cụ thể
 
-- [ ] Viết kiểm tra thứ tự nhóm, liên kết tên và ảnh thay thế. Dùng dữ liệu mẫu đã nạp, không yêu cầu CLB cung cấp ảnh thật trong Phase này.
-- [ ] Bố trí logo, banner vi mạch, giới thiệu, địa chỉ, số bấm gọi và điều hướng bằng tiếng Việt. Chỉ bật lối vào module đã hoạt động.
-- [ ] Hiển thị Mentor trước Ban Chủ nhiệm. Bấm tên đến đúng hồ sơ. Đóng mở thành tích độc lập. Dùng ảnh thay thế cho Phó CLB và giữ hai mục “Đang cập nhật”.
-- [ ] Đưa logo và ảnh nền được duyệt công khai vào gói tĩnh. Chuyển ảnh hồ sơ sang WebP, tạo ảnh nhỏ, lưu vào Object Storage theo khóa phiên bản và cấp quyền xem có hạn.
-- [ ] Kiểm tra chế độ giảm chuyển động, nút tuyết, bàn phím, tiêu điểm và cách bố trí trên điện thoại.
+- [x] Viết kiểm tra thứ tự nhóm, liên kết tên và ảnh thay thế. Đối chiếu dữ liệu đã nạp với ảnh thật CLB cung cấp.
+- [x] Bố trí logo, banner vi mạch, giới thiệu, địa chỉ, số bấm gọi và điều hướng bằng tiếng Việt. Kiểm tra mọi liên kết gồm trang trưng bày Sản phẩm, Về CLB và Thành tích theo phương án được duyệt.
+- [x] Hiển thị Mentor trước Ban Chủ nhiệm. Bấm tên đến đúng hồ sơ. Đóng mở thành tích độc lập. Dùng chữ NPN nếu chân dung Phó CLB lỗi và giữ hai mục “Đang cập nhật”.
+- [x] Đưa logo và ảnh nền được duyệt công khai vào gói tĩnh. Chuyển ảnh hồ sơ sang WebP, tạo ảnh nhỏ, lưu vào Object Storage theo khóa phiên bản và cấp quyền xem có hạn.
+- [x] Kiểm tra chế độ giảm chuyển động, nút tuyết, bàn phím, tiêu điểm và cách bố trí trên điện thoại.
 
 #### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
 
 - **Tự động** — Chạy `npm run typecheck`, `npm run lint`, `npm run build` và `npm run vitest -- tests/club-home.test.ts`. Tất cả phải kết thúc thành công, không bỏ qua ca bắt buộc.
-- **Vitest và API** — API bảo vệ dữ liệu CLB. Kiểm tra 3 Mentor rồi 3 thành viên Ban Chủ nhiệm, 5 ảnh có sẵn và 1 ảnh thay thế. Thay ảnh làm đổi khóa cache. Tùy chọn tuyết không lưu thông tin khách.
+- **Vitest và API** — API bảo vệ dữ liệu CLB. Kiểm tra 3 Mentor rồi 3 thành viên Ban Chủ nhiệm, 5 ảnh gốc và ảnh Phó CLB bổ sung từ bộ vinh danh, kèm ca dự phòng NPN. Thay ảnh làm đổi khóa cache. Tùy chọn tuyết không lưu thông tin khách.
 - **Customer** thử bấm tên cả sáu người, xem chức vụ, bấm mở và đóng thành tích bằng bàn phím. Tắt tuyết, tải lại và kiểm tra lựa chọn.
 - **Guest** mở liên kết hồ sơ phải đăng nhập. **Ban Chủ nhiệm** kiểm tra trang ở 320, 390, 768 và 1366 px, đúng màu kem–cam và địa chỉ demo Cần Thơ.
 
@@ -730,13 +753,60 @@ Hiển thị nhận diện và sáu hồ sơ mẫu sau đăng nhập, chuẩn b�
 
 | Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
+| 2026-12-19 | RED hồ sơ và quyền | `vitest -- tests/club-home.test.ts` | FAIL | Trước 1336335, 22:01 | Thiếu Function club. Vitest chưa nạp được bộ test. |
+| 2026-12-19 | RED nội dung Studio | `vitest -- tests/studio-pages.test.ts` | FAIL | Trước 1336335 | 5 ca thất bại khi phần nội dung còn trống. |
+| 2026-12-19 | RED khung chung | `vitest -- tests/studio-layout.test.ts` | FAIL | Trước 1336335 | Đầu tiên 4 ca thiếu điều hướng, sau đó 3 ca mới thiếu nhận diện, nút tuyết và liên hệ. |
+| 2026-12-19 | RED xử lý ảnh | `vitest -- tests/seed-images.test.ts` | FAIL | Trước 1336335 | Ba ca đầu chưa có chuyển đổi, phát hiện trùng và tải ảnh. |
+| 2026-12-19 | RED truy cập trực tiếp | `test:e2e -- club-home.spec.ts --max-failures=1` | FAIL | Trước 1336335 | Guest chưa nhận 401 khi chưa có API. Dừng ở ca đầu. |
+| 2026-12-19 | Menu tài khoản | Chrome, trang nội dung | FAIL | Trước 1336335 | Chưa hiển thị email khi mở menu. Đã sửa và kiểm tra ở 390, 1366 px. |
+| 2026-12-19 | Responsive | Chrome với ảnh đủ và khi thiếu ảnh | FAIL | Trước 1336335 | Tiêu đề chạm đường trang trí ở 768 px, trùng nút đăng xuất khi mở menu, có trường hợp tràn ngang khi thiếu ảnh. |
+| 2026-12-19 | Hồi quy Chrome lần 1 | `npm run test:e2e -- --workers=3` | FAIL | first-e2e.log | 47/50. Hai ca giả lập thiếu API mới tại `/`, một ca thử lại vấp lần gắn thứ hai của StrictMode. |
+| 2026-12-19 | Hồi quy Chrome lần 2 | `npm run test:e2e -- --workers=4` | FAIL | second-e2e.log | 49/50. Hết thời gian khi trở về Tài khoản từ bảng khách trong ca đồng hồ giả. |
+| 2026-12-19 | Kiểm tra lại chu kỳ làm mới | Ca vừa lỗi, 1 worker, `--repeat-each=4` | PASS | 4/4 Chrome | Chưa tái hiện khi chạy riêng. Các lượt toàn bộ tiếp theo cũng đạt. |
+| 2026-12-19 | Hiệu chỉnh giao diện | Đo RGB các khung V3 lần đầu | FAIL | Trước 1336335 | Trang chủ điện thoại 79,54%, Sản phẩm điện thoại 79,55%, Thành tích điện thoại 80,09%. Đã căn lại chiều cao, vị trí ảnh, chữ và khoảng cách. |
+| 2026-12-19 | Danh hiệu đã sửa | Thay nội dung một dòng và xóa một dòng cũ | FAIL | 6/7 Vitest CLB | Ánh xạ theo ID che nội dung mới. Đã thêm so khớp cả người và nội dung mẫu. |
+| 2026-12-19 | Ranh giới Vite | Truy cập tệp gốc qua `/@fs/` | FAIL | Playwright, trước 1336335 | Có đường dẫn trả 200. Đã thu hẹp phạm vi tệp phục vụ. |
+| 2026-12-19 | Dữ liệu sản phẩm | Kiểm tra gói tĩnh và phản hồi API ba vai trò | FAIL | 13/17 Vitest trước sửa | Tên mô hình còn nằm trong JS. Đã chuyển nội dung sang API nội bộ. |
+| 2026-12-19 | Biến Storage | Tạo secret bằng tích hợp Netlify | FAIL | Chỉ Deploy Previews | Không tạo được với phạm vi chỉ Functions hoặc mặc định, lần sau nhận 422. Đã thu hồi thông tin xác thực không sử dụng. |
+| 2026-12-19 | Biến Storage | Đọc lại cờ bí mật và ngữ cảnh triển khai | PASS | Netlify, chỉ deploy-preview | Phạm vi builds, functions, runtime giống các secret hiện tại. Không thêm giá trị cho Production. Tài khoản máy chủ chỉ được đọc. |
+| 2026-12-19 | Tải ảnh Preview | Nạp ảnh thật bằng tác vụ `images:seed` | PASS | Neon Preview, bucket private | 23 ảnh và 23 bản thu nhỏ, 2.967.740 byte. Đã thu hồi quyền ghi tạm. Không ghi DB. |
+| 2026-12-19 | Đọc ảnh | GET có và không có chữ ký | PASS | 46/46 có kiểu image/webp, cache private | Khớp 23 mã phiên bản tính trên cả hai bản. Đường dẫn bỏ chữ ký trả 403. |
+| 2026-12-19 | Hạn chữ ký lần đầu | URL thử 3 giây | FAIL | 403 cả hai lần | Lệch giờ giữa máy và Storage khoảng 14 giây. Chưa chứng minh được lần đọc trước hạn. |
+| 2026-12-19 | Hạn chữ ký lần hai | URL thử 12 giây theo giờ phản hồi Storage | PASS | 200 trước hạn, 403 sau 15,5 giây | URL ứng dụng giữ thời hạn 900 giây. Tab đang hiển thị lấy lại sau 13 phút. |
+| 2026-12-19 | TypeScript | `npm run typecheck` | PASS | 1336335 · typecheck.log | Mã thoát 0. |
+| 2026-12-19 | ESLint | `npm run lint` | PASS | 1336335 · lint.log | Mã thoát 0. |
+| 2026-12-19 | Vite | `npm run build` | PASS | 1336335 · build.log | Mã thoát 0, 45 tệp trong dist. |
+| 2026-12-19 | Vitest CLB | `npm run vitest -- tests/club-home.test.ts` | PASS | 1336335 · 7/7 | PGlite, quyền Guest và ba vai trò, thứ tự, hai mục chờ, ẩn hồ sơ, sửa thành tích và chữ ký. |
+| 2026-12-19 | Hồi quy Vitest | `npm run vitest` | PASS | 1336335 · vitest.log | 171/171 trong 10 tệp. Gồm ảnh thay đổi khóa, ảnh dự phòng, điều hướng và trưng bày. |
+| 2026-12-19 | Hồi quy Chrome | `npm run test:e2e -- --workers=2` | PASS | 1336335 · test-e2e.log | 55/55, hai lần liên tiếp. Đã gồm cả 7 đường dẫn tệp demo, 401 Guest và thử tải lại. |
+| 2026-12-19 | Customer | `club-home.spec.ts`, phiên giả lập | PASS | 1336335 · Chrome | Đến đúng sáu hồ sơ bằng Enter, mở cùng lúc, đóng riêng bằng Space, NPN khi ảnh lỗi, hai mục đang cập nhật, ghi nhớ tuyết và ưu tiên giảm chuyển động. |
+| 2026-12-19 | Ban Chủ nhiệm | `club-home.spec.ts`, `customers.spec.ts`, phiên giả lập | PASS | 1336335 · Chrome | 320/390/768/1366 px. Kiểm tra menu, sáu trang, liên hệ Cần Thơ, bộ lọc, quyền Admin và Phó Admin, không tràn ngang. |
+| 2026-12-19 | Bí mật và dữ liệu riêng | Kiểm tra Git, dist và `npm audit --omit=dev` | PASS | 1336335 · 135 tệp theo dõi, 45 tệp tĩnh | Không thấy giá trị bí mật đã cấu hình, dữ liệu hồ sơ hoặc liên hệ trong dist. Audit production 0. Không đưa ảnh nguồn mới hay ảnh mockup vào Git. |
+| 2026-12-19 | Netlify PR #1 | Kiểm tra GitHub và Guest trên Preview | PASS | 1336335 · deploy-preview SUCCESS | `/` hiển thị Landing V2. Năm URL riêng về đăng nhập. `/api/club` trả 401 JSON chỉ có lỗi và no-store. |
+| 2026-12-19 | Kiểm tra bản dựng Preview | Chrome 1366 và 390 px | PASS | 1336335 · 12 ảnh đối chiếu ngoài kho | Dùng phiên và bảng khách giả lập. Đọc hồ sơ thật chỉ đọc từ Neon Preview, cấp URL thật và tải trực tiếp ảnh Storage. Không có lỗi trang hoặc ảnh hỏng. Phép đo bên dưới. |
+| 2026-12-19 | Phiên C trực tiếp | Cửa sổ Chrome kiểm thử sau khi triển khai | CHƯA XÁC MINH | Chủ dự án báo trình duyệt chặn | Chưa hoàn tất xác thực trong cửa sổ tự động. Tách riêng kiểm tra trình duyệt thường. |
+| 2026-12-19 | Phiên C trên Chrome thường | Chủ dự án thử trực tiếp trên Deploy Preview sau đăng nhập | PASS | Chủ dự án xác nhận ngày 19/12/2026 trên 1336335 | C vào được, bốn trang và ảnh đều hoạt động. Kết quả do chủ dự án xác nhận, tách riêng lần trình duyệt kiểm thử bị chặn. |
+
+#### Đối chiếu hình ảnh Studio V3
+
+Đo trên ảnh chụp Chrome từ bản Preview của `1336335` ở tỉ lệ 1 CSS px trên 1 điểm ảnh. Tên trước và sau dấu gạch chéo là tệp máy tính và điện thoại. Lưu bộ 12 ảnh và log ngoài kho tại thư mục `BTEC-Phase5-Studio-V3-browser`, bên cạnh thư mục mockup. Dùng tài khoản minh họa và bảng khách giả lập. Không lưu ảnh có thông tin đăng nhập thật.
+
+| Trang | Tệp ảnh | 1366 px | 390 px |
+|---|---|---:|---:|
+| Trang chủ | H.png / Hm.png | 92,89% | 90,97% |
+| Về CLB | B.png / Bm.png | 91,44% | 92,15% |
+| Sản phẩm | P.png / Pm.png | 94,08% | 93,17% |
+| Thành tích | G.png / Gm.png | 90,54% | 91,70% |
+| Tài khoản | A.png / Am.png | 91,80% | 90,68% |
+| Danh sách khách hàng | D.png / Dm.png | 91,71% | 91,66% |
+
+Điểm bằng `100 × (1 − sai lệch tuyệt đối trung bình RGB / 255)` tại cùng tọa độ, nhân tỷ lệ chiều cao ngắn/dài để trừ phần vượt hoặc thiếu. Máy tính dùng toàn trang. Bốn mockup nội dung điện thoại là các khung trích ở nhiều vị trí cuộn. Phép đo dùng khung đầu bên trái theo chiều rộng 390 px, lần lượt cao 883, 946, 610 và 876 px. Tài khoản dùng khung Admin bên phải. Bảng khách dùng toàn khung. Tọa độ cắt theo thứ tự bảng, theo quy ước trái, trên, phải, dưới là `(60,1,512,1024)`, `(34,1,478,1078)`, `(115,0,646,830)`, `(55,7,504,1016)`, `(1028,16,1498,1003)`, `(0,0,780,1798)`. Điểm chỉ phản ánh mức gần nhau về màu và vị trí trong vùng đo. Những đoạn cuộn điện thoại còn lại được kiểm tra bằng trình duyệt, chưa chấm điểm RGB. Khác biệt chính nằm ở khung cắt ảnh, nét chữ và chiều cao chân trang chung.
+
+#### Vận hành ảnh nội bộ
+
+- Chỉ dùng `CLUB_STORAGE` phía máy chủ, dạng JSON gồm `endpoint`, `region`, `bucket`, `accessKeyId`, `secretAccessKey` của tài khoản có quyền đọc. Preview có khóa riêng cho máy cục bộ và Deploy Previews. Không dùng tiền tố `VITE_`. Chưa thiết lập Production.
+- Khi cần thay ảnh, kiểm tra lại vùng cắt ảnh vinh danh và quyền sử dụng ảnh. Dùng ba thư mục nguồn riêng đã bỏ qua trong Git, giữ nguyên tệp gốc. Chỉ chạy `npm run images:seed` cho Preview khi đã đối chiếu nhánh. Truyền `APP_ENV=preview` và `CLUB_STORAGE_WRITE` tạm trong tiến trình với cùng endpoint, bucket và quyền ghi riêng. Thu hồi quyền ghi sau khi nạp. Xem lại `server/storage/versions.ts` và kiểm tra đọc ảnh trước khi triển khai. Không tải ảnh từ DB cũ, không sao chép thư mục nguồn vào gói tĩnh.
+- API đọc người đang hiển thị từ Neon. Danh hiệu theo kỳ chỉ thay nội dung tổng hợp nếu ID, hồ sơ và nội dung gốc đều khớp mẫu. Chưa sửa dữ liệu trong bảng thành tích. URL đã cấp có thể dùng đến lúc hết hạn, cần giữ kín như dữ liệu nội bộ.
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
@@ -1130,6 +1200,17 @@ Nghiệm thu dứt điểm lỗi thứ ba. Mỗi hội thoại chỉ mở cho ch
 **Liên kết** — A01–A03, A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 · Mục 6.2–6.5.
 
 Chốt phiên bản P0 để kiểm thử cùng bằng chứng trước phát hành. Phase này dừng ở bản xem trước và chưa gộp nhánh.
+
+<a id="bo-sung-4b"></a>
+
+#### Bốn mục kiểm tra bổ sung trước Go-Live từ Phase 4B
+
+Theo quyết định ngày 2026-12-19, kiểm tra trên Preview, ghi phiên bản, trình duyệt, thời điểm, kết quả thật và bằng chứng đã che thông tin. Mỗi mục dưới đây còn mở. Báo cáo các hạn chế chưa giải quyết cho chủ dự án trước khi xét phát hành.
+
+- [ ] **Google chọn tài khoản.** Với một tài khoản Google đang đăng nhập, đăng xuất khỏi website rồi thử đổi sang tài khoản khác. Kiểm tra `prompt=select_account` ở đích Google và hành vi thực tế. Neon Managed Auth trên Preview chưa chuyển tham số dù đã dùng khóa riêng. Giữ nguyên init, cookie, state và PKCE. Nếu vẫn bị giới hạn, trình phương án để duyệt.
+- [ ] **Tab ẩn trên Chrome thật.** Chuyển tab, xác nhận `document.hidden`, xóa dữ liệu riêng và dừng polling, tuyết. Khi trở lại, xác thực lại trước khi hiển thị. Thử đăng xuất hoặc thu hồi quyền từ tab khác và nút Quay lại.
+- [ ] **S1 · Gia hạn phiên khách.** Đã đo hạn ban đầu 604.800 giây. Theo dõi phiên thật qua đóng và mở lại trình duyệt, mốc gia hạn, xoay phiên và hết hạn. Đối chiếu thời gian máy chủ, cookie và giao diện mà không ghi giá trị cookie.
+- [ ] **R1 và R2 · OTP và callback OAuth.** Thử mã sai, mã cũ sau gửi lại, hết hạn và dùng lại, phân biệt giới hạn Neon với HTTP 429 của Netlify. Dừng khi bị giới hạn, không gửi dồn. Thử callback thiếu hoặc sai state, challenge, verifier hết hạn và phát lại sau giao dịch thành công. Kiểm tra từ chối, làm sạch URL và không cấp phiên trái phép.
 
 #### 2) Phạm vi file/module dự kiến tạo hoặc sửa
 
