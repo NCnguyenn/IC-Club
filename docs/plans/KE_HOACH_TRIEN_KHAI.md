@@ -2,7 +2,7 @@
 
 **Căn cứ duy nhất về phạm vi** — [Đặc tả sản phẩm hoàn thiện · Bản 1.2 (Đã chốt)](../MO_TA_SAN_PHAM_HOAN_THIEN.md).
 
-**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chủ dự án đã duyệt mockup quản lý sản phẩm ngày 2026-12-20. Cùng ngày, chủ dự án duyệt Phase 7 và cho chuyển sang [Phase 8](#phase-8). Chờ duyệt mockup máy tính và điện thoại trước khi viết mã.
+**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chủ dự án đã duyệt mockup quản lý sản phẩm ngày 2026-12-20. Cùng ngày, chủ dự án duyệt Phase 7 và cho chuyển sang [Phase 8](#phase-8). Chủ dự án đã duyệt mockup Phase 8 trên máy tính và điện thoại ngày 2026-12-20.
 
 ## Bảng tổng hợp tiến độ các Phase
 
@@ -20,7 +20,7 @@
 | [Phase 5](#phase-5) | Trang chủ nội bộ, hồ sơ CLB và giao diện chung | B01, B02, B03 | Hoàn thành | Đã duyệt (2026-12-19) |
 | [Phase 6](#phase-6) | Cửa hàng, tìm kiếm và chi tiết sản phẩm | C01, C02 | Hoàn thành | Đã duyệt (2026-12-20) |
 | [Phase 7](#phase-7) | Thêm, sửa, đổi giá và ẩn sản phẩm | G02, C01, C02 | Hoàn thành | Đã duyệt (2026-12-20) |
-| [Phase 8](#phase-8) | Giỏ hàng, yêu thích và cách ly tài khoản | A03, C03, C04, C05, D01 | Đã gửi mockup | Chờ duyệt giao diện |
+| [Phase 8](#phase-8) | Giỏ hàng, yêu thích và cách ly tài khoản | A03, C03, C04, C05, D01 | Đã kiểm thử trên Preview | Chờ chủ dự án duyệt Phase 8 |
 | [Phase 9](#phase-9) | Chốt giá, tạo đơn và xuất PDF tiếng Việt | D01, D02, D03, G01 (đọc chi tiết) | Chưa bắt đầu | Chưa duyệt |
 | [Phase 10](#phase-10) | Tiếp nhận và xử lý đơn hàng | D04, G01 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Chưa bắt đầu | Chưa duyệt |
@@ -985,8 +985,8 @@ Nghiệm thu dứt điểm lỗi thứ nhất. Cả dữ liệu đã lưu và th
 
 **Điểm dừng duyệt giao diện ngày 2026-12-20**
 
-- [ ] Chủ dự án duyệt mockup máy tính và điện thoại trước khi viết mã Phase 8. Bộ ảnh `BTEC-Phase8-Mockup` lưu ngoài Git và `dist/`.
-- Đề xuất đặt bộ lọc Yêu thích và nút Giỏ hàng cạnh tiêu đề Cửa hàng trên máy tính, dưới tiêu đề trên điện thoại. Số trên giỏ là tổng số đơn vị. Giỏ trượt từ bên phải trên máy tính và chiếm toàn màn hình trên điện thoại.
+- [x] Chủ dự án duyệt mockup máy tính và điện thoại trước khi viết mã Phase 8. Bộ ảnh `BTEC-Phase8-Mockup` lưu ngoài Git và `dist/`.
+- Đặt bộ lọc Yêu thích và nút Giỏ hàng cạnh tiêu đề Cửa hàng trên máy tính, dưới tiêu đề trên điện thoại. Số trên giỏ là tổng số đơn vị. Giỏ trượt từ bên phải trên máy tính và chiếm toàn màn hình trên điện thoại.
 - Ví dụ trong mockup dùng 2 ESP32 và 1 Arduino, tạm tính 395.000 ₫. Mua ngay 2 ESP32 chỉ tính 250.000 ₫ và giữ nguyên giỏ. Sản phẩm cần báo giá có thể lưu yêu thích và xem chi tiết.
 - Cả hai luồng đều cho chọn giao tận nơi hoặc nhận tại CLB. Phase 8 dừng ở bước kiểm tra thông tin. Chốt giá, tạo đơn và xuất PDF thuộc Phase 9.
 
@@ -998,11 +998,11 @@ Nghiệm thu dứt điểm lỗi thứ nhất. Cả dữ liệu đã lưu và th
 
 #### 3) Các bước triển khai cụ thể
 
-- [ ] Dùng hai tài khoản `CUSTOMER` độc lập theo đặc tả 1.2. Viết ca A đăng xuất rồi B đăng nhập cùng trình duyệt. Kiểm tra cả phản hồi chậm của A đến sau khi B đã vào. Lặp lại với phiên Google/OTP lâu dài sau khi đóng và mở lại trình duyệt.
-- [ ] Lưu theo ID từ phiên, ràng buộc duy nhất cho từng cặp người dùng và sản phẩm. Bỏ các khóa giỏ, yêu thích và người mua dùng chung của demo trên cùng nguồn web. Không nhập dữ liệu cũ cho người đăng nhập kế tiếp.
-- [ ] Thêm hoặc bỏ yêu thích, lọc đã lưu, gộp dòng trùng, đổi số lượng, xóa dòng và tính tổng tạm. Tạo giỏ trượt cạnh phải có thể thao tác bằng bàn phím.
-- [ ] Tạo lối “Mua ngay” giữ nguyên giỏ. Kiểm tra họ tên, điện thoại 9–15 chữ số, giao tận nơi cần địa chỉ, nhận tại CLB hiện địa điểm và ghi chú phí chưa chốt. Chỉ dùng dữ liệu tạm của phiên hiện tại.
-- [ ] Dừng yêu cầu cũ và xóa biểu mẫu, dữ liệu tạm, bộ nhớ đệm của tài khoản khi hết phiên hoặc đăng xuất. Bắt buộc kiểm tra phiên khi hiện lại tab hay quay lại lịch sử.
+- [x] Dùng hai tài khoản `CUSTOMER` độc lập theo đặc tả 1.2. Viết ca A đăng xuất rồi B đăng nhập cùng trình duyệt. Kiểm tra cả phản hồi chậm của A đến sau khi B đã vào. Lặp lại với phiên Google/OTP lâu dài sau khi đóng và mở lại trình duyệt.
+- [x] Lưu theo ID từ phiên, ràng buộc duy nhất cho từng cặp người dùng và sản phẩm. Bỏ các khóa giỏ, yêu thích và người mua dùng chung của demo trên cùng nguồn web. Không nhập dữ liệu cũ cho người đăng nhập kế tiếp.
+- [x] Thêm hoặc bỏ yêu thích, lọc đã lưu, gộp dòng trùng, đổi số lượng, xóa dòng và tính tổng tạm. Tạo giỏ trượt cạnh phải có thể thao tác bằng bàn phím.
+- [x] Tạo lối “Mua ngay” giữ nguyên giỏ. Kiểm tra họ tên, điện thoại 9–15 chữ số, giao tận nơi cần địa chỉ, nhận tại CLB hiện địa điểm và ghi chú phí chưa chốt. Chỉ dùng dữ liệu tạm của phiên hiện tại.
+- [x] Dừng yêu cầu cũ và xóa biểu mẫu, dữ liệu tạm, bộ nhớ đệm của tài khoản khi hết phiên hoặc đăng xuất. Bắt buộc kiểm tra phiên khi hiện lại tab hay quay lại lịch sử.
 
 #### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
 
@@ -1015,13 +1015,61 @@ Nghiệm thu dứt điểm lỗi thứ nhất. Cả dữ liệu đã lưu và th
 
 | Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
+| 2026-12-20 | RED phiên cũ | Vitest account-isolation | FAIL | Trước f0bef49 · task-8-report.md | Bộ lọc đã lưu trả 400 thay vì 403 khi tab và phiên khác chủ. |
+| 2026-12-20 | RED cơ sở dữ liệu và máy chủ cục bộ | Vitest database-preview, dev-api | FAIL | Trước f0bef49 | Thiếu hai bảng và tuyến Vite trả 404. |
+| 2026-12-20 | RED API | Vitest account-isolation | FAIL | 1/13 trước f0bef49 | Chưa có hai Function và bộ lọc theo chủ. |
+| 2026-12-20 | RED giao diện | Playwright shopping | FAIL | 0/7 · red-ui.log | Chưa có chức năng giỏ, yêu thích và nhận hàng. |
+| 2026-12-20 | RED thẻ, chi tiết và địa điểm | Vitest shop, club-home | FAIL | 11/16 · red-view.log | Thiếu nút thêm vào giỏ và pickup_address từ cấu hình. |
+| 2026-12-20 | Kiểm tra kiểu khi tích hợp | npm run typecheck | FAIL | Khi đang thêm tham số Shop | Sau khi nối dữ liệu tài khoản, kiểm tra kiểu thành công. |
+| 2026-12-20 | Kiểm tra mã lần đầu | npm run lint | FAIL | lint-1.log · ENOENT | Playwright đang dọn test-results. Loại thư mục kết quả khỏi ESLint. |
+| 2026-12-20 | Hai bộ kiểm thử giao diện | Vitest shop, club-home | PASS | 16/16 · views-1.log | Thẻ, hộp thoại, thông tin CLB và địa điểm nhận hàng. |
+| 2026-12-20 | Đổi tài khoản cùng trình duyệt | Playwright shop, shopping | FAIL | 17/18 · ui-1.log | Thiếu dữ liệu trang chủ trong mô phỏng sau đăng nhập. |
+| 2026-12-20 | Đổi tài khoản sau khi thêm dữ liệu trang chủ | Playwright shopping | FAIL | isolation-2.log · dbg-ui.log | Quay lại đúng URL chi tiết làm hộp thoại chặn thao tác lên header. Kiểm thử cần đóng hộp thoại bằng Escape. |
+| 2026-12-20 | Hai khách và phản hồi chậm | Playwright shopping | PASS | 1/1 · isolation-3.log | Tab nhận đăng xuất, khách thứ hai có giỏ và biểu mẫu riêng, khách cũ còn dữ liệu đã lưu. |
+| 2026-12-20 | Hồi quy song song trình duyệt | npm run vitest | FAIL | 252/253 · vitest-1.log | Khởi tạo PGlite từ rỗng vượt 5 giây. Chạy lại tuần tự, giữ nguyên giới hạn. |
+| 2026-12-20 | Hồi quy giao diện lần đầu | npm run test:e2e -- --workers=2 | PASS | 84/84 · e2e-1.log | Trước khi thêm các ca biên. |
+| 2026-12-20 | RED các ca bổ sung | Playwright shopping | FAIL | 1/4 · red-extra.log | Back cùng trang chưa kiểm tra lại phiên, hàng ẩn vẫn tính 0, mở bộ lọc trước khi ghi xong. |
+| 2026-12-20 | Lượt kiểm tra sửa ca biên | Playwright shopping | FAIL | 8/9 · e2e-rc.log | Hai bộ chặn mạng mô phỏng cùng xử lý một lượt gọi. Chuyển trì hoãn vào chính bộ xử lý yêu thích. |
+| 2026-12-20 | Bộ lọc và hồi quy Chrome | Playwright | PASS | 1/1 · saved-fixed.log và 86/86 · e2e-final.log | Chặn lọc trong khi ghi. Tái xác thực khi Back, chờ phản hồi muộn và kiểm tra tab cũ trước điều hướng mới. |
+| 2026-12-20 | Migration 0002 trên Neon Preview | Đối chiếu CLI với neon.branch_id, so hash và thời điểm hai bản cũ, chạy Drizzle migrator | PASS | f0bef49 · 2 → 3 migration | Chỉ tạo cart_items và favorites trong public. Hai bảng có 0 dòng ngay sau khi tạo. Không nạp lại mẫu. |
+| 2026-12-20 | Guest trên Deploy Preview | GET giỏ, yêu thích, lọc saved, POST giỏ, PUT yêu thích | PASS | 54a97a8 · PR #1 | 5/5 trả 401, chỉ có error và Cache-Control no-store. |
+| 2026-12-20 | Phiên C thật, ID không khớp | GET giỏ, yêu thích, danh sách đã lưu | PASS | 54a97a8 · preview.log | 3/3 trả 403, không trả dữ liệu khách. |
+| 2026-12-20 | Giới hạn ghi trên Preview | Từ 98 ESP32 gửi hai POST đồng thời, thử PUT từ số lượng cũ | PASS | 54a97a8 · preview.log | Trả 200 và 409, giỏ có 99. PUT cũ trả 409. Xóa dòng thử trước khi chạy UI. |
+| 2026-12-20 | C03–C05, D01 trên Preview | Chrome C thật, thêm hai ESP32 và một Arduino, lưu hai yêu thích, Mua ngay hai ESP32 | PASS | 54a97a8 · preview.log | Giỏ 2 dòng, 3 đơn vị, 395.000 ₫. Mua ngay 250.000 ₫, giữ nguyên giỏ. Xác nhận tên, địa điểm CLB và phí giao chưa tính. |
+| 2026-12-20 | RED mất phản hồi sau khi bỏ lưu | Playwright shopping | FAIL | red-retry.log | Số đếm về 0 nhưng còn 1 thẻ khi tải lại. |
+| 2026-12-20 | Tải lại khi mất phản hồi | Playwright shopping | PASS | green-retry.log · 1/1 | Tải lại cả bộ lọc và ID đã lưu. |
+| 2026-12-20 | Đối chiếu giỏ và ảnh ở 390 px | Playwright shopping | FAIL | red-fit.log | Thành tiền xuống dòng. Ảnh rộng bị cắt trong thẻ hoặc hộp thoại. |
+| 2026-12-20 | Giỏ và ảnh sau căn chỉnh | Playwright shopping | PASS | green-fit.log · 1/1 | Thành tiền nằm cùng hàng, giữ toàn bộ ảnh. |
+| 2026-12-20 | TypeScript | npm run typecheck | PASS | 3b36f70 · types-release.log | Mã thoát 0. |
+| 2026-12-20 | ESLint | npm run lint | PASS | 3b36f70 · lint-release.log | Mã thoát 0, không cảnh báo. |
+| 2026-12-20 | Bản dựng | npm run build | PASS | 3b36f70 · build-release.log | Vite xuất dist, không đóng gói dữ liệu giỏ riêng. |
+| 2026-12-20 | API cách ly tài khoản | npm run vitest -- tests/account-isolation.test.ts | PASS | 3b36f70 · isolation-release.log · 15/15 | PGlite với phiên mô phỏng. Kiểm tra đúng chủ, quyền, Origin, giới hạn 50 dòng, 1–99 đơn vị, trùng, xung đột, ẩn sản phẩm/danh mục và giá trống. |
+| 2026-12-20 | Hồi quy toàn bộ | npm run vitest | PASS | 3b36f70 · vitest-release.log · 253/253 | 16 tệp, không bỏ qua ca nào. |
+| 2026-12-20 | Chrome cục bộ | npm run test:e2e -- --workers=2 | PASS | 3b36f70 · e2e-release.log · 87/87 | Gồm 10 ca shopping, cả hai phương thức nhận, dữ liệu chậm, hai tab, đổi khách, Back, tải lại, bàn phím và các cỡ 320, 390, 768, 1366 px. |
+| 2026-12-20 | Kiểm tra bí mật và Git | So khớp nội dung tệp Git, tệp mới và dist với giá trị cấu hình cục bộ dài từ 20 ký tự, kiểm tra tên tệp, git diff --check | PASS | 3b36f70 · 214 tệp, 0 khớp | Không in giá trị. Kiểm thử foundation xác nhận hai quy tắc hạn mức và gói tĩnh không chứa mã demo hoặc dữ liệu riêng đã liệt kê. |
+| 2026-12-20 | Khách thứ nhất (C) trên Preview | Mở lại Chrome, vào giỏ, nhập đủ bốn trường, đổi cách nhận rồi đăng xuất | PASS | 3b36f70 · preview.log | 3 đơn vị và 2 yêu thích được giữ sau khi mở lại. Dữ liệu nhận hàng thử không lưu trong localStorage hay sessionStorage. Đăng xuất trả 200. |
+| 2026-12-20 | Lần đầu chờ khách thứ hai (D) | C đăng xuất, chờ D nhập OTP | FAIL | Cửa sổ kiểm thử đóng khi chờ đăng nhập | Mở lại đúng hồ sơ Chrome kiểm thử. Lượt này chưa chứng minh được tab cũ xuyên suốt C → D. |
+| 2026-12-20 | Khách thứ hai (D) trên Preview | Đăng nhập OTP cùng hồ sơ Chrome, kiểm tra hai cách nhận | PASS | 3b36f70 · preview.log | Giỏ 0, yêu thích 0. Không hiện tên thử, số điện thoại, địa chỉ và ghi chú của C. |
+| 2026-12-20 | Quay lại và tải lại lần đầu với D | Chờ bộ đếm khi quay lại từ trang tài khoản | FAIL | Chrome hết thời gian chờ | Chưa xác định nguyên nhân trong lượt này. Kiểm tra lại riêng với URL cửa hàng và URL chi tiết. |
+| 2026-12-20 | D mở lại Chrome và hai tab | Quay lại cửa hàng, tải lại, mở tab thứ hai, điền dữ liệu thử của D, đăng xuất | PASS | 3b36f70 · preview.log | Phiên D còn hiệu lực sau khi mở lại. Hai tab đều có giỏ và yêu thích rỗng. Cả hai cách nhận đều sạch. Đăng xuất trả 200. |
+| 2026-12-20 | D → C với hai tab đang mở | C vào lại bằng OTP, kiểm tra phiên, chuyển sang tab cũ của D và kiểm tra hai cách nhận | PASS | 3b36f70 · preview.log | Hai ID Customer khác nhau. Phiên C gửi ID D đến API giỏ bị từ chối 403. Cả hai tab có 3 đơn vị và 2 yêu thích của C, tạm tính 395.000 ₫. Không còn bản nháp D. C và D là hai khách tương ứng với A và B trong kịch bản, không dùng tài khoản quản trị. |
+| 2026-12-20 | RED phân trang khi bỏ yêu thích | Bỏ mục duy nhất trên trang 2, máy chủ đã xử lý nhưng mất phản hồi, bấm Tải lại | FAIL | red-pagination.log | Mong đợi 8 thẻ, thực tế 0. Cần tải trang đầu khi đồng bộ lại bộ lọc. |
+| 2026-12-20 | Hồi quy sau sửa phân trang | npm run vitest | FAIL | 252/253 · vitest-gate.log | Ca tạo 10 bảng trên PGlite vượt 5 giây khi đang kiểm tra Chrome thật. Chạy lại sau khi đóng trình duyệt, giữ nguyên giới hạn và toàn bộ kiểm tra. |
+| 2026-12-20 | Kiểm tra mã và đóng gói | npm run typecheck, npm run lint, npm run build | PASS | 2a886ef · types-accept.log, lint-accept.log, build-accept.log | Cả ba lệnh trả 0. Vite xuất index-ibfxnMnr.js. |
+| 2026-12-20 | Cách ly tài khoản và hồi quy | npm run vitest -- tests/account-isolation.test.ts và npm run vitest | PASS | 2a886ef · isolation-accept.log, vitest-accept.log | 15/15 ca riêng, 253/253 ca toàn bộ trong 16 tệp, không bỏ qua ca nào. |
+| 2026-12-20 | E2E sau sửa phân trang | npm run test:e2e -- --workers=2 | PASS | 2a886ef · e2e-accept.log · 88/88 | 11 ca shopping. Sau khi mất phản hồi bỏ mục cuối trang 2, Tải lại hiển thị đủ 8 thẻ, không còn trang 2/1. Ca hai khách, hai tab và phản hồi muộn cũng đạt. |
+| 2026-12-20 | Deploy Preview và Guest sau sửa | Đối chiếu gói JS, GET giỏ, yêu thích, danh sách lưu, POST giỏ, PUT yêu thích | PASS | 2a886ef · Netlify SUCCESS trên PR #1 | Gói JS đúng bản dựng cục bộ. 5/5 yêu cầu trả 401, chỉ có trường error và Cache-Control no-store. |
+| 2026-12-20 | C sau khi khởi động lại Chrome | Kiểm tra lại dữ liệu sau OTP, nhận tại CLB với Mua ngay và giao tận nơi từ giỏ | PASS | 2a886ef · preview.log · 17 ảnh | 3 đơn vị và 2 yêu thích sau khi mở lại. Giỏ và biểu mẫu vừa khung 320, 390, 768, 1366 px. Ảnh trong vùng nhìn đều tải được. Mua ngay 250.000 ₫ giữ nguyên 2 dòng giỏ. |
+| 2026-12-20 | Điều hướng từ liên kết chi tiết | Vào Mua ngay từ URL có ID sản phẩm, đi đến tài khoản, Quay lại rồi đóng hộp thoại và tải lại | PASS | 2a886ef · Chrome C trên Preview | Đúng hộp thoại chi tiết, đóng bằng Escape, số lượng vẫn là 3 sau tải lại. |
+| 2026-12-20 | Cập nhật và dọn dữ liệu thử của C | Kiểm tra đúng 2 dòng và 2 yêu thích đã tạo, giảm và tăng số lượng, xóa bằng giao diện điện thoại | PASS | 2a886ef · preview.log | Tạm tính 395.000 → 270.000 → 395.000 ₫. Hai PUT và bốn DELETE trả 200. Đọc lại API xác nhận giỏ 0 và yêu thích 0 như ban đầu. Không tạo đơn. |
+| 2026-12-20 | RED đối chiếu mockup | Kiểm tra vị trí giỏ máy tính và trạng thái yêu thích trống trên điện thoại | FAIL | red-mockup.log · 0/2 | Giỏ che một phần thanh điều hướng ở 1366 px. Bộ lọc vẫn hiện khi chưa có yêu thích ở 390 px. |
+| 2026-12-20 | Căn chỉnh theo mockup | Chạy lại hai ca giao diện | PASS | green-mockup.log · 2/2 | Giỏ nằm ngay dưới thanh điều hướng ở 1366 × 844, đóng bằng nền và trả tiêu điểm. Khi yêu thích trống trên điện thoại, ẩn bộ lọc và cho nút quay lại chiếm chiều rộng khung. |
+| 2026-12-20 | Toàn bộ mã sau căn chỉnh | npm run typecheck, npm run lint, npm run build | PASS | ed86d3f · types-layout.log, lint-layout.log, build-layout.log | Cả ba lệnh trả 0. Vite xuất index-xPm8qkZc.js và index-CZKwPSUM.css. |
+| 2026-12-20 | Vitest sau căn chỉnh | npm run vitest -- tests/account-isolation.test.ts và npm run vitest | PASS | ed86d3f · isolation-layout.log, vitest-layout.log | 15/15 riêng, 253/253 toàn bộ trên 16 tệp. |
+| 2026-12-20 | Playwright sau căn chỉnh | npm run test:e2e -- --workers=2 | PASS | ed86d3f · e2e-layout.log | 90/90, gồm 13 ca shopping. Bộ thử cục bộ dùng dữ liệu mô phỏng để tái hiện mất phản hồi và chuyển tài khoản. |
+| 2026-12-20 | Xác nhận bản mới trên Deploy Preview | Guest và C sau khi đóng, mở lại Chrome | PASS | ed86d3f · PR #1 OPEN, Netlify SUCCESS · preview.log | JS trùng bản dựng. Guest trả 401 và no-store cả 5 yêu cầu. C xem được giỏ. Đáy thanh điều hướng và đỉnh giỏ cùng ở 89 px trên máy tính. Đóng từ vùng nền trả tiêu điểm về nút Giỏ hàng. |
+| 2026-12-20 | Giao diện và trạng thái cuối của C | Chụp giỏ trống, yêu thích trống, thử lại đúng 2 dòng mẫu, kiểm tra ảnh và dọn dữ liệu thử | PASS | ed86d3f · BTEC-Phase8-Verification.zip · 20 PNG | Giỏ tạm tính 395.000 ₫. Chỉ dọn 2 dòng thử vừa tạo. Đọc lại 2 API đều trả danh sách trống, không tạo đơn. 15 ảnh ở 2a886ef và 5 ảnh ở ed86d3f. Ảnh và log nằm ngoài Git, trường tên người nhận đã được che khi chụp. |
+| 2026-12-20 | Kiểm tra bí mật sau căn chỉnh | Quét tệp Git, tệp mới và dist với giá trị cấu hình cục bộ dài từ 20 ký tự và kiểm tra tên tệp | PASS | ed86d3f · 214 tệp, 0 khớp | Không in giá trị. Không đưa ảnh kiểm thử, hồ sơ Chrome hoặc log vào kho. |
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
