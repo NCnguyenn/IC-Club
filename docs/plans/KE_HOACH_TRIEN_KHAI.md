@@ -2,7 +2,7 @@
 
 **Căn cứ duy nhất về phạm vi** — [Đặc tả sản phẩm hoàn thiện · Bản 1.2 (Đã chốt)](../MO_TA_SAN_PHAM_HOAN_THIEN.md).
 
-**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chủ dự án đã duyệt mockup quản lý sản phẩm ngày 2026-12-20. Cùng ngày, chủ dự án duyệt Phase 7 và cho chuyển sang [Phase 8](#phase-8). Chủ dự án đã duyệt mockup Phase 8 trên máy tính và điện thoại ngày 2026-12-20. Chủ dự án đã duyệt [Phase 8](#phase-8) và cho chuyển sang [Phase 9](#phase-9) ngày 2026-12-20. Chủ dự án đã duyệt mockup Phase 9. Ngày 2026-12-20, chủ dự án duyệt kết quả [Phase 9](#phase-9) và cho chuyển sang [Phase 10](#phase-10). Chủ dự án đã duyệt mockup Phase 10 trên máy tính và điện thoại. Sau kiểm thử cục bộ và trên Preview, chủ dự án duyệt Phase 10 ngày 2026-12-20 và cho chuyển sang [Phase 11](#phase-11). Chủ dự án đã duyệt 7 cặp mockup Phase 11 trên máy tính và điện thoại. Đã kiểm thử Phase 11 cục bộ và trên Preview ngày 2026-12-20. Chủ dự án đã duyệt 6 cặp mockup [Phase 12](#phase-12). Đã triển khai và kiểm thử cục bộ ngày 2026-12-20. Trên Preview đã kiểm chứng Guest và chủ phiếu, còn thiếu bằng chứng với khách khác và hai vai trò quản trị. Dừng tại Phase 12.
+**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chủ dự án đã duyệt mockup quản lý sản phẩm ngày 2026-12-20. Cùng ngày, chủ dự án duyệt Phase 7 và cho chuyển sang [Phase 8](#phase-8). Chủ dự án đã duyệt mockup Phase 8 trên máy tính và điện thoại ngày 2026-12-20. Chủ dự án đã duyệt [Phase 8](#phase-8) và cho chuyển sang [Phase 9](#phase-9) ngày 2026-12-20. Chủ dự án đã duyệt mockup Phase 9. Ngày 2026-12-20, chủ dự án duyệt kết quả [Phase 9](#phase-9) và cho chuyển sang [Phase 10](#phase-10). Chủ dự án đã duyệt mockup Phase 10 trên máy tính và điện thoại. Sau kiểm thử cục bộ và trên Preview, chủ dự án duyệt Phase 10 ngày 2026-12-20 và cho chuyển sang [Phase 11](#phase-11). Chủ dự án đã duyệt 7 cặp mockup Phase 11 trên máy tính và điện thoại. Đã kiểm thử Phase 11 cục bộ và trên Preview ngày 2026-12-20. Chủ dự án đã duyệt 6 cặp mockup [Phase 12](#phase-12). Đã triển khai và kiểm thử cục bộ ngày 2026-12-20. Trên Preview đã kiểm chứng Guest và chủ phiếu, còn thiếu bằng chứng với khách khác và hai vai trò quản trị. Ngày 2026-12-20, chủ dự án duyệt có điều kiện Phase 12 và gộp [các ca Preview còn thiếu](#bo-sung-12) vào Phase 14. [Phase 13](#phase-13) dừng ở bước duyệt mockup trước khi lập trình.
 
 ## Bảng tổng hợp tiến độ các Phase
 
@@ -24,8 +24,8 @@
 | [Phase 9](#phase-9) | Chốt giá, tạo đơn và xuất PDF tiếng Việt | D01, D02, D03, G01 (đọc chi tiết) | Hoàn thành | Đã duyệt (2026-12-20) |
 | [Phase 10](#phase-10) | Tiếp nhận và xử lý đơn hàng | D04, G01 | Hoàn thành | Đã duyệt (2026-12-20) |
 | [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Đã kiểm thử | Chủ dự án yêu cầu chuyển sang Phase 12 (2026-12-20) |
-| [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Đã triển khai | Chưa đủ bằng chứng đa vai trò trên Preview |
-| [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Đã triển khai | Duyệt có điều kiện (2026-12-20) · [Kiểm tra bù tại Phase 14](#bo-sung-12) |
+| [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Đã gửi mockup | Chờ duyệt giao diện |
 | [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 | Chưa bắt đầu | Đã duyệt bổ sung vào kế hoạch (2026-12-19) |
 | [Phase 14](#phase-14) | Sao lưu, phục hồi và duyệt bản P0 trên Preview | A01–A03, A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 15](#phase-15) | Phát hành P0 và xác nhận chạy ổn định | Hồi quy P0 và vận hành | Chưa bắt đầu | Chưa duyệt |
@@ -57,7 +57,7 @@
 |---|---|---|---|
 | 6.2(1) · Hai tài khoản cùng trình duyệt | **Phase 8** | A → đăng xuất → B, gồm tab cũ, giỏ, yêu thích, tên, điện thoại và địa chỉ. B chỉ thấy dữ liệu B. | 14, 15, 19, 20, 22 |
 | 6.2(2) · Giá đổi lúc đặt | **Phase 9** | 120.000đ → 160.000đ. Trước xác nhận 0 đơn mới, sau xác nhận đúng 1 đơn. Giá dòng, tổng, dữ liệu quản trị và PDF trùng nhau. | 10, 14, 15, 20, 22 |
-| 6.2(3) · Chủ phiếu | **Phase 12** | Cả YC và HT. Khách khác không đọc hoặc nhắn được. Phó Admin trả lời được khi còn quyền, không được xóa. Chỉ Admin chính xóa sau xác nhận. | 14, 15, 16, 22 |
+| 6.2(3) · Chủ phiếu | **Phase 12** · [Chốt các ca Preview ở Phase 14](#bo-sung-12) | Cả YC và HT. Khách khác không đọc hoặc nhắn được. Phó Admin trả lời được khi còn quyền, không được xóa. Chỉ Admin chính xóa sau xác nhận. | 14, 15, 16, 22 |
 
 ### Môi trường, chi phí và dữ liệu
 
@@ -1385,7 +1385,7 @@ Nghiệm thu dứt điểm lỗi thứ ba. Mỗi hội thoại chỉ mở cho ch
 - [x] Dành nút xóa và API xóa riêng cho Admin chính. Hiện mã và hậu quả, cho hủy. Kiểm tra lại quyền và phiên bản khi xác nhận. Xóa mềm bằng `deleted_at` và chặn liên kết cũ.
 - [x] Xử lý phiếu bị xóa hoặc tài khoản vừa mất quyền từ một tab khác. Không khôi phục dữ liệu đã thu hồi khi đồng bộ.
 
-- [ ] Xác minh lại trên Preview khi chuyển tài khoản Google/OTP cùng liên kết, xử lý bằng hai vai trò quản trị, thu hồi quyền và xóa phiếu thử.
+- [ ] [Chuyển sang Phase 14](#bo-sung-12) theo duyệt có điều kiện. Xác minh trên Preview khi chuyển tài khoản Google/OTP cùng liên kết, xử lý bằng hai vai trò quản trị, thu hồi quyền và xóa phiếu thử.
 
 #### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
 
@@ -1423,11 +1423,13 @@ Nghiệm thu dứt điểm lỗi thứ ba. Mỗi hội thoại chỉ mở cho ch
 | 2026-12-20 | Preview · đối chiếu sau thử | Giao dịch chỉ đọc kiểm tra lại dữ liệu gốc và số bản ghi mới | PASS | Nhật ký Drizzle 8/8 khớp. 2 đơn, 2 dòng hàng, 2 phiếu cũ nguyên vẹn | Giữ hai phiếu thử Phase 12, mỗi phiếu một tin, tổng số phiếu của C từ 2 lên 4. |
 | 2026-12-20 | Preview · khách thứ hai và quản trị | Mở đúng liên kết dưới tài khoản khách khác, trao đổi và chuyển trạng thái bằng Phó Admin, thu hồi quyền trong tab đang mở, hủy rồi xác nhận xóa bằng Admin chính | CHƯA CHẠY | Chưa có phiên thật của các vai trò này cho lượt kiểm tra Phase 12 | Chỉ có bằng chứng cục bộ cho các ca này. Không thay đổi quyền hay mật khẩu trên Preview. |
 
-Bằng chứng cục bộ lưu ngoài Git và `dist/` trong `BTEC-Phase12-Verification`. Bản ZIP chỉ chứa ảnh giao diện với dữ liệu minh họa. Với tài khoản thử trên Preview, C là chủ phiếu và D là khách khác, tương ứng vai A và B trong kịch bản Mục 6.2(3). Hai tài khoản quản trị thử là Admin chính và Phó Admin. Chưa đủ điều kiện nghiệm thu toàn bộ Phase 12.
+Bằng chứng cục bộ lưu ngoài Git và `dist/` trong `BTEC-Phase12-Verification`. Bản ZIP chỉ chứa ảnh giao diện với dữ liệu minh họa. Với tài khoản thử trên Preview, C là chủ phiếu và D là khách khác, tương ứng vai A và B trong kịch bản Mục 6.2(3). Hai tài khoản quản trị thử là Admin chính và Phó Admin. Khi kết thúc lượt thử này, chưa có đủ bằng chứng đa vai trò trên Preview.
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
 100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 13.**
+
+**Quyết định ngày 2026-12-20** — Chủ dự án duyệt có điều kiện Phase 12 và cho chuyển sang Phase 13. Gộp phần Preview còn thiếu vào [một lượt kiểm tra tại Phase 14](#bo-sung-12) trước khi phát hành. Giữ nguyên kết quả cục bộ và dòng CHƯA CHẠY ở bảng trên.
 
 <a id="phase-13"></a>
 
@@ -1438,6 +1440,17 @@ Bằng chứng cục bộ lưu ngoài Git và `dist/` trong `BTEC-Phase12-Verifi
 **Liên kết** — G04, G01, G03 · Mục 2.4, 5.b–5.c, 6.3.
 
 Đơn và phiếu mới xuất hiện trên trang quản trị theo lịch đã chốt, không giữ kết nối dài hay tiêu tài nguyên ở nền.
+
+**Điểm dừng duyệt giao diện trước khi lập trình**
+
+- [ ] Chủ dự án duyệt 6 cặp mockup trong `BTEC-Phase13-Mockup`. Mỗi ảnh đặt máy tính bên trái và điện thoại bên phải. Dùng dữ liệu minh họa. Ảnh và tệp ZIP nằm ngoài Git và `dist/`.
+- **01 · Quản lý đơn hàng** — Đặt nút chuông cạnh **Làm mới**. Dòng tổng số đơn hiển thị trạng thái mạng, giờ cập nhật thành công gần nhất và chu kỳ 60 giây. Giữ ô tìm kiếm và bộ lọc, cho phép thông tin xuống dòng trên điện thoại.
+- **02 · Quản lý phiếu** — Sau đồng bộ, gộp thay đổi thành một thông báo ngay trong trang, ví dụ “1 phiếu mới · 1 tin nhắn mới”. Cho đóng thông báo, đánh dấu dòng vừa đổi bằng tín hiệu có nhãn dễ tiếp cận. Không tự chuyển trang hoặc thay bộ lọc. Áp dụng cùng cách báo khi có đơn mới.
+- **03 · Bật thông báo** — Người trực bấm nút chuông để xem trước. Hộp thoại ở giữa trên máy tính, mở từ cạnh dưới trên điện thoại. Chỉ yêu cầu quyền trình duyệt sau khi bấm **Tiếp tục**. Cho phép **Để sau**, đóng bằng bàn phím và trả tiêu điểm. Mẫu thông báo hệ thống chỉ có tên CLB và “Có cập nhật mới.”, không chứa dữ liệu khách, mã, liên kết riêng hoặc nội dung phiếu.
+- **04 · Thông báo trong trang** — Nếu bị chặn hoặc không được hỗ trợ, giải thích ngắn gọn đúng nguyên nhân. Vẫn báo thay đổi trong trang và cho làm mới. Không liên tục hỏi quyền. Tắt thông báo trình duyệt không dừng đồng bộ.
+- **05 · Mất kết nối** — Tạm ẩn danh sách, dừng lịch, vô hiệu hóa **Làm mới**, giữ bộ lọc và hiển thị giờ cập nhật thành công gần nhất nếu có. Khi có mạng và tab hiển thị, kiểm tra quyền trước khi hiện lại dữ liệu, đồng bộ bù đúng một lần.
+- **06 · Lỗi khi còn mạng** — Giữ bộ lọc và mốc thành công, cho **Thử lại**. Khi đang cập nhật, báo trạng thái và chặn yêu cầu chồng nhau. Nếu mất quyền, xóa dữ liệu quản trị và dừng lịch.
+- Hai trang dùng chung cách hiển thị cho Admin chính và Phó Admin. Khi triển khai, đối chiếu bản máy tính 1366 px, điện thoại 390 px và kiểm tra thêm 320, 768 px. Chưa mở Phase 13B.
 
 #### 2) Phạm vi file/module dự kiến tạo hoặc sửa
 
@@ -1518,6 +1531,19 @@ Các ca bắt buộc phải đạt và có bằng chứng. Dừng, báo cáo và
 **Liên kết** — A01–A03, A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 · Mục 6.2–6.5.
 
 Chốt phiên bản P0 để kiểm thử cùng bằng chứng trước phát hành. Phase này dừng ở bản xem trước và chưa gộp nhánh.
+
+<a id="bo-sung-12"></a>
+
+#### Một lượt kiểm tra Preview bổ sung từ Phase 12 · Mục 6.2(3)
+
+Theo phê duyệt có điều kiện ngày 2026-12-20, gộp các ca sau vào đợt hồi quy P0 trên cùng bản Preview của Phase 14. Dùng dữ liệu thử riêng cho cả phiếu đặt làm riêng (YC) và hỗ trợ kỹ thuật (HT). Giữ nguyên các phiên thử còn hợp lệ, dùng các hồ sơ trình duyệt tách biệt. Hoàn tất việc cần quyền Phó Admin trước khi thử thu hồi để hạn chế đăng nhập lại.
+
+- [ ] **C là chủ phiếu, D là khách khác.** C mở và gửi được qua danh sách lẫn liên kết. Khi đổi sang D qua Google hoặc OTP, đúng liên kết cũ không cho xem hoặc nhắn. Kiểm tra cả tab cũ, nút Quay lại và API, không lộ tiêu đề hoặc nội dung.
+- [ ] **B là Phó Admin.** Trả lời và kiểm tra chuyển từ Mới sang Đang trao đổi, đánh dấu Hoàn tất, xác nhận C gửi tiếp thì phiếu mở lại. B không thấy nút xóa và API xóa từ chối.
+- [ ] **A là Admin chính.** Trên phiếu thử riêng, hủy hộp thoại rồi kiểm tra phiếu vẫn còn. Xác nhận xóa đúng mã. Kiểm tra danh sách, liên kết và tab cũ không còn truy cập được, không ghi thêm tin.
+- [ ] **Thu hồi quyền trên phiếu còn hiệu lực.** Dùng phiếu chưa xóa để phân biệt mất quyền với mất phiếu. A thu hồi quyền Phó Admin trong kịch bản thử. Tab cũ của B không được đọc, gửi hoặc giữ dữ liệu riêng. Đối chiếu và khôi phục quyền thử sau ca theo thỏa thuận với chủ dự án.
+
+Ghi kết quả từng ca vào bảng Phase 14 cùng commit, thời điểm và bằng chứng đã che thông tin. Không ghi liên kết chứa khóa theo dõi. Chưa chạy thật thì giữ nguyên trạng thái chờ.
 
 <a id="bo-sung-4b"></a>
 
@@ -1960,6 +1986,7 @@ Xác nhận P1 không làm hỏng P0 và Admin chính có thể chuẩn bị n�
 
 - [ ] Đúng kho GitHub mới, đúng PR `develop` → `main` và commit cần phát hành. Không có đích đẩy về kho cũ. Preview hiển thị đúng bản, chỉ xuất bản thư mục giao diện đã dựng.
 - [ ] Phase 1–13, bao gồm 4B, đã có bảng kiểm thử và duyệt. Toàn bộ kiểm tra tự động, kiểm thử thực tế, hồi quy P0 và khôi phục tại Phase 14 đều đạt trên cùng bản. Không tự ghi PASS cho lần phát hành chưa chạy.
+- [ ] Hoàn tất [các ca Preview còn mở từ Phase 12](#bo-sung-12) cho cả YC và HT, đối chiếu kết quả trước khi đề nghị phát hành.
 - [ ] Ba ca **6.2(1), 6.2(2), 6.2(3)** có bằng chứng A/B, đổi giá 120.000đ → 160.000đ với đúng một đơn và PDF, quyền đọc/nhắn YC và HT.
 - [ ] Guest chỉ xem Landing Page, tài nguyên công khai và màn hình xác thực. Kiểm tra trang nội bộ bắt buộc đăng nhập. Chỉ Admin chính xem danh sách khách và xóa phiếu sau xác nhận. Phó Admin không xóa được, không quản lý danh mục, thành viên, liên hệ, cấp quyền hay xem nhật ký. Không đưa màn hình P1 vào điều kiện hoàn thành P0.
 - [ ] Kiểm tra đủ bốn vai trò, hai kiểu nhận, giỏ và Mua ngay, PDF tiếng Việt, thử lại sau gián đoạn, đổi trạng thái, xóa phiếu và chặn gửi trùng.
