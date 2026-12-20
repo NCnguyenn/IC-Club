@@ -55,7 +55,7 @@ afterAll(async () => { await client.close(); });
 beforeEach(async () => {
   account = a;
   await client.exec("TRUNCATE orders, order_items");
-  await db.update(schema.users).set({ authVersion: 0, emailVerified: true });
+  await db.update(schema.users).set({ authVersion: 0, emailVerified: true, orderWindowStart: null, orderAttempts: 0 });
   await db.update(schema.categories).set({ isVisible: true });
   await db.update(schema.products).set({ name: "Bo mạch", price: 120000, version: 1, priceVersion: 1, isVisible: true });
   await db.delete(schema.settings);
@@ -158,7 +158,9 @@ it("Mua ngay giữ giỏ, chốt nơi nhận tại CLB và tổng vượt giới
   const price = 2147483647;
   await db.update(schema.products).set({ price }).where(board);
   const pickup = { ...direct, address: "", method: "pickup", items: [{ ...item, quantity: 99, price }] };
-  expect((await call(pickup)).status).toBe(503);
+  expect((await call(pickup)).status).toBe(422);
+  expect(await db.select().from(schema.orders)).toEqual([]);
+  expect(await db.select().from(schema.orderItems)).toEqual([]);
   await db.insert(schema.settings).values({ key: "pickup_address", value: "Điểm thử" });
   const saved = await call(pickup);
   expect(saved.status).toBe(201);
@@ -230,6 +232,43 @@ it("giới hạn 5 đơn mới trong 60 giây theo chủ, luôn cho thử lại 
   await db.update(schema.orders).set({ createdAt: sql`now() - interval '61 seconds'` });
   expect((await call(body)).status).toBe(409);
   expect((await call({ ...body, requestId: randomUUID() })).status).toBe(201);
+});
+
+it("chặn lượt đặt thứ 16 kể cả xung đột, trừ thử lại đúng đơn, tách chủ và đặt lại sau 60 giây", async () => {
+  const owner = eq(schema.users.id, a.id);
+  const [before] = await db.select().from(schema.users).where(owner);
+  const saved = await (await call(direct)).json();
+  expect((await call({ ...direct, confirmed: false })).status).toBe(400);
+  expect((await call(undefined, "orders?code=" + saved.order.code)).status).toBe(200);
+  expect(await (await call(direct)).json()).toEqual(saved);
+  await db.update(schema.products).set({ isVisible: false }).where(eq(schema.products.id, "extra"));
+  const conflicts = [
+    { ...direct, note: "Khác" },
+    { ...direct, requestId: randomUUID(), items: [{ ...item, price: 1 }] },
+    { ...direct, requestId: randomUUID(), items: [{ ...item, productId: "extra" }] },
+    { ...body, requestId: randomUUID(), items: [{ ...item, quantity: 2 }] },
+  ];
+  for (let i = 0; i < 13; i++) {
+    expect((await call(conflicts[i % conflicts.length])).status).toBe(409);
+  }
+  const burst = await Promise.all([call(conflicts[1]), call(conflicts[2])]);
+  expect(burst.map(r => r.status).sort()).toEqual([409, 429]);
+  for (const data of [...conflicts, { ...direct, requestId: randomUUID() }]) {
+    const response = await call(data);
+    expect(response.status).toBe(429);
+    expect(await response.json()).toEqual({ error: expect.any(String) });
+  }
+  expect(await (await call(direct)).json()).toEqual(saved);
+  expect(JSON.stringify(saved)).not.toMatch(/order_?(attempts|window_?start)/i);
+  const [after] = await db.select().from(schema.users).where(owner);
+  expect(after).toEqual({ ...before, orderWindowStart: expect.any(Date), orderAttempts: 15 });
+  account = b;
+  expect((await call(direct)).status).toBe(201);
+  account = a;
+  await db.update(schema.users).set({ orderWindowStart: sql`now() - interval '61 seconds'` }).where(owner);
+  expect((await call({ ...body, requestId: randomUUID() })).status).toBe(201);
+  const [reset] = await db.select().from(schema.users).where(owner);
+  expect(reset).toEqual({ ...before, orderWindowStart: expect.any(Date), orderAttempts: 1 });
 });
 
 it("không trả dữ liệu chéo chủ, thiếu phiên, tab cũ hoặc sau khi thu hồi", async () => {

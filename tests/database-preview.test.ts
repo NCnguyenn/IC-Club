@@ -300,7 +300,10 @@ describe("Phase 4B.2 — Tư cách và phiên bản xác thực của users", ()
       const customers = await db.insert(schema.users).values(["A", "B"].map(name => ({
         neonAuthId: randomUUID(), fullName: name, email: name + "@example.test",
       }))).returning();
-      const defaults = { accountType: "CUSTOMER", major: null, studentId: null, authVersion: 0 };
+      const defaults = {
+        accountType: "CUSTOMER", major: null, studentId: null, authVersion: 0,
+        orderWindowStart: null, orderAttempts: 0,
+      };
       expect(customers).toMatchObject([defaults, defaults]);
     } finally {
       await client.close();

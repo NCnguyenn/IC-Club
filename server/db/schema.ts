@@ -43,6 +43,8 @@ export const users = pgTable(
     defaultAddress: text("default_address"),
     emailVerified: boolean("email_verified").notNull().default(false),
     authVersion: integer("auth_version").notNull().default(0),
+    orderWindowStart: timestamp("order_window_start", { withTimezone: true }),
+    orderAttempts: integer("order_attempts").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -50,6 +52,7 @@ export const users = pgTable(
     index("users_role_code_idx").on(table.roleCode),
     check("users_account_type_check", sql`${table.accountType} IN ('CUSTOMER', 'MEMBER')`),
     check("users_auth_version_check", sql`${table.authVersion} >= 0`),
+    check("users_order_attempts_check", sql`${table.orderAttempts} BETWEEN 0 AND 15`),
     check("users_member_profile_check", sql`${table.accountType} <> 'MEMBER' OR (
       btrim(${table.fullName}, E' \\t\\n\\r\\f\\013') <> ''
       AND ${table.major} IS NOT NULL AND btrim(${table.major}, E' \\t\\n\\r\\f\\013') <> ''

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { and, count, eq, gt, inArray, sql } from "drizzle-orm";
+import { and, count, eq, gt, inArray, lt, or, sql } from "drizzle-orm";
 import type { Order, OrderChange, OrderRequest } from "../../shared/orders";
 import { requireAccount } from "../auth/permissions";
 import { sameOrigin, withSessionCookie } from "../auth/session";
@@ -71,12 +71,16 @@ async function createOrder(tx: AppDatabase, userId: string, request: OrderReques
   const requestHash = createHash("sha256").update(JSON.stringify(request)).digest("hex");
   const owner = eq(orders.userId, userId);
   const [prior] = await tx.select().from(orders).where(and(owner, eq(orders.requestId, requestId)));
-  if (prior) {
-    if (prior.requestHash !== requestHash) {
-      return json({ error: "Mã lần đặt đã dùng cho đơn khác. Vui lòng xác nhận lại.", reason: "reused" }, 409);
-    }
-    return receipt(tx, prior);
-  }
+  if (prior?.requestHash === requestHash) return receipt(tx, prior);
+
+  // Khóa chủ đã được giữ. Tính cả lượt có xung đột, chỉ miễn khi gửi lại đúng đơn đã lưu.
+  const expired = sql`${users.orderWindowStart} IS NULL OR ${users.orderWindowStart} <= statement_timestamp() - interval '60 seconds'`;
+  const [allowed] = await tx.update(users).set({
+    orderWindowStart: sql`CASE WHEN ${expired} THEN statement_timestamp() ELSE ${users.orderWindowStart} END`,
+    orderAttempts: sql`CASE WHEN ${expired} THEN 1 ELSE ${users.orderAttempts} + 1 END`,
+  }).where(and(eq(users.id, userId), or(expired, lt(users.orderAttempts, 15)))).returning({ id: users.id });
+  if (!allowed) return json({ error: "Bạn gửi yêu cầu đặt hàng quá nhanh. Vui lòng thử lại sau." }, 429);
+  if (prior) return json({ error: "Mã lần đặt đã dùng cho đơn khác. Vui lòng xác nhận lại.", reason: "reused" }, 409);
 
   const [{ recent }] = await tx.select({ recent: count() }).from(orders)
     .where(and(owner, gt(orders.createdAt, sql`statement_timestamp() - interval '60 seconds'`)));
@@ -115,7 +119,7 @@ async function createOrder(tx: AppDatabase, userId: string, request: OrderReques
   let address = request.address;
   if (method === "pickup") {
     const [pickup] = await tx.select().from(settings).where(eq(settings.key, "pickup_address")).for("share");
-    if (!pickup?.value.trim()) return json({ error: "Chưa có địa điểm nhận hàng tại CLB." }, 503);
+    if (!pickup?.value.trim()) return json({ error: "Chưa có địa điểm nhận hàng tại CLB. Vui lòng chọn giao tận nơi." }, 422);
     address = pickup.value.trim();
   }
 
