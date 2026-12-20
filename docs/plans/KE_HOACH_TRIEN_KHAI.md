@@ -2,7 +2,7 @@
 
 **Căn cứ duy nhất về phạm vi** — [Đặc tả sản phẩm hoàn thiện · Bản 1.2 (Đã chốt)](../MO_TA_SAN_PHAM_HOAN_THIEN.md).
 
-**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chủ dự án đã duyệt mockup quản lý sản phẩm ngày 2026-12-20. Cùng ngày, chủ dự án duyệt Phase 7 và cho chuyển sang [Phase 8](#phase-8). Chủ dự án đã duyệt mockup Phase 8 trên máy tính và điện thoại ngày 2026-12-20. Chủ dự án đã duyệt [Phase 8](#phase-8) và cho chuyển sang [Phase 9](#phase-9) ngày 2026-12-20. Chủ dự án đã duyệt mockup Phase 9. Ngày 2026-12-20, chủ dự án duyệt kết quả [Phase 9](#phase-9) và cho chuyển sang [Phase 10](#phase-10). Đã gửi mockup máy tính và điện thoại, đang chờ duyệt trước khi lập trình.
+**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chủ dự án đã duyệt mockup quản lý sản phẩm ngày 2026-12-20. Cùng ngày, chủ dự án duyệt Phase 7 và cho chuyển sang [Phase 8](#phase-8). Chủ dự án đã duyệt mockup Phase 8 trên máy tính và điện thoại ngày 2026-12-20. Chủ dự án đã duyệt [Phase 8](#phase-8) và cho chuyển sang [Phase 9](#phase-9) ngày 2026-12-20. Chủ dự án đã duyệt mockup Phase 9. Ngày 2026-12-20, chủ dự án duyệt kết quả [Phase 9](#phase-9) và cho chuyển sang [Phase 10](#phase-10). Chủ dự án đã duyệt mockup Phase 10 trên máy tính và điện thoại. Đã kiểm thử cục bộ và trên Preview, đang chờ duyệt kết quả Phase 10.
 
 ## Bảng tổng hợp tiến độ các Phase
 
@@ -22,7 +22,7 @@
 | [Phase 7](#phase-7) | Thêm, sửa, đổi giá và ẩn sản phẩm | G02, C01, C02 | Hoàn thành | Đã duyệt (2026-12-20) |
 | [Phase 8](#phase-8) | Giỏ hàng, yêu thích và cách ly tài khoản | A03, C03, C04, C05, D01 | Hoàn thành | Đã duyệt (2026-12-20) |
 | [Phase 9](#phase-9) | Chốt giá, tạo đơn và xuất PDF tiếng Việt | D01, D02, D03, G01 (đọc chi tiết) | Hoàn thành | Đã duyệt (2026-12-20) |
-| [Phase 10](#phase-10) | Tiếp nhận và xử lý đơn hàng | D04, G01 | Đã gửi mockup | Chờ duyệt giao diện |
+| [Phase 10](#phase-10) | Tiếp nhận và xử lý đơn hàng | D04, G01 | Đã kiểm thử | Chờ duyệt Phase 10 |
 | [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Chưa bắt đầu | Chưa duyệt |
@@ -1169,26 +1169,27 @@ Hai vai trò quản trị tra cứu, xác nhận và kết thúc đơn theo quy 
 
 **Điểm dừng duyệt giao diện trước khi lập trình**
 
-- [ ] Chủ dự án duyệt bộ 7 ảnh ngày 2026-12-20 trong `BTEC-Phase10-Mockup`, lưu ngoài Git và `dist/`. Tên, số liên hệ, mã đơn và giá trong ảnh là dữ liệu minh họa. Bộ ảnh không dùng để chứng minh kết quả kiểm thử.
-- Ảnh 01–02 và 03–04 lần lượt minh họa danh sách và chi tiết đơn trên máy tính và điện thoại. Máy tính dùng bảng, điện thoại dùng thẻ. Đề xuất 5 đơn mỗi trang, tìm theo mã, tên, điện thoại hoặc địa chỉ kết hợp bộ lọc trạng thái. Khi quay lại danh sách hoặc bấm **Làm mới**, giữ bộ lọc và trang đang xem nếu còn hợp lệ.
+- [x] Chủ dự án đã duyệt bộ 7 ảnh ngày 2026-12-20 trong `BTEC-Phase10-Mockup`, lưu ngoài Git và `dist/`. Tên, số liên hệ, mã đơn và giá trong ảnh là dữ liệu minh họa. Bộ ảnh không dùng để chứng minh kết quả kiểm thử.
+- Ảnh 01–02 và 03–04 lần lượt minh họa danh sách và chi tiết đơn trên máy tính và điện thoại. Máy tính dùng bảng, điện thoại dùng thẻ. Hiển thị 5 đơn mỗi trang, tìm theo mã, tên, điện thoại hoặc địa chỉ kết hợp bộ lọc trạng thái. Khi quay lại danh sách hoặc bấm **Làm mới**, giữ bộ lọc và trang đang xem nếu còn hợp lệ.
 - Mở chi tiết để xem số điện thoại, cách nhận, địa điểm và ghi chú. **Gọi điện** hoặc **Sao chép số** để liên hệ Zalo thủ công. Giữ trạng thái chờ nếu chưa liên hệ được. Giá và tổng lấy từ đơn đã chốt ở Phase 9.
 - Ảnh 05–06 minh họa xác nhận đơn, hoàn thành, hủy và cảnh báo khi người khác đã cập nhật đơn. Tải lại dữ liệu trước khi thao tác tiếp, không ghi đè thay đổi mới.
 - Ảnh 07 minh họa thao tác sau xác nhận và hai trạng thái kết thúc. Đơn đang chờ hoặc đã xác nhận có thể hủy sau bước xác nhận thao tác. Đơn hoàn thành hoặc đã hủy chỉ cho xem lại. Không sửa tiền hoặc xóa đơn.
-- Khi triển khai, kiểm tra thêm lúc tải, danh sách trống, không có kết quả, lỗi mạng và mất quyền. Phase 10 dùng nút **Làm mới**. Lịch kiểm tra 60 giây thuộc Phase 13.
+- Đã kiểm tra thêm lúc tải, danh sách trống, không có kết quả, lỗi mạng và mất quyền. Phase 10 dùng nút **Làm mới**. Lịch kiểm tra 60 giây thuộc Phase 13.
 
-#### 2) Phạm vi file/module dự kiến tạo hoặc sửa
+#### 2) Phạm vi triển khai
 
 - Tạo `server/orders/status.ts`, `web/src/admin/Orders.tsx` và `web/src/admin/OrderDetail.tsx`.
 - Mở rộng `netlify/functions/admin-orders.ts` và cập nhật `server/auth/permissions.ts`. Dùng dữ liệu chốt ở Phase 9.
-- Kiểm thử tự động tại `tests/order-operations.test.ts`.
+- Mở rộng ràng buộc trạng thái qua `drizzle/0005_order_status.sql`. Đồng bộ nhãn trạng thái trên trang đặt hàng, PDF và giao diện quản trị.
+- Kiểm thử tại `tests/order-operations.test.ts`, các nhóm giá, PDF, OAuth và Playwright trong `tests/e2e/`.
 
 #### 3) Các bước triển khai cụ thể
 
-- [ ] Viết ca kiểm tra chuyển trạng thái, lọc kết hợp và thao tác cạnh tranh giữa hai người trực.
-- [ ] Phân trang và lọc trên máy chủ theo mã, tên, điện thoại, địa chỉ và trạng thái. Hiện thông tin cần liên hệ, mặt hàng, tổng và cách nhận.
-- [ ] Cho phép chờ xác nhận → đã xác nhận → hoàn thành, hoặc hủy đơn chưa hoàn thành sau xác nhận. Giữ chờ khi chưa liên hệ được, khóa trạng thái kết thúc.
-- [ ] Mô tả bước gọi hoặc nhắn Zalo thủ công. Không gửi tới người thật trong buổi thử. Từ chối sửa tiền, xóa đơn hoặc ghi đè phiên bản mới.
-- [ ] Bổ sung **Làm mới** để tải lại dữ liệu theo bộ lọc. Phase 13 dùng cùng cơ chế đọc cho lịch 60 giây.
+- [x] Viết ca kiểm tra chuyển trạng thái, lọc kết hợp và thao tác cạnh tranh giữa hai người trực.
+- [x] Phân trang và lọc trên máy chủ theo mã, tên, điện thoại, địa chỉ và trạng thái. Hiện thông tin cần liên hệ, mặt hàng, tổng và cách nhận.
+- [x] Cho phép chờ xác nhận → đã xác nhận → hoàn thành, hoặc hủy đơn chưa hoàn thành sau xác nhận. Giữ chờ khi chưa liên hệ được, khóa trạng thái kết thúc.
+- [x] Mô tả bước gọi hoặc nhắn Zalo thủ công. Không gửi tới người thật trong buổi thử. Từ chối sửa tiền, xóa đơn hoặc ghi đè phiên bản mới.
+- [x] Bổ sung **Làm mới** để tải lại dữ liệu theo bộ lọc. Phase 13 dùng cùng cơ chế đọc cho lịch 60 giây.
 
 #### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
 
@@ -1201,15 +1202,68 @@ Hai vai trò quản trị tra cứu, xác nhận và kết thúc đơn theo quy 
 
 | Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
+| 2026-12-20 | RED · nâng cấp và API | Vitest đơn và giá | FAIL | api-red-01.log · 10/13 | Ràng buộc cũ chỉ cho phép chờ, POST chưa được hỗ trợ và một kỳ vọng cũ về phương thức cần cập nhật. |
+| 2026-12-20 | Nâng cấp cục bộ | Vitest chọn riêng ca nâng từ 0004 | PASS | api-green-migration.log · 1/1 được chọn | Dòng hàng và đơn còn nguyên. Ca danh sách ngoài bộ lọc được chạy trong bộ đầy đủ. |
+| 2026-12-20 | RED · tìm và quyền | Vitest danh sách, dữ liệu đầu vào và phiên | FAIL | api-red-02.log · 1/6 | Thiếu lọc, phân trang và kiểm tra POST, PATCH. |
+| 2026-12-20 | RED · chuyển trạng thái | Vitest xử lý đơn | FAIL | api-red-03.log · 1/12 | Chưa có đủ thao tác xác nhận, hoàn thành, hủy, khóa và chống ghi đè. |
+| 2026-12-20 | Giao dịch | Vitest xử lý đơn và giá | PASS | api-run-04.log · 23/23 | Đọc giá chốt. Một lần cập nhật thành công khi hai người cùng dùng trạng thái ban đầu. |
+| 2026-12-20 | RED · tìm theo điện thoại | Tìm một phần số có dấu phân cách | FAIL | api-red-05.log · 11/12 | Chuỗi có gạch nối không tìm đúng đơn. |
+| 2026-12-20 | Tìm kiếm | Chạy lại hai nhóm đơn và giá | PASS | b66be4a · api-green-06.log · 23/23 | Chuẩn hóa số nhập, giữ tìm kiếm văn bản và lọc theo trạng thái. |
+| 2026-12-20 | Hồi quy máy chủ | Vitest bốn nhóm liên quan | PASS | api-green-regression.log · 98/98 | Kiểm tra lại quyền và hành vi cũ cùng luồng mới. |
+| 2026-12-20 | Kiểm tra migration | Drizzle kiểm tra lịch sử cục bộ | PASS | api-checks.log · mã thoát 0 | Migration 0005 chỉ mở rộng ràng buộc trạng thái của bảng orders. |
+| 2026-12-20 | RED · định tuyến | Vitest OAuth | FAIL | route-red.log · 15/16 | Mất đích quản lý đơn sau xác thực. |
+| 2026-12-20 | RED · danh sách | Playwright quản lý đơn | FAIL | list-red.log · 0/3 | Chưa có trang danh sách và đường vào theo vai trò. |
+| 2026-12-20 | RED · chi tiết | Playwright chi tiết đơn | FAIL | detail-red.log · 0/10 | Chưa có màn hình chi tiết và thao tác. |
+| 2026-12-20 | Chi tiết | Playwright chi tiết đơn | PASS | detail-green.log · 10/10 | Kiểm tra giá, cách nhận, xác nhận, hoàn thành, hủy, xung đột và sao chép. |
+| 2026-12-20 | RED · khôi phục | Playwright đóng cảnh báo và lỗi khi lưu | FAIL | detail-red-recovery.log · 0/2 | Thiếu chuyển tiêu điểm và khóa thao tác khi kết quả lưu chưa rõ. |
+| 2026-12-20 | Khôi phục | Chạy lại nhóm chi tiết | PASS | 87b5311 · detail-green-recovery.log · 10/10 | Đưa tiêu điểm về cảnh báo, buộc tải lại trước khi tiếp tục. |
+| 2026-12-20 | RED · PDF | Vitest đọc PDF sau đổi trạng thái | FAIL | pdf-red.log · 7/10 | Phiếu vẫn ghi chờ xác nhận. |
+| 2026-12-20 | RED · chủ đơn | Playwright tải lại phiếu | FAIL | customer-red.log · 0/1 | Màn hình còn hiển thị trạng thái cũ. |
+| 2026-12-20 | PDF và đích đăng nhập | Vitest phiếu và OAuth | PASS | receipt-green-0.log · 26/26 | Đích quản trị hợp lệ, trạng thái và nội dung phiếu theo bản lưu. |
+| 2026-12-20 | Chủ đơn | Playwright tải lại PDF | PASS | receipt-green-1.log · 1/1 | Cập nhật nhãn và ẩn hướng dẫn chờ xác nhận khi đơn đã đổi. |
+| 2026-12-20 | Kiểm tra kiểu lần đầu | npm run typecheck | FAIL | list-static-0.log · TS2345 | Kiểu đối tượng header trong ca thử không khớp. |
+| 2026-12-20 | Kiểm tra lint lần đầu | npm run lint | FAIL | ui-0.log | Đọc ref trong lúc React kết xuất. |
+| 2026-12-20 | RED · quay lại tab | Playwright danh sách | FAIL | list-1-0.log · 3/4 | Kết quả lưu cũ che mất thay đổi của người trực khác. |
+| 2026-12-20 | Tích hợp danh sách và chi tiết | Playwright mất mạng rồi thu hồi quyền | FAIL | integrated-3.log · 13/14 | Ca thử bấm Làm mới trước khi trang khôi phục xong. Đã đợi dữ liệu và nút sẵn sàng. |
+| 2026-12-20 | RED · thu hồi quyền | Vitest xung đột khóa của người trực | FAIL | permission-red.log · 12/13 | Lỗi PostgreSQL 40001 khi đọc danh sách từng trả 503. Đã đọc lại trong giao dịch mới tối đa một lần, trả 401 khi mất quyền. |
+| 2026-12-20 | RED · bố cục | Playwright danh sách ở bốn chiều rộng | FAIL | layout-red.log · 3/4 | Tiêu đề xuống dòng. Đã chỉnh quy tắc CSS của trang. |
+| 2026-12-20 | Hồi quy trước rà soát | npm run test:e2e -- --workers=2 | PASS | gate-5.log · 118/118 | Các ca lỗi trước đó đã qua. Sau đó bổ sung kiểm tra phản hồi chậm và thay đổi số trang. |
+| 2026-12-20 | RED · phản hồi chậm | Mở lại tab trong khi chờ GET mới | FAIL | resume-red-0.log · 0/1 | Chi tiết và nút cũ còn hiện khi xác minh lại. Đã ẩn đến khi nhận dữ liệu mới. |
+| 2026-12-20 | RED · số trang thay đổi | Quay lại sau khi số trang giảm rồi tăng | FAIL | page-red-0.log · 0/1 | Quay về số trang cũ. Đã lưu trang máy chủ thực trả khi mở chi tiết. |
+| 2026-12-20 | Kiểu dữ liệu | npm run typecheck | PASS | final-0.log | TypeScript không báo lỗi. |
+| 2026-12-20 | Quy tắc mã | npm run lint | PASS | final-1.log | ESLint không báo lỗi. |
+| 2026-12-20 | Bản dựng | npm run build | PASS | final-2.log | Vite dựng thành công. Mô-đun PDF tải riêng. |
+| 2026-12-20 | Xử lý đơn | npm run vitest -- tests/order-operations.test.ts | PASS | 01bb234 · final-3.log · 13/13 | Kiểm tra phân trang, lọc, phân quyền, kiểm tra lại khi xung đột, chuyển trạng thái, giá chốt và hai người cùng xử lý. |
+| 2026-12-20 | Hồi quy Phase 9 | npm run vitest -- tests/order-price.test.ts tests/receipt.test.ts | PASS | final-4.log · 21/21 | Giá và phiên bản, gửi lại, PDF tiếng Việt và trạng thái. |
+| 2026-12-20 | Hồi quy toàn bộ | npm run vitest | PASS | final-5.log · 288/288 | 19 tệp, không bỏ qua ca nào. |
+| 2026-12-20 | Kiểm thử trình duyệt | npm run test:e2e -- --workers=2 | PASS | final-6.log · 119/119 | Gồm 5 ca danh sách và 10 ca chi tiết. Thử vai trò, đổi tab, mất mạng, dữ liệu trễ, phân trang, hủy và sao chép số khi trình duyệt cho phép hoặc từ chối. |
+| 2026-12-20 | Bố cục | Chrome cục bộ với dữ liệu minh họa | PASS | BTEC-Phase10-Verification.zip · 12 ảnh | Danh sách, chi tiết và hộp thoại ở 320, 390, 768, 1366 px. Bảng trên máy tính, thẻ trên điện thoại. Không tràn ngang. |
+| 2026-12-20 | Giới hạn và bí mật | Quét tệp Git và dist, đếm quy tắc Netlify | PASS | 4c60688 · 199 tệp Git và 50 tệp dist | Không khớp tên tệp nhạy cảm hoặc giá trị cấu hình cục bộ từ 20 ký tự. Hai quy tắc rate limit. |
+| 2026-12-20 | Phụ thuộc chạy thật | npm audit --omit=dev | PASS | audit.json · mã thoát 0 | 0 cảnh báo trong nhóm phụ thuộc production. |
+| 2026-12-20 | Sao lưu trước migration | Khởi tạo bản sao mã hóa trên máy | FAIL | Thiếu thư mục đích ngoài Git | Dừng trước khi thay đổi Neon. |
+| 2026-12-20 | Sao lưu Preview | Đối chiếu nhánh CLI với kết nối, sao lưu và đọc lại bằng DPAPI | PASS | PostgreSQL 18 · 12 bảng public và lịch sử Drizzle | Tạo thư mục đích, kiểm tra bản giải mã khớp trước khi nâng cấp. Bản sao nằm ngoài kho. |
+| 2026-12-20 | Neon Preview | Áp dụng 0005_order_status.sql | PASS | b66be4a · lịch sử Drizzle 5 → 6 | Đối chiếu migration và giữ nguyên hai đơn chờ từ Phase 9. |
+| 2026-12-20 | Preview · lần đầu | Đọc trang rồi thử API khách chưa đăng nhập | FAIL | 4c60688 · TypeError trong công cụ thử | Trang 200, chưa thu được đủ phản hồi API. Chạy lại độc lập. |
+| 2026-12-20 | Preview · Guest | GET /admin/don-hang và GET, POST, PATCH /api/admin-orders | PASS | 4c60688 · Netlify SUCCESS · PR #1 OPEN | Trang 200, tệp JS khớp bản dựng. Ba API đều trả 401, chỉ có lỗi, no-store, nosniff, same-origin. |
+| 2026-12-20 | Preview · Customer C | Mở trực tiếp trang, kiểm tra menu và ba phương thức API | PASS | preview.log · 403, 403, 403 | Không có lối quản trị hoặc dữ liệu đơn, kể cả tổng số. |
+| 2026-12-20 | Preview · hai vai trò | A ở 1366 px và B ở 390 px tìm theo số giả và lọc đơn chờ | PASS | preview.log · 2 đơn khớp dữ liệu Phase 9 | Danh sách không trả điện thoại, địa chỉ. Mỗi chi tiết có đúng liên kết gọi và 160.000 ₫. Mô phỏng đã liên hệ, không gọi, nhắn Zalo hoặc giao hàng thật. |
+| 2026-12-20 | Preview · đối chiếu sau xác nhận | B xác nhận đơn giao tận nơi | FAIL | preview.log · PATCH 200 rồi AssertionError | Công cụ thử dừng ở phép so đối tượng. Đọc lại đơn trước khi tiếp tục, không lặp thao tác. |
+| 2026-12-20 | Preview · xác nhận | Đọc lại chi tiết và so dữ liệu JSON với đơn gốc | PASS | preview.log · CONFIRMED | Chỉ thay đổi trạng thái. A vẫn mở bản đang chờ. |
+| 2026-12-20 | Preview · thu phản hồi cũ | A thử hủy từ bản đang chờ | FAIL | preview.log · PATCH 409 rồi lỗi đọc phản hồi | Không thu được thân phản hồi trong công cụ thử. Kiểm tra tiếp giao diện rồi đối chiếu 409 bằng yêu cầu độc lập. |
+| 2026-12-20 | Preview · xử lý xung đột | A đóng cảnh báo, bấm Làm mới rồi hoàn thành | PASS | preview.log · 409, sau đó 200 | Có cảnh báo và khóa thao tác cũ. Làm mới thấy đã xác nhận, tổng 160.000 ₫. Sau khi hoàn thành chỉ xem lại. |
+| 2026-12-20 | Preview · Giữ đơn | A mở hộp thoại hủy đơn nhận tại CLB rồi chọn Giữ đơn | PASS | preview.log · PENDING | Trạng thái và toàn bộ dữ liệu vẫn như trước. |
+| 2026-12-20 | Preview · cập nhật đồng thời | A bấm xác nhận hủy, B gửi cùng thao tác khi yêu cầu A đang chờ | PASS | preview.log · A 200, B 409, overlap true | Hai phiên quản trị độc lập. Chỉ một lần ghi thành công. Đơn nhận tại CLB chuyển sang CANCELLED. |
+| 2026-12-20 | Preview · tra cứu lại | A quay lại danh sách, lọc đã hủy, mở lại. B bấm Làm mới | PASS | preview.log · cả hai chỉ xem | Bộ lọc cũ còn nguyên, không còn đơn thử đang chờ. Có thể xem lại đơn đã hủy. |
+| 2026-12-20 | Preview · bảo vệ đơn | Thử lùi trạng thái, thêm trường tiền, DELETE và gửi bản cũ | PASS | preview.log · 400, 400, 405, 409 | Không thay đổi đơn đã kết thúc. |
+| 2026-12-20 | Preview · đối chiếu giá | So danh sách, chi tiết A, B và API chủ đơn C với bản trước khi thử | PASS | preview.log · COMPLETED và CANCELLED | Giữ nguyên mọi trường ngoài trạng thái. Mỗi đơn một dòng và 160.000 ₫ dù giá mẫu đã về 125.000 ₫ từ Phase 9. |
+| 2026-12-20 | Preview · PDF hai trạng thái cuối | Dùng mô-đun PDF đang triển khai và dữ liệu do C đọc, trích chữ trong bộ nhớ | PASS | preview.log · 2 phiếu, mỗi phiếu 1 trang | Đúng Hoàn thành và Đã hủy, không còn nhãn chờ, đủ ba vị trí 160.000 ₫ và lưu ý về thanh toán. |
+| 2026-12-20 | Preview · kết thúc thử | Đăng xuất riêng hai phiên A, B và đọc lại phiên | PASS | preview.log · 200 rồi 401 cho mỗi phiên | Đóng cửa sổ kiểm thử, giữ hai đơn mẫu cho đối chiếu. |
+
+Bằng chứng của bản `4c60688` lưu ngoài Git trong `BTEC-Phase10-Verification`. Bộ ảnh kèm theo dùng dữ liệu giả lập cục bộ. Các dòng Preview ghi kết quả trên PR #1 với phiên thật. Hai đơn thử đã kết thúc và được giữ lại để đối chiếu.
 
 #### 6) Điều kiện qua Phase (Stop Gate)
+
+**Ngày 2026-12-20** — Đã kiểm thử đủ các mục bắt buộc. Chờ chủ dự án duyệt Phase 10. Chưa bắt đầu Phase 11.
 
 100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 11.**
 
