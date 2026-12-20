@@ -2,7 +2,7 @@
 
 **Căn cứ duy nhất về phạm vi** — [Đặc tả sản phẩm hoàn thiện · Bản 1.2 (Đã chốt)](../MO_TA_SAN_PHAM_HOAN_THIEN.md).
 
-**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chủ dự án đã duyệt mockup quản lý sản phẩm ngày 2026-12-20. Cùng ngày, chủ dự án duyệt Phase 7 và cho chuyển sang [Phase 8](#phase-8). Chủ dự án đã duyệt mockup Phase 8 trên máy tính và điện thoại ngày 2026-12-20. Chủ dự án đã duyệt [Phase 8](#phase-8) và cho chuyển sang [Phase 9](#phase-9) ngày 2026-12-20. Chủ dự án đã duyệt mockup Phase 9. Ngày 2026-12-20, chủ dự án duyệt kết quả [Phase 9](#phase-9) và cho chuyển sang [Phase 10](#phase-10). Chủ dự án đã duyệt mockup Phase 10 trên máy tính và điện thoại. Đã kiểm thử cục bộ và trên Preview, đang chờ duyệt kết quả Phase 10.
+**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chủ dự án đã duyệt mockup quản lý sản phẩm ngày 2026-12-20. Cùng ngày, chủ dự án duyệt Phase 7 và cho chuyển sang [Phase 8](#phase-8). Chủ dự án đã duyệt mockup Phase 8 trên máy tính và điện thoại ngày 2026-12-20. Chủ dự án đã duyệt [Phase 8](#phase-8) và cho chuyển sang [Phase 9](#phase-9) ngày 2026-12-20. Chủ dự án đã duyệt mockup Phase 9. Ngày 2026-12-20, chủ dự án duyệt kết quả [Phase 9](#phase-9) và cho chuyển sang [Phase 10](#phase-10). Chủ dự án đã duyệt mockup Phase 10 trên máy tính và điện thoại. Sau kiểm thử cục bộ và trên Preview, chủ dự án duyệt Phase 10 ngày 2026-12-20 và cho chuyển sang [Phase 11](#phase-11). Đã gửi 7 cặp mockup máy tính và điện thoại, chờ duyệt trước khi lập trình.
 
 ## Bảng tổng hợp tiến độ các Phase
 
@@ -22,8 +22,8 @@
 | [Phase 7](#phase-7) | Thêm, sửa, đổi giá và ẩn sản phẩm | G02, C01, C02 | Hoàn thành | Đã duyệt (2026-12-20) |
 | [Phase 8](#phase-8) | Giỏ hàng, yêu thích và cách ly tài khoản | A03, C03, C04, C05, D01 | Hoàn thành | Đã duyệt (2026-12-20) |
 | [Phase 9](#phase-9) | Chốt giá, tạo đơn và xuất PDF tiếng Việt | D01, D02, D03, G01 (đọc chi tiết) | Hoàn thành | Đã duyệt (2026-12-20) |
-| [Phase 10](#phase-10) | Tiếp nhận và xử lý đơn hàng | D04, G01 | Đã kiểm thử | Chờ duyệt Phase 10 |
-| [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 10](#phase-10) | Tiếp nhận và xử lý đơn hàng | D04, G01 | Hoàn thành | Đã duyệt (2026-12-20) |
+| [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Đã gửi mockup | Chờ duyệt giao diện |
 | [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 | Chưa bắt đầu | Đã duyệt bổ sung vào kế hoạch (2026-12-19) |
@@ -1263,7 +1263,7 @@ Bằng chứng của bản `4c60688` lưu ngoài Git trong `BTEC-Phase10-Verific
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
-**Ngày 2026-12-20** — Đã kiểm thử đủ các mục bắt buộc. Chờ chủ dự án duyệt Phase 10. Chưa bắt đầu Phase 11.
+**Ngày 2026-12-20** — Đã kiểm thử đủ các mục bắt buộc. Chủ dự án đã duyệt Phase 10 và cho chuyển sang bước duyệt giao diện Phase 11.
 
 100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 11.**
 
@@ -1276,6 +1276,18 @@ Bằng chứng của bản `4c60688` lưu ngoài Git trong `BTEC-Phase10-Verific
 **Liên kết** — A01, A03, C02, E01, F01, F02 · Mục 5.c, 6.2(3).
 
 Khách gửi được hai loại yêu cầu, có mã riêng, liên kết theo dõi và danh sách của mình ngay trong P0.
+
+**Điểm dừng duyệt giao diện trước khi lập trình**
+
+- [ ] Chủ dự án duyệt bộ 7 ảnh gửi ngày 2026-12-20 trong `BTEC-Phase11-Mockup`. Mỗi ảnh ghép bản máy tính bên trái và điện thoại bên phải. Ảnh dùng dữ liệu minh họa, lưu ngoài Git và `dist/`. Chưa ghi kết quả kiểm thử Phase 11.
+- **01 · Đặt làm riêng** — Tên sản phẩm, số lượng từ 1 đến 999, mô tả và liên kết mẫu tùy chọn. Điền sẵn họ tên và email liên hệ. Phiếu thuộc tài khoản gửi dù khách sửa email.
+- **02 · Hỗ trợ kỹ thuật** — Chọn một trong bốn chủ đề để xem hướng dẫn và điền phiếu. Trên điện thoại có thể thu gọn hướng dẫn để dành chỗ cho biểu mẫu.
+- **03 · Hỏi báo giá** — Từ chi tiết sản phẩm cần hỏi giá, mở biểu mẫu hỗ trợ với ảnh, tên sản phẩm và chủ đề đã chọn. Đây là phiếu hỗ trợ `HT`. Không tạo đơn hàng.
+- **04 · Đã nhận yêu cầu** — Mẫu xác nhận dùng chung cho `YC` và `HT`. Hiển thị mã, thời điểm gửi, trạng thái Mới, nút theo dõi và sao chép liên kết.
+- **05 · Yêu cầu của tôi** — Từ Tài khoản, xem danh sách riêng, mở từng phiếu, đặt làm riêng hoặc tạo phiếu hỗ trợ. Giữ điều hướng chính hiện có. Khách chủ động bấm Làm mới.
+- **06 · Chi tiết phiếu** — Chủ phiếu xem nội dung đã gửi, thông tin liên hệ, trạng thái và liên kết. Với yêu cầu làm riêng, hiển thị cả số lượng và liên kết mẫu nếu có. Nhắn tin và xử lý phiếu của quản trị viên thuộc Phase 12.
+- **07 · Không thể mở phiếu** — Sau đăng nhập, liên kết sai hoặc không thuộc chủ đều hiện thông báo chung, không tiết lộ dữ liệu phiếu. Guest đi qua trang đăng nhập hiện có trước khi kiểm tra quyền.
+- Khi triển khai, kiểm tra thêm danh sách trống, tải chậm, lỗi nhập liệu, gửi lặp, mất mạng và chuyển tài khoản. Giữ nội dung hợp lệ khi thử lại trong cùng phiên, xóa dữ liệu riêng khi đổi tài khoản.
 
 #### 2) Phạm vi file/module dự kiến tạo hoặc sửa
 
