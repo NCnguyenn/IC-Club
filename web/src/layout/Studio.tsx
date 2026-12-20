@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import type { ClubData } from "../../../shared/club";
 import { Customers } from "../admin/Customers";
 import { Products } from "../admin/Products";
+import { Orders } from "../admin/Orders";
 import { api, type AccountInfo, type showAccount } from "../auth/client";
 import { Account } from "../pages/Account";
 import { Home } from "../pages/Home";
@@ -16,7 +17,8 @@ type StudioProps = {
 };
 
 export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
-  const personal = page === "customers" || page === "adminProducts" || page === "account" || page === "blocked";
+  const managingShop = page === "adminProducts" || page === "adminOrders";
+  const personal = page === "customers" || managingShop || page === "account" || page === "blocked";
   const [data, setData] = useState<ClubData>();
   const [failed, setFailed] = useState(false);
   const deny = useEffectEvent(onDenied);
@@ -61,6 +63,7 @@ export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
   function content() {
     if (page === "shop") return <Shop user={user} pickupAddress={data?.pickupAddress} onDenied={onDenied} />;
     if (page === "adminProducts") return <Products onDenied={onDenied} />;
+    if (page === "adminOrders") return <Orders account={user} onDenied={onDenied} />;
     if (page === "customers") return <Customers onDenied={onDenied} onLogout={onLogout} />;
     if (page === "account" || page === "blocked") return <Account user={user} blocked={page === "blocked"} onLogout={onLogout} />;
     if (failed) return (
@@ -75,7 +78,7 @@ export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
 
   return (
     <div className="studio">
-      <Header page={page === "adminProducts" ? "shop" : page} user={user} onLogout={onLogout} hasContact={!!data} />
+      <Header page={managingShop ? "shop" : page} user={user} onLogout={onLogout} hasContact={!!data} />
       <main id="noi-dung" tabIndex={-1}>{content()}</main>
       <Footer data={data} />
     </div>

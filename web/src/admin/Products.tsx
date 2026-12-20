@@ -69,7 +69,7 @@ function ProductList({ filters, change, onDenied, edit, notify }: Access & {
   edit: (editor: Editor) => void;
   notify: (notice: string) => void;
 }) {
-  const { data, previous, error, retry, updated } = useCatalog(filters, readPage, onDenied, filters.delay, true);
+  const { data, previous, error, retry, updated } = useCatalog(filters, readPage, onDenied, filters.delay, { poll: true });
   const [confirm, setConfirm] = useState<AdminProductRow>();
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState("");

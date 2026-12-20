@@ -1,7 +1,8 @@
 import { useEffect, useEffectEvent, useState } from "react";
 
 export function useCatalog<K, T>(key: K, read: (key: K, signal: AbortSignal) => Promise<T | null>,
-  onDenied: () => void, delay = 0, poll = false) {
+  onDenied: () => void, delay = 0, options: { poll?: boolean; resource?: string; reconnect?: boolean } = {}) {
+  const { poll = false, resource = "sản phẩm", reconnect = poll } = options;
   const [result, setResult] = useState<{ key?: K; data?: T; error?: string; updated?: string }>();
   const [attempt, setAttempt] = useState(0);
   const deny = useEffectEvent(onDenied);
@@ -18,13 +19,13 @@ export function useCatalog<K, T>(key: K, read: (key: K, signal: AbortSignal) => 
     function fail(error: string) {
       setResult(previous => ({ key, data: previous?.data, updated: previous?.updated, error }));
     }
-    function reconnect() {
+    function onReconnect() {
       if (!document.hidden) setAttempt(value => value + 1);
     }
     function offline() {
       pending.abort();
       window.clearTimeout(timer);
-      if (poll) window.addEventListener("online", reconnect, { once: true });
+      if (reconnect) window.addEventListener("online", onReconnect, { once: true });
       fail("Mất kết nối mạng. Hãy kiểm tra kết nối rồi thử lại.");
     }
     async function load() {
@@ -41,7 +42,7 @@ export function useCatalog<K, T>(key: K, read: (key: K, signal: AbortSignal) => 
       } catch (error) {
         if (signal.aborted) return;
         fail(error instanceof Error && error.name === "NotFoundError"
-          ? "Không tìm thấy sản phẩm." : "Chưa thể tải sản phẩm. Vui lòng thử lại.");
+          ? `Không tìm thấy ${resource}.` : `Chưa thể tải ${resource}. Vui lòng thử lại.`);
       }
       if (poll) timer = window.setTimeout(load, 60000);
     }
@@ -51,15 +52,16 @@ export function useCatalog<K, T>(key: K, read: (key: K, signal: AbortSignal) => 
       pending.abort();
       window.clearTimeout(timer);
       window.removeEventListener("offline", offline);
-      window.removeEventListener("online", reconnect);
+      window.removeEventListener("online", onReconnect);
     };
-  }, [key, read, attempt, delay, poll]);
+  }, [key, read, attempt, delay, poll, resource, reconnect]);
 
   return {
     data: result?.key === key && !result?.error ? result?.data : undefined,
     error: result?.key === key ? result?.error : undefined,
     previous: result?.data,
     updated: result?.updated,
+    replace: (data: T) => setResult({ key, data }),
     retry,
   };
 }

@@ -1,4 +1,5 @@
 import type { Order } from "../../../shared/orders";
+import { statusLabels } from "./status";
 import { currency } from "../components/ShoppingControls";
 import regular from "./fonts/BeVietnamPro-Regular.ttf?inline";
 import bold from "./fonts/BeVietnamPro-Bold.ttf?inline";
@@ -61,7 +62,7 @@ export async function createReceipt(order: Order, signal?: AbortSignal): Promise
   font(13, "bold").text(`${date} · ${time}`, 102, 79);
   pdf.setFillColor(cream).roundedRect(156, 73, 44, 10, 1, 1, "FD");
   pdf.setLineWidth(0.35).circle(162, 78, 2.7).line(162, 76, 162, 78).line(162, 78, 163, 79);
-  font(12).text("Chờ xác nhận", 168, 79.5);
+  font(12).text(statusLabels[order.status], 168, 79.5);
   pdf.setDrawColor(border).setLineWidth(0.2).line(64, 74, 64, 82).line(151, 74, 151, 82)
     .line(left, 92, right, 92);
 
@@ -147,8 +148,9 @@ export async function createReceipt(order: Order, signal?: AbortSignal): Promise
   for (let page = 1; page <= pages; page++) {
     pdf.setPage(page);
     pdf.setFillColor(accent).roundedRect(left, 261, 1, 7, 0.5, 0.5, "F");
+    const message = order.status === "PENDING" ? "Phiếu đặt hàng chờ CLB xác nhận. " : "";
     font(13, "bold").setTextColor(accent)
-      .text("Phiếu đặt hàng chờ CLB xác nhận. Phiếu này không chứng minh đã thanh toán.", 14, 266);
+      .text(message + "Phiếu này không chứng minh đã thanh toán.", 14, 266);
     pdf.line(left, 277, right, 277);
     font(11).text(club, left, 285).text(`Trang ${page} / ${pages}`, right, 285, alignRight);
   }

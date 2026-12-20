@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import type { Order } from "../../../shared/orders";
 import type { CartLine } from "../../../shared/shopping";
 import { readOrder } from "../auth/client";
+import { statusLabels } from "../orders/status";
 import { Bag, currency } from "../components/ShoppingControls";
 
 type Props = { order: Order; items: CartLine[]; account: string; onDenied: () => void };
@@ -11,6 +12,7 @@ export function OrderSuccess({ order, items, account, onDenied }: Props) {
   const pending = useRef<AbortController | null>(null);
   const [download, setDownload] = useState<"ready" | "loading" | "failed">("ready");
   const pickup = order.method === "pickup";
+  const [status, setStatus] = useState(order.status);
   const date = new Date(order.createdAt);
   const timeZone = "Asia/Ho_Chi_Minh";
   useLayoutEffect(() => {
@@ -28,6 +30,7 @@ export function OrderSuccess({ order, items, account, onDenied }: Props) {
       const stored = await readOrder(account, order.code, controller.signal);
       if (controller.signal.aborted) return;
       if (!stored) return onDenied();
+      setStatus(stored.status);
       const { createReceipt } = await import("../orders/receipt");
       if (controller.signal.aborted) return;
       const file = await createReceipt(stored, controller.signal);
@@ -57,10 +60,11 @@ export function OrderSuccess({ order, items, account, onDenied }: Props) {
       <h1 tabIndex={-1} ref={heading}>Đã nhận đơn thử<span aria-hidden="true">.</span></h1>
       <div className="order-meta">
         <strong><small>Mã đơn</small> {order.code}</strong>
-        <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Chờ xác nhận</span>
+        <span aria-live="polite">{status === "PENDING" && <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>}{statusLabels[status]}</span>
         <time dateTime={order.createdAt}>{date.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", timeZone })} · {date.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone })}</time>
       </div>
-      <p>CLB sẽ liên hệ để xác nhận {pickup ? "giờ nhận" : "đơn và phí giao hàng"}.</p>
+      {status === "PENDING" && <p>CLB sẽ liên hệ để xác nhận {pickup ? "giờ nhận" : "đơn và phí giao hàng"}.</p>}
       {download === "failed" && <div role="alert"><strong>Chưa tải được PDF.</strong> Đơn đã được lưu. Bạn không cần đặt lại.</div>}
       <button className="buy-btn solid" disabled={download === "loading"} onClick={save}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5"/></svg>

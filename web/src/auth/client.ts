@@ -1,10 +1,11 @@
 import type { AdminCatalogPage, AdminProduct, CatalogPage, ProductInfo } from "../../../shared/catalog";
 import type { CartLine } from "../../../shared/shopping";
-import type { Order, OrderIssue, OrderRequest } from "../../../shared/orders";
+import type { AdminOrderPage, Order, OrderIssue, OrderRequest, OrderStatus } from "../../../shared/orders";
 
 export const customersPath = "/admin/khach-hang";
 export const adminProductsPath = "/admin/san-pham";
-export function canManageProducts(role: AccountInfo["role"]) {
+export const adminOrdersPath = "/admin/don-hang";
+export function canManageShop(role: AccountInfo["role"]) {
   return role === "ADMIN" || role === "SUB_ADMIN";
 }
 const clubPages = new Map<string, "home" | "about" | "products" | "achievements" | "shop">([
@@ -15,11 +16,11 @@ const clubPages = new Map<string, "home" | "about" | "products" | "achievements"
 const titles = {
   home: "Trang chủ", about: "Về CLB", products: "Sản phẩm", achievements: "Thành tích",
   account: "Tài khoản", blocked: "Tài khoản", customers: "Danh sách khách hàng", shop: "Cửa hàng",
-  adminProducts: "Quản lý sản phẩm",
+  adminProducts: "Quản lý sản phẩm", adminOrders: "Quản lý đơn hàng",
 };
 const allowedPages = new Set([
   ...clubPages.keys(),
-  customersPath, adminProductsPath,
+  customersPath, adminProductsPath, adminOrdersPath,
   "/tai-khoan", "/tai-khoan.html", "/yeu-cau",
   "/theo-doi-yeu-cau.html", "/san-pham.html", "/ho-tro-ky-thuat.html", "/dat-lam-rieng.html",
 ]);
@@ -58,9 +59,11 @@ export function showAccount(role: AccountInfo["role"], denied: boolean) {
   const path = target.split(/[?#]/, 1)[0];
   const customers = path === customersPath;
   const products = path === adminProductsPath;
-  const blocked = denied || (customers && role !== "ADMIN") || (products && !canManageProducts(role));
+  const orders = path === adminOrdersPath;
+  const blocked = denied || (customers && role !== "ADMIN") || ((products || orders) && !canManageShop(role));
   history.replaceState(null, "", blocked ? "/tai-khoan" : target);
-  const page = blocked ? "blocked" : customers ? "customers" : products ? "adminProducts" : clubPages.get(path) ?? "account";
+  const page = blocked ? "blocked" : customers ? "customers" : products ? "adminProducts"
+    : orders ? "adminOrders" : clubPages.get(path) ?? "account";
   document.title = titles[page] + " · BTEC IC Club";
   return page;
 }
@@ -80,7 +83,8 @@ export type Credentials =
 type ApiPath = "/api/auth" | "/api/auth-otp-send" | "/api/me" | "/api/club";
 
 type CatalogPath = "/api/products" | "/api/admin-products";
-function request(path: ApiPath | "/api/cart" | "/api/favorites" | "/api/orders" | `/api/orders?${string}` | "/api/admin-products" | `/api/admin-customers?${string}` | `${CatalogPath}?${string}`,
+type OrderPath = "/api/orders" | "/api/admin-orders";
+function request(path: ApiPath | "/api/cart" | "/api/favorites" | OrderPath | `${OrderPath}?${string}` | "/api/admin-products" | `/api/admin-customers?${string}` | `${CatalogPath}?${string}`,
   signal: AbortSignal, options?: RequestInit) {
   return fetch(path, {
     ...options,
@@ -147,6 +151,33 @@ export async function readOrder(account: string, code: string, signal: AbortSign
     headers: { "X-Account-Id": account },
   });
   if ([401, 403, 404].includes(response.status)) return null;
+  if (!response.ok) throw new Error();
+  const { order } = await response.json();
+  if (order?.code !== code) throw new Error();
+  return order;
+}
+
+export type OrderFilter = { q: string; status: OrderStatus | ""; page: number };
+export async function listOrders(account: string, filter: OrderFilter, signal: AbortSignal): Promise<AdminOrderPage | null> {
+  // Tìm theo liên hệ trong nội dung yêu cầu, tránh đưa thông tin khách vào URL.
+  const response = await request("/api/admin-orders", signal, {
+    method: "POST", headers: { "X-Account-Id": account, "Content-Type": "application/json" },
+    body: JSON.stringify({ q: filter.q.trim(), status: filter.status, page: filter.page }),
+  });
+  if (response.status === 401 || response.status === 403) return null;
+  if (!response.ok) throw new Error();
+  return response.json();
+}
+
+export async function adminOrder(account: string, code: string, signal: AbortSignal,
+  change?: { expectedStatus: OrderStatus; status: OrderStatus }): Promise<Order | "conflict" | null> {
+  const response = await request(change ? "/api/admin-orders" : `/api/admin-orders?code=${encodeURIComponent(code)}`, signal, {
+    method: change ? "PATCH" : "GET",
+    headers: { "X-Account-Id": account, "Content-Type": "application/json" },
+    body: change ? JSON.stringify({ code, ...change }) : undefined,
+  });
+  if (response.status === 401 || response.status === 403) return null;
+  if (response.status === 409 && change) return "conflict";
   if (!response.ok) throw new Error();
   const { order } = await response.json();
   if (order?.code !== code) throw new Error();

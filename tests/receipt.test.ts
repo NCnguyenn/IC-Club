@@ -26,6 +26,15 @@ async function receiptPages(snapshot: Order) {
 describe("Phiếu đặt hàng PDF", () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it.each([["CONFIRMED", "Đã xác nhận"], ["COMPLETED", "Hoàn thành"], ["CANCELLED", "Đã hủy"]] as const)(
+    "tải lại phiếu %s giữ giá cũ và hiển thị đúng trạng thái", async (status, label) => {
+      const [page] = await receiptPages({ ...order, status });
+      expect(page).toContain(label);
+      expect(page).not.toMatch(/chờ (CLB )?xác nhận/i);
+      expect(page).toContain("không chứng minh đã thanh toán");
+      expect(page).toContain("160.000 ₫");
+    });
+
   it("ngừng tải logo khi đóng phiếu", async () => {
     const { createReceipt } = await import("../web/src/orders/receipt");
     vi.stubGlobal("fetch", async (_url: string, options?: RequestInit) => {

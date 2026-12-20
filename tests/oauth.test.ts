@@ -112,8 +112,7 @@ it("từ chối đích giả mạo, thiếu challenge và lỗi dịch vụ", as
   }
 });
 
-it("giữ đích quản lý sản phẩm sau xác thực", async () => {
-  const target = "/admin/san-pham";
+it.each(["/admin/san-pham", "/admin/don-hang"])("giữ đích quản trị %s sau xác thực", async target => {
   const { callback, cookie } = await begin(target);
   call.mockResolvedValueOnce(Response.json({ session: {}, user: {} }));
   finishLogin.mockResolvedValueOnce(Response.json({ success: true }, { headers: { "set-cookie": session } }));

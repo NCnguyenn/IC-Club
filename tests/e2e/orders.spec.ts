@@ -227,6 +227,19 @@ test("Thử lại PDF kiểm tra chủ đơn, tải đúng mã và không gửi 
   await expect(page.locator("main")).not.toContainText(saved.name);
 });
 
+test("Khách tải lại phiếu đã hủy, không còn báo chờ liên hệ", async ({page}) => {
+  const state = await checkout(page);
+  await place(page).click();
+  await expect(page.locator("main")).toContainText("Chờ xác nhận");
+  state.result.order = {...saved, status:"CANCELLED"};
+  const download = page.waitForEvent("download");
+  await button(page, "Tải phiếu PDF").click();
+  await download;
+  await expect(page.locator("main")).toContainText("Đã hủy");
+  await expect(page.locator("main")).not.toContainText("CLB sẽ liên hệ");
+  expect(state.sent).toHaveLength(1);
+});
+
 test("Ẩn tab giữa lúc gửi, kiểm tra lại đúng lần đặt khi cùng chủ, xóa khi đổi chủ", async ({ page }) => {
   const state = await checkout(page);
   let finish!: () => void;
