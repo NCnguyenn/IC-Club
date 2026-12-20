@@ -27,6 +27,8 @@ async function openShop(page: Page, query = "") {
     ? route.fulfill({ json: { user, expiresAt: new Date(Date.now() + 3600000).toISOString() } })
     : route.fulfill({ status: 401, json: {} }));
   await page.route("**/api/club", route => route.fulfill({ json: { address: "Cần Thơ", members: [], images: {} } }));
+  await page.route("**/api/cart", route => route.fulfill({ json: { items: [] } }));
+  await page.route("**/api/favorites", route => route.fulfill({ json: { ids: [] } }));
   await page.route("**/api/products?*", async route => {
     state.requests++;
     const params = catalogQuery(new URL(route.request().url()).searchParams);
@@ -68,9 +70,9 @@ test("Customer tìm, lọc, sắp xếp và xem ảnh lớn bằng bàn phím", 
   await expect(cards).toHaveCount(2);
   for (const [value, name] of [["price-asc", esp], ["price-desc", "Arduino Uno R3"], ["name", "Arduino Uno R3"]]) {
     await sort.selectOption(value);
-    await expect(cards.first().getByRole("button")).toHaveAccessibleName(name);
+    await expect(cards.first().getByRole("button", { name, exact: true })).toHaveAccessibleName(name);
   }
-  const opener = page.getByRole("button", { name: esp });
+  const opener = page.getByRole("button", { name: esp, exact: true });
   await opener.press("Enter");
   const dialog = page.getByRole("dialog", { name: esp });
   await expect(dialog).toContainText("125.000 ₫");
@@ -145,7 +147,7 @@ test("Phiên hết hạn khi tải chi tiết xóa ngay dữ liệu cửa hàng"
   const state = await openShop(page);
   state.valid = false;
   await page.route("**/api/products?*", route => route.fulfill({ status: 401, json: {} }));
-  await page.getByRole("button", { name: esp }).click();
+  await page.getByRole("button", { name: esp, exact: true }).click();
   await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
   await expect(page.locator(".shop-card,dialog")).toHaveCount(0);
   await expect(page.locator("body")).not.toContainText(esp);
@@ -175,7 +177,7 @@ test("Thử lại sau lỗi không hiện kết quả trước đó dưới bộ
 test("Tải lại ảnh lớn khi máy chủ cấp lại cùng URL", async ({ page }) => {
   await openShop(page);
   await page.route("**/assets/hero.jpg?large", route => route.abort(), { times: 1 });
-  await page.getByRole("button", { name: esp }).click();
+  await page.getByRole("button", { name: esp, exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Thử lại" }).click({ timeout: 3000 });
   await expect(dialog.getByRole("button", { name: "Phóng to ảnh" })).toBeVisible();

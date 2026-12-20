@@ -19,6 +19,7 @@ export type ClubData = {
     figures: Exhibit & { subtitle: string; detail: string; formats: string };
   };
   address: string;
+  pickupAddress?: string;
   members: ClubMember[];
   images: Record<string, string>;
 };

@@ -22,6 +22,8 @@ async function mockApi(page: Page, role: "SUB_ADMIN" | "ADMIN" | "CUSTOMER" | nu
         : route.fulfill({ status: 401, json: {} });
     }
     if (pathname === "/api/club") return route.fulfill({ status: 503, json: {} });
+    if (pathname === "/api/cart") return route.fulfill({ json: { items: [] } });
+    if (pathname === "/api/favorites") return route.fulfill({ json: { ids: [] } });
     if (pathname !== "/api/admin-products" && pathname !== "/api/products") return route.abort();
     if (request.method() !== "GET") {
       const body = new Response(new Uint8Array(request.postDataBuffer()!), { headers: request.headers() });

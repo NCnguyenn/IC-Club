@@ -59,7 +59,7 @@ export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
   }, [page, ready]);
 
   function content() {
-    if (page === "shop") return <Shop onDenied={onDenied} />;
+    if (page === "shop") return <Shop user={user} pickupAddress={data?.pickupAddress} onDenied={onDenied} />;
     if (page === "adminProducts") return <Products onDenied={onDenied} />;
     if (page === "customers") return <Customers onDenied={onDenied} onLogout={onLogout} />;
     if (page === "account" || page === "blocked") return <Account user={user} blocked={page === "blocked"} onLogout={onLogout} />;

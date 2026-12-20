@@ -8,6 +8,16 @@ import { adminProductsPath, api, customersPath, showAccount, showLogin, type Acc
 
 const isHome = () => location.pathname === "/" || location.pathname === "/index.html";
 
+function discardDemoShopping() {
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (/^btec-ic-shop-(?:(?:cart|buyer)-v1$|favorite:)/.test(key)) localStorage.removeItem(key);
+    }
+  } catch {
+    // Trình duyệt chặn bộ nhớ cục bộ. Ứng dụng chỉ đọc giỏ và yêu thích qua API.
+  }
+}
+
 type Session =
   | { state: "landing" | "checking" | "offline" | "unavailable" | "signingOut" | "signOutError" }
   | { state: "guest"; message?: string }
@@ -109,9 +119,10 @@ export function SessionProvider() {
   const editing = useEffectEvent(() => session.state === "active" && session.page === "adminProducts"
     && (suspended || document.querySelector(".product-editor")));
   const onSamePage = useEffectEvent(() => session.state === "active"
-    && ["about", "home", "products", "achievements", "shop"].includes(session.page));
+    && ["about", "home", "products", "achievements"].includes(session.page));
 
   useEffect(() => {
+    discardDemoShopping();
     const events = new BroadcastChannel("btec-auth");
     channel.current = events;
     events.onmessage = ({ data }) => {
@@ -194,7 +205,8 @@ export function SessionProvider() {
 
   if (session.state === "landing") return <Landing />;
   if (session.state === "active") {
-    const studio = <Studio user={session.user} page={session.page} onLogout={logout} onDenied={() => check("denied")} />;
+    const studio = <Studio key={session.user.id + ":" + session.user.role} user={session.user}
+      page={session.page} onLogout={logout} onDenied={() => check("denied")} />;
     if (session.page !== "adminProducts") return studio;
     return <><Activity key={session.user.id + ":" + session.user.role} mode={suspended ? "hidden" : "visible"}>
       {studio}

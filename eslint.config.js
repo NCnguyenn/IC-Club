@@ -5,7 +5,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 export default defineConfig([
-  globalIgnores(["dist/**", "node_modules/**", ".netlify/**", "*.js"]),
+  globalIgnores(["dist/**", "node_modules/**", ".netlify/**", "test-results/**", "*.js"]),
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

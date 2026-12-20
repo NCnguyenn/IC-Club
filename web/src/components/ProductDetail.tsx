@@ -1,13 +1,18 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { Product, ProductInfo } from "../../../shared/catalog";
 import { ProductPrice } from "./ProductCard";
+import { Bag, currency, Favorite, Quantity, type Actions } from "./ShoppingControls";
 
 export function productInquiry({ id, name, price }: Product) {
   if (price !== null) return null;
   return { productId: id, productName: name, topic: "Thông tin và giá sản phẩm", subject: name };
 }
 
-export function ProductDetail({ product, error, onClose, onRetry }: {
+export function ProductDetail({ product, error, onClose, onRetry, actions, onBuy, feedback, category }: {
+  actions: Actions;
+  onBuy: (item: ProductInfo, quantity: number) => void;
+  feedback?: React.ReactNode;
+  category?: string;
   product?: ProductInfo;
   error?: string;
   onClose: () => void;
@@ -18,6 +23,7 @@ export function ProductDetail({ product, error, onClose, onRetry }: {
   const canvas = useRef<HTMLSpanElement>(null);
   const description = useId();
   const [zoom, setZoom] = useState(false);
+  const [quantity, setQuantity] = useState(1);
   const [failed, setFailed] = useState<string>();
   const image = product?.image;
   const enlarged = zoom && image && image !== failed;
@@ -89,15 +95,32 @@ export function ProductDetail({ product, error, onClose, onRetry }: {
           )}
           {!enlarged && (
             <div className="shop-description">
-              <h2>{product.name}</h2>
+              {category && <span className="shop-category">{category}</span>}
+              <div className="buy-row">
+                <h2>{product.name}</h2>
+                <Favorite product={product} actions={actions} />
+              </div>
               <p>{product.summary}</p>
               <p>{product.details}</p>
               <ProductPrice {...product} />
-              <p className="shop-preview">
-                {product.price === null
-                  ? "Chỉ xem thử. Cửa hàng chưa nhận yêu cầu báo giá."
-                  : "Chỉ xem thử. Cửa hàng chưa nhận đơn."}
-              </p>
+              {product.price === null
+                ? <p className="shop-preview">Chỉ xem thử. Cửa hàng chưa nhận yêu cầu báo giá.</p>
+                : <>
+                  <div className="buy-row line">Số lượng
+                    <Quantity name={product.name} value={quantity} change={setQuantity} />
+                  </div>
+                  <div className="buy-row line">Tạm tính <strong>{currency(product.price * quantity)}</strong></div>
+                  <div className="buy-pair">
+                    <button className="buy-btn" disabled={actions.adding} onClick={() => actions.add(product.id, quantity)}>
+                      <Bag add /> Thêm vào giỏ
+                    </button>
+                    <button className="buy-btn solid" disabled={actions.adding} onClick={() => onBuy(product, quantity)}>
+                      Mua ngay <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                  <p className="shop-preview">Mua ngay chỉ áp dụng cho sản phẩm này.</p>
+                </>}
+              {feedback}
             </div>
           )}
         </div>

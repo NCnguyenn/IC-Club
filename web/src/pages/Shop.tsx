@@ -1,24 +1,38 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { CartLine } from "../../../shared/shopping";
 import { useCatalog } from "../components/useCatalog";
-import { fetchProduct, fetchProducts } from "../auth/client";
+import { fetchProduct, fetchProducts, type AccountInfo } from "../auth/client";
 import { ProductCard } from "../components/ProductCard";
 import { ProductDetail } from "../components/ProductDetail";
+import { CartDrawer } from "../components/CartDrawer";
+import { Bag, EmptyShopping, Heart, type Actions } from "../components/ShoppingControls";
+import { useShopping } from "../components/useShopping";
+import { Checkout } from "./Checkout";
 import "./shop.css";
+import "./shopping.css";
 
-const initial = { q: "", category: "", sort: "default", page: 1, delay: 0 };
+const initial = { q: "", category: "", sort: "default", page: 1, delay: 0, saved: false };
 
-function readPage({ q, category, sort, page }: typeof initial, signal: AbortSignal) {
-  return fetchProducts(new URLSearchParams({
-    q: q.trim(), category, sort, page: String(page), pageSize: "8",
-  }), signal);
-}
-
-function SelectedProduct({ id, onDenied, onClose }: { id: string; onDenied: () => void; onClose: () => void }) {
+function SelectedProduct({ id, onDenied, categories, ...props }: {
+  id: string; onDenied: () => void; categories: { id: string; name: string }[];
+} & Pick<React.ComponentProps<typeof ProductDetail>, "actions" | "onClose" | "onBuy" | "feedback">) {
   const { data, error, retry } = useCatalog(id, fetchProduct, onDenied);
-  return <ProductDetail product={data} error={error} onClose={onClose} onRetry={retry} />;
+  return <ProductDetail product={data} error={error} onRetry={retry}
+    category={categories.find(c => c.id === data?.categoryId)?.name} {...props} />;
 }
 
-export function Shop({ onDenied }: { onDenied: () => void }) {
+export function Shop({ user, pickupAddress, onDenied }: {
+  user: Pick<AccountInfo, "id" | "fullName">; pickupAddress?: string; onDenied: () => void;
+}) {
+  const shopping = useShopping(user.id, onDenied);
+  const { saved, cart, notice, setNotice, updateCart, updateSaved } = shopping;
+  const [drawer, setDrawer] = useState(false);
+  const [checkout, setCheckout] = useState<CartLine[]>();
+  const readPage = useCallback(({ q, category, sort, page, saved }: typeof initial, signal: AbortSignal) => {
+    const params = new URLSearchParams({ q: q.trim(), category, sort, page: String(page), pageSize: "8" });
+    if (saved) params.set("saved", "1");
+    return fetchProducts(params, signal, saved ? user.id : undefined);
+  }, [user.id]);
   const [filters, setFilters] = useState(initial);
   const [selected, setSelected] = useState(() => typeof location === "undefined"
     ? null : new URLSearchParams(location.search).get("id"));
@@ -28,7 +42,35 @@ export function Shop({ onDenied }: { onDenied: () => void }) {
   const count = useRef<HTMLParagraphElement>(null);
   const categories = previous?.categories ?? [];
   const pages = data ? Math.ceil(data.total / data.pageSize) : 0;
-  const filtered = !!(filters.q || filters.category || filters.sort !== "default" || filters.page !== 1);
+  const filtered = !!(filters.saved || filters.q || filters.category || filters.sort !== "default" || filters.page !== 1);
+  const actions: Actions = {
+    saved: saved.values, saving: !!saved.busy || !saved.values, adding: !!cart.busy || !cart.values,
+    add: (productId, quantity) => void updateCart({ method: "POST", productId, quantity }),
+    async toggle(id) {
+      const result = await updateSaved(id);
+      if (result && filters.saved) {
+        if (!selected) count.current?.focus();
+        setFilters(old => ({ ...old, page: data?.products.length === 1 ? Math.max(old.page - 1, 1) : old.page }));
+      }
+    },
+  };
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(""), 2400);
+    return () => clearTimeout(timer);
+  }, [notice, setNotice]);
+  const feedback = <>
+    {notice && <p className="shop-toast" role="status">{notice}</p>}
+    {(cart.error || saved.error) && <div className="shop-feedback" role="alert">
+      {cart.error || saved.error}
+      <button onClick={() => { void updateCart(); void updateSaved(); }}>Tải lại</button>
+    </div>}
+  </>;
+
+  function openCart() {
+    setDrawer(true);
+    void updateCart();
+  }
 
   function select(id: string | null) {
     const url = new URL(location.href);
@@ -44,13 +86,29 @@ export function Shop({ onDenied }: { onDenied: () => void }) {
     setFilters({ ...filters, page, delay: 0 });
   }
 
+  if (checkout) return <Checkout items={checkout} direct={!!selected} fullName={user.fullName}
+    pickupAddress={pickupAddress} cartCount={shopping.count}
+    back={() => { setCheckout(undefined); if (!selected) openCart(); }} />;
+
   return (
-    <section className="shop">
+    <section className="shop storefront">
       <div className="shop-heading">
-        <h1>Cửa hàng<span aria-hidden="true">.</span></h1>
-        <p>Dữ liệu mẫu · Chỉ xem thử</p>
+        <div>
+          <h1>Cửa hàng<span aria-hidden="true">.</span></h1>
+          <p>Dữ liệu mẫu · Chưa nhận đơn</p>
+        </div>
         <i className="studio-trace" />
+        <div className="buy-pair">
+          <button className="buy-btn" aria-pressed={filters.saved} disabled={saved.busy}
+            onClick={() => setFilters({ ...filters, saved: !filters.saved, page: 1, delay: 0 })}>
+            <Heart /> Yêu thích ({saved.values?.length ?? "…"})
+          </button>
+          <button className="buy-btn dark" onClick={openCart} aria-haspopup="dialog">
+            <Bag /> Giỏ hàng <span>({shopping.count ?? "…"})</span>
+          </button>
+        </div>
       </div>
+      {!selected && !drawer && feedback}
       <div className="shop-controls" role="search" aria-label="Tìm và lọc sản phẩm">
         <label>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
@@ -73,9 +131,9 @@ export function Shop({ onDenied }: { onDenied: () => void }) {
       </div>
       <div className="shop-results">
         <p role="status" tabIndex={-1} ref={count}>
-          {data ? data.total + " sản phẩm" : !error && "Đang tải sản phẩm…"}
+          {data ? data.total + (filters.saved ? " sản phẩm đã lưu" : " sản phẩm") : !error && "Đang tải sản phẩm…"}
         </p>
-        <button disabled={!data && !error} onClick={retry}>
+        <button disabled={!data && !error} onClick={() => { retry(); void updateCart(); void updateSaved(); }}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 8a10 10 0 1 0-1 10M22 2v6h-6" /></svg>
           Làm mới
         </button>
@@ -83,7 +141,7 @@ export function Shop({ onDenied }: { onDenied: () => void }) {
           setFilters({ ...initial });
           search.current?.focus();
         }}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20l-8 10v8l-4-2v-6Z" /></svg>
           Bỏ lọc
         </button>
       </div>
@@ -93,11 +151,13 @@ export function Shop({ onDenied }: { onDenied: () => void }) {
           <button onClick={() => { count.current?.focus(); retry(); }}>Thử lại</button>
         </div>
       )}
-      {data && !data.products.length && <p className="shop-message">Không tìm thấy sản phẩm.</p>}
+      {data && !data.products.length && (filters.saved && saved.values?.length === 0
+        ? <EmptyShopping onBack={() => setFilters({ ...initial })} />
+        : <p className="shop-message">Không tìm thấy sản phẩm.</p>)}
       {data && (
-        <div className="shop-grid">
+        <div className={filters.saved ? "shop-grid saved-grid" : "shop-grid"}>
           {data.products.map(product => (
-            <ProductCard key={product.id} product={product}
+            <ProductCard key={product.id} product={product} actions={actions}
               category={categories.find(item => item.id === product.categoryId)?.name ?? ""}
               onOpen={button => {
                 opener.current = button;
@@ -119,7 +179,12 @@ export function Shop({ onDenied }: { onDenied: () => void }) {
           </button>
         </nav>
       )}
-      {selected && <SelectedProduct id={selected} onDenied={onDenied} onClose={() => {
+      {drawer && <CartDrawer shopping={shopping} close={() => setDrawer(false)} checkout={setCheckout} />}
+      {selected && <SelectedProduct id={selected} onDenied={onDenied} actions={actions}
+        categories={categories} feedback={feedback}
+        onBuy={(item, quantity) => setCheckout([{ ...item, quantity, available: true }])}
+        onClose={() => {
+        setNotice("");
         select(null);
         (opener.current?.isConnected ? opener.current : search.current)?.focus({ preventScroll: true });
       }} />}

@@ -13,18 +13,19 @@ const model: ProductInfo = {
   image: "/private/model.webp", altText: "Mặt trước mô hình",
 };
 const sample = { ...model, price: 125000, isSample: true, isIllustrative: true };
+const actions = { saved: [], saving: false, adding: false, toggle() {}, add() {} };
 
 function card(product: ProductInfo) {
-  return renderToStaticMarkup(createElement(ProductCard, { product, category: "Mô hình", onOpen: () => {} }));
+  return renderToStaticMarkup(createElement(ProductCard, { product, actions, category: "Mô hình", onOpen: () => {} }));
 }
 
 function detail(product: ProductInfo) {
-  return renderToStaticMarkup(createElement(ProductDetail, { product, onClose: () => {}, onRetry: () => {} }));
+  return renderToStaticMarkup(createElement(ProductDetail, { product, actions, onBuy() {}, onClose: () => {}, onRetry: () => {} }));
 }
 
 describe("Cửa hàng", () => {
   it("hiện bộ lọc và trạng thái đang tải trước khi nhận dữ liệu riêng", () => {
-    const html = renderToStaticMarkup(createElement(Shop, { onDenied: () => {} }));
+    const html = renderToStaticMarkup(createElement(Shop, { user: { id: "a", fullName: "Khách hàng" }, onDenied: () => {} }));
     expect(html).toContain("Tìm sản phẩm");
     expect(html).toContain("Danh mục");
     expect(html).toContain("Sắp xếp");
@@ -78,7 +79,10 @@ describe("Cửa hàng", () => {
       const photo = render({ ...sample, isIllustrative: false });
       expect(photo).toContain("Giá minh họa");
       expect(photo).not.toContain("Ảnh minh họa");
-      expect(quote + preview).not.toMatch(/Mua ngay|Thêm vào giỏ|<form|<a\b/i);
+    expect(quote).not.toMatch(/Mua ngay|Thêm vào giỏ|<form|<a\b/i);
+    expect(preview).toContain("Thêm vào giỏ");
+    expect(preview).toContain("yêu thích");
+    if (render === detail) expect(preview).toContain("Mua ngay");
     });
   }
 

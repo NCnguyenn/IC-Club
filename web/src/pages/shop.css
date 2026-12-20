@@ -84,7 +84,7 @@
   border-bottom: 1px solid var(--studio-line);
   --inset: clamp(.9rem, 1.28vw, 1.2rem);
 }
-.shop-card button { display: block; width: 100%; text-align: left; }
+.shop-card h2 button { display: block; width: 100%; text-align: left; }
 .shop-photo {
   position: relative;
   display: grid;

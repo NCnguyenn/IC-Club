@@ -50,6 +50,7 @@ it.each(["CUSTOMER", "SUB_ADMIN", "ADMIN"])("đọc đúng 6 hồ sơ và ảnh 
   expect(response.headers.get("cache-control")).toBe("no-store");
   const data: ClubData = await response.json();
   expect(data.address).toContain("Cần Thơ");
+  expect(data.pickupAddress).toContain("BTEC FPT Cần Thơ (Đường số 22");
   expect(data.members.map(m => m.groupCode)).toEqual([
     "MENTOR", "MENTOR", "MENTOR", "LEADERSHIP", "LEADERSHIP", "LEADERSHIP",
   ]);

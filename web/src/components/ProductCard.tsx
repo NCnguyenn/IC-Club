@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import type { Product } from "../../../shared/catalog";
+import { Bag, Favorite, type Actions } from "./ShoppingControls";
 
 export function ProductPrice({ price, isSample }: Product) {
   if (price === null) return (
@@ -16,8 +17,9 @@ export function ProductPrice({ price, isSample }: Product) {
   );
 }
 
-export function ProductCard({ product, category, onOpen }: {
+export function ProductCard({ product, category, onOpen, actions }: {
   product: Product;
+  actions: Actions;
   category: string;
   onOpen: (button: HTMLButtonElement) => void;
 }) {
@@ -38,14 +40,19 @@ export function ProductCard({ product, category, onOpen }: {
             ) : image ? "Không tải được ảnh" : "Chưa có ảnh"}
           </span>
           <span className="shop-category" id={description + "-category"}>{category}</span>
-          <span className="shop-name">
-            {name}
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15" /></svg>
-          </span>
+          <span className="shop-name">{name}</span>
         </button>
       </h2>
       <p>{product.summary}</p>
       <ProductPrice {...product} />
+      <Favorite product={product} actions={actions} />
+      {product.price === null
+        ? <button className="buy-btn" aria-haspopup="dialog" onClick={event => onOpen(event.currentTarget)}>
+          Xem chi tiết <span aria-hidden="true">↗</span>
+        </button>
+        : <button disabled={actions.adding} className="buy-btn solid" onClick={() => actions.add(product.id, 1)}>
+          <Bag add /> Thêm vào giỏ
+        </button>}
     </article>
   );
 }

@@ -1,4 +1,5 @@
 import type { AdminCatalogPage, AdminProduct, CatalogPage, ProductInfo } from "../../../shared/catalog";
+import type { CartLine } from "../../../shared/shopping";
 
 export const customersPath = "/admin/khach-hang";
 export const adminProductsPath = "/admin/san-pham";
@@ -78,7 +79,7 @@ export type Credentials =
 type ApiPath = "/api/auth" | "/api/auth-otp-send" | "/api/me" | "/api/club";
 
 type CatalogPath = "/api/products" | "/api/admin-products";
-function request(path: ApiPath | "/api/admin-products" | `/api/admin-customers?${string}` | `${CatalogPath}?${string}`,
+function request(path: ApiPath | "/api/cart" | "/api/favorites" | "/api/admin-products" | `/api/admin-customers?${string}` | `${CatalogPath}?${string}`,
   signal: AbortSignal, options?: RequestInit) {
   return fetch(path, {
     ...options,
@@ -90,16 +91,40 @@ function request(path: ApiPath | "/api/admin-products" | `/api/admin-customers?$
   });
 }
 
-async function catalog<T>(params: URLSearchParams, signal: AbortSignal, path: CatalogPath = "/api/products"): Promise<T | null> {
-  const response = await request(`${path}?${params}`, signal);
+async function catalog<T>(params: URLSearchParams, signal: AbortSignal, path: CatalogPath = "/api/products", account?: string): Promise<T | null> {
+  const response = await request(`${path}?${params}`, signal, account ? { headers: { "X-Account-Id": account } } : undefined);
   if (response.status === 401 || response.status === 403) return null;
   if (response.status === 404) throw new DOMException("Không tìm thấy sản phẩm.", "NotFoundError");
   if (!response.ok) throw new Error();
   return response.json();
 }
 
-export function fetchProducts(params: URLSearchParams, signal: AbortSignal) {
-  return catalog<CatalogPage>(params, signal);
+export function fetchProducts(params: URLSearchParams, signal: AbortSignal, account?: string) {
+  return catalog<CatalogPage>(params, signal, "/api/products", account);
+}
+
+export type CartAction =
+  | { method: "POST"; productId: string; quantity: number }
+  | { method: "PUT"; productId: string; quantity: number; expectedQuantity: number }
+  | { method: "DELETE"; productId: string; expectedQuantity: number };
+type Shopping = {
+  "/api/cart": { items: CartLine[] };
+  "/api/favorites": { ids: string[] };
+};
+
+export async function shopping<K extends keyof Shopping>(path: K, account: string, signal: AbortSignal,
+  action?: CartAction | { method: "PUT" | "DELETE"; productId: string }): Promise<Shopping[K] | null> {
+  const { method, ...body } = action ?? { method: "GET" };
+  const response = await request(path, signal, {
+    method, headers: { "X-Account-Id": account, "Content-Type": "application/json" },
+    body: action ? JSON.stringify(body) : undefined,
+  });
+  if (response.status === 401 || response.status === 403) return null;
+  if (!response.ok) {
+    if ([400, 404, 409].includes(response.status)) throw new Error((await response.json()).error);
+    throw new Error();
+  }
+  return response.json();
 }
 
 export function fetchProduct(id: string, signal: AbortSignal) {

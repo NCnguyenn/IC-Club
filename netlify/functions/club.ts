@@ -1,4 +1,4 @@
-import { asc, eq, sql } from "drizzle-orm";
+import { asc, eq, inArray, sql } from "drizzle-orm";
 import { requirePermission } from "../../server/auth/permissions";
 import { withSessionCookie } from "../../server/auth/session";
 import { createDbClient, type AppDatabase } from "../../server/db/client";
@@ -21,7 +21,8 @@ const distinctions = new Map([
 ]);
 
 export async function readClub(db: AppDatabase): Promise<ClubData> {
-  const [address] = await db.select({ value: settings.value }).from(settings).where(eq(settings.key, "club_address"));
+  const locations = await db.select({ key: settings.key, value: settings.value }).from(settings)
+    .where(inArray(settings.key, ["club_address", "pickup_address"]));
   const rows = await db.select({
     id: members.id, fullName: members.fullName, title: members.title, groupCode: members.groupCode,
     initials: members.initials, phone: members.phone, imageAlt: members.imageAlt,
@@ -48,7 +49,11 @@ export async function readClub(db: AppDatabase): Promise<ClubData> {
     member.image = images[key] ?? null;
     delete images[key];
   }
-  return { address: address?.value ?? "", members: [...people.values()], images, showcase };
+  return {
+    address: locations.find(row => row.key === "club_address")?.value ?? "",
+    pickupAddress: locations.find(row => row.key === "pickup_address")?.value,
+    members: [...people.values()], images, showcase,
+  };
 }
 
 export default async function handle(request: Request) {
