@@ -49,7 +49,8 @@ describe("Cửa hàng", () => {
     expect(html).toContain('src="/private/model.webp"');
     expect(html).toContain("Phóng to ảnh");
     expect(html).toContain("Đóng chi tiết");
-    expect(html).toContain("xem thử");
+    expect(html).toContain("Hỏi báo giá");
+    expect(html).not.toContain("chưa nhận yêu cầu báo giá");
   });
 
   it("vẫn đọc được thông tin khi chưa có ảnh, không hiện nút phóng to vô dụng", () => {
@@ -79,7 +80,8 @@ describe("Cửa hàng", () => {
       const photo = render({ ...sample, isIllustrative: false });
       expect(photo).toContain("Giá minh họa");
       expect(photo).not.toContain("Ảnh minh họa");
-    expect(quote).not.toMatch(/Mua ngay|Thêm vào giỏ|<form|<a\b/i);
+    expect(quote).not.toMatch(/Mua ngay|Thêm vào giỏ|<form/i);
+    if (render === detail) expect(quote).toContain('href="/ho-tro-ky-thuat?san-pham=' + model.id);
     expect(preview).toContain("Thêm vào giỏ");
     expect(preview).toContain("yêu thích");
     if (render === detail) expect(preview).toContain("Mua ngay");

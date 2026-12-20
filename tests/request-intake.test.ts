@@ -98,6 +98,14 @@ it("lưu hai loại phiếu NEW cho đúng phiên dù dùng email của B, hỏi
   expect(await db.select().from(schema.orders)).toEqual([]);
 });
 
+it("hỏi giá giữ nguyên tên tối đa 160 ký tự của sản phẩm trong cửa hàng", async () => {
+  const subject = "R".repeat(160);
+  const saved = await call({ ...support, subject });
+  expect(saved.status).toBe(201);
+  expect((await saved.json()).ticket.subject).toBe(subject);
+  expect((await call({ ...support, subject:subject+"a" })).status).toBe(400);
+});
+
 it("nhận 1–999 đơn vị, bốn chủ đề và liên kết HTTP hoặc HTTPS tùy chọn", async () => {
   for (const quantity of [1, 999]) {
     expect((await call({ ...custom, quantity, requestId: randomUUID(), reference: "" })).status).toBe(201);
@@ -116,6 +124,7 @@ it("loại trường thiếu, giả chủ, sai kiểu, dữ liệu trống hoặ
   for (const patch of [
     { requestId: "bad" }, { userId: b.id }, { status: "NEW" }, { type: "OTHER" }, { name: "  " }, { name: "\u200b" },
     { name: "x".repeat(101) }, { email: "x@x" }, { email: "x@y..z" }, { email: "x".repeat(251) + "@b.c" },
+    { email: "an@example.test/path" }, { email: "an@-example.test" }, { email: "a..b@example.test" },
     { subject: "\n" }, { subject: "x".repeat(121) }, { description: " " }, { description: "x".repeat(1601) },
     { description: "a\0b" }, { quantity: null }, { quantity: 0 }, { quantity: 1.5 }, { quantity: "2" },
     { quantity: 1000 }, { topic: support.topic }, { ...support, topic: "Khác" }, { ...support, topic: null },

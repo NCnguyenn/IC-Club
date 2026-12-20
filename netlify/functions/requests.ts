@@ -5,7 +5,7 @@ import { createDbClient } from "../../server/db/client";
 import { users } from "../../server/db/schema";
 import { json, readJson } from "../../server/http";
 import { createTicket, listTickets, missingTicket, readTicket } from "../../server/requests/ownership";
-import { topics, validReference, type TicketInput } from "../../shared/requests";
+import { subjectLimit, topics, validContactEmail, validReference, type TicketInput } from "../../shared/requests";
 
 export const config = { path: "/api/requests" };
 
@@ -27,8 +27,8 @@ async function parseTicket(request: Request): Promise<TicketInput | Response> {
   if (!data || typeof data !== "object" || Array.isArray(data) || Object.keys(data).length !== 9) return invalid();
   const { requestId, type, name, email, subject, description, reference, quantity, topic } = data as Record<string, unknown>;
   if (typeof requestId !== "string" || !uuid.test(requestId)
-    || !textField(name, 100) || !textField(email, 254) || !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email.trim())
-    || !textField(subject, 120) || !textField(description, 1600, true)
+    || !textField(name, 100) || !textField(email, 254) || !validContactEmail(email.trim())
+    || !textField(subject, subjectLimit(topic)) || !textField(description, 1600, true)
     || typeof reference !== "string" || !validReference(reference.trim())) return invalid();
   const content = {
     requestId: requestId.toLowerCase(), name: name.trim(), email: email.trim(), subject: subject.trim(),

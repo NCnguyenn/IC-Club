@@ -7,6 +7,9 @@ import { api, type AccountInfo, type showAccount } from "../auth/client";
 import { Account } from "../pages/Account";
 import { Home } from "../pages/Home";
 import { Shop } from "../pages/Shop";
+import { CustomRequest } from "../pages/CustomRequest";
+import { Support } from "../pages/Support";
+import { MyRequests } from "../pages/MyRequests";
 import { Footer, Header } from "./Header";
 
 type StudioProps = {
@@ -18,7 +21,8 @@ type StudioProps = {
 
 export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
   const managingShop = page === "adminProducts" || page === "adminOrders";
-  const personal = page === "customers" || managingShop || page === "account" || page === "blocked";
+  const personal = page === "customers" || managingShop || page === "account" || page === "blocked"
+    || page === "tickets" || page === "custom" || page === "support";
   const [data, setData] = useState<ClubData>();
   const [failed, setFailed] = useState(false);
   const deny = useEffectEvent(onDenied);
@@ -61,6 +65,9 @@ export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
   }, [page, ready]);
 
   function content() {
+    if (page === "custom") return <CustomRequest user={user} onDenied={onDenied} />;
+    if (page === "support") return <Support user={user} onDenied={onDenied} />;
+    if (page === "tickets") return <MyRequests user={user} onDenied={onDenied} />;
     if (page === "shop") return <Shop user={user} pickupAddress={data?.pickupAddress} onDenied={onDenied} />;
     if (page === "adminProducts") return <Products onDenied={onDenied} />;
     if (page === "adminOrders") return <Orders account={user} onDenied={onDenied} />;

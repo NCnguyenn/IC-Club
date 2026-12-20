@@ -1,5 +1,6 @@
 import type { AdminCatalogPage, AdminProduct, CatalogPage, ProductInfo } from "../../../shared/catalog";
 import type { CartLine } from "../../../shared/shopping";
+import type { Ticket, TicketInput, TicketPage } from "../../../shared/requests";
 import type { AdminOrderPage, Order, OrderIssue, OrderRequest, OrderStatus } from "../../../shared/orders";
 
 export const customersPath = "/admin/khach-hang";
@@ -8,12 +9,16 @@ export const adminOrdersPath = "/admin/don-hang";
 export function canManageShop(role: AccountInfo["role"]) {
   return role === "ADMIN" || role === "SUB_ADMIN";
 }
-const clubPages = new Map<string, "home" | "about" | "products" | "achievements" | "shop">([
+const clubPages = new Map<string, "home" | "about" | "products" | "achievements" | "shop" | "custom" | "support" | "tickets">([
+  ["/dat-lam-rieng", "custom"], ["/dat-lam-rieng.html", "custom"],
+  ["/ho-tro-ky-thuat", "support"], ["/ho-tro-ky-thuat.html", "support"],
+  ["/yeu-cau", "tickets"], ["/theo-doi-yeu-cau.html", "tickets"],
   ["/cua-hang", "shop"],
   ["/", "home"], ["/index.html", "home"], ["/ve-clb", "about"],
   ["/san-pham", "products"], ["/thanh-tich", "achievements"],
 ]);
 const titles = {
+  custom: "Đặt làm riêng", support: "Hỗ trợ kỹ thuật", tickets: "Yêu cầu của tôi",
   home: "Trang chủ", about: "Về CLB", products: "Sản phẩm", achievements: "Thành tích",
   account: "Tài khoản", blocked: "Tài khoản", customers: "Danh sách khách hàng", shop: "Cửa hàng",
   adminProducts: "Quản lý sản phẩm", adminOrders: "Quản lý đơn hàng",
@@ -21,8 +26,7 @@ const titles = {
 const allowedPages = new Set([
   ...clubPages.keys(),
   customersPath, adminProductsPath, adminOrdersPath,
-  "/tai-khoan", "/tai-khoan.html", "/yeu-cau",
-  "/theo-doi-yeu-cau.html", "/san-pham.html", "/ho-tro-ky-thuat.html", "/dat-lam-rieng.html",
+  "/tai-khoan", "/tai-khoan.html", "/san-pham.html",
 ]);
 
 export function safeDestination(target: string | null) {
@@ -83,8 +87,8 @@ export type Credentials =
 type ApiPath = "/api/auth" | "/api/auth-otp-send" | "/api/me" | "/api/club";
 
 type CatalogPath = "/api/products" | "/api/admin-products";
-type OrderPath = "/api/orders" | "/api/admin-orders";
-function request(path: ApiPath | "/api/cart" | "/api/favorites" | OrderPath | `${OrderPath}?${string}` | "/api/admin-products" | `/api/admin-customers?${string}` | `${CatalogPath}?${string}`,
+type RecordPath = "/api/orders" | "/api/admin-orders" | "/api/requests";
+function request(path: ApiPath | "/api/cart" | "/api/favorites" | RecordPath | `${RecordPath}?${string}` | "/api/admin-products" | `/api/admin-customers?${string}` | `${CatalogPath}?${string}`,
   signal: AbortSignal, options?: RequestInit) {
   return fetch(path, {
     ...options,
@@ -206,6 +210,37 @@ export async function saveProduct(body: FormData, signal: AbortSignal) {
   }
   if (!response.ok) throw new Error();
   return "saved";
+}
+
+export async function listTickets({ id, page }: { id: string; page: number }, signal: AbortSignal): Promise<TicketPage | null> {
+  const result = await request(`/api/requests?page=${page}`, signal, { headers: { "X-Account-Id": id } });
+  if (result.status === 401 || result.status === 403) return null;
+  if (!result.ok) throw new Error();
+  return result.json();
+}
+
+export async function readTicket({ id, code, key }: { id: string; code: string; key: string },
+  signal: AbortSignal): Promise<Ticket | "missing" | null> {
+  if (!/^(YC|HT)-\d{4,}$/.test(code) || !/^[\da-f-]{36}$/i.test(key)) return "missing";
+  const result = await request(`/api/requests?code=${code}`, signal, {
+    headers: { "X-Account-Id": id, "X-Tracking-Key": key },
+  });
+  if (result.status === 401 || result.status === 403) return null;
+  if (result.status === 404 || result.status === 400) return "missing";
+  if (!result.ok) throw new Error();
+  return (await result.json()).ticket;
+}
+
+export async function submitTicket(id: string, input: TicketInput, signal: AbortSignal):
+Promise<Ticket | { error: string } | null> {
+  const result = await request("/api/requests", signal, {
+    method: "POST", headers: { "Content-Type": "application/json", "X-Account-Id": id },
+    body: JSON.stringify(input),
+  });
+  if (result.status === 401 || result.status === 403) return null;
+  if ([400, 409, 413, 422, 429].includes(result.status)) return result.json();
+  if (!result.ok) throw new Error();
+  return (await result.json()).ticket;
 }
 
 export async function fetchCustomers(page: number, signal: AbortSignal, etag: string | null) {

@@ -112,8 +112,10 @@ it("từ chối đích giả mạo, thiếu challenge và lỗi dịch vụ", as
   }
 });
 
-it.each(["/admin/san-pham", "/admin/don-hang"])("giữ đích quản trị %s sau xác thực", async target => {
-  const { callback, cookie } = await begin(target);
+it.each(["/admin/san-pham", "/admin/don-hang", "/dat-lam-rieng", "/ho-tro-ky-thuat?san-pham=robot",
+  "/yeu-cau?ma=YC-0001#khoa=thu-nghiem"])("giữ đích nội bộ %s sau xác thực", async target => {
+  const { callback, cookie, body } = await begin(target);
+  expect(JSON.stringify(body)).not.toMatch(/thu-nghiem|YC-0001|san-pham|yeu-cau/);
   call.mockResolvedValueOnce(Response.json({ session: {}, user: {} }));
   finishLogin.mockResolvedValueOnce(Response.json({ success: true }, { headers: { "set-cookie": session } }));
   expectClean(await complete(callback, cookie, "neon_auth_session_verifier=valid"), target);

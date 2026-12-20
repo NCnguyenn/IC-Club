@@ -21,6 +21,7 @@ export function Header({ user, onLogout, page, hasContact = true }: HeaderProps)
   const menu = useRef<HTMLButtonElement>(null);
   const snow = useSnow();
   const content = links.some(([key]) => page === key);
+  const requests = page === "custom" || page === "support" || page === "tickets";
   const navigation = (
     <nav className="studio-nav" aria-label="Điều hướng chính">
       {links.map(([key, href, label]) => (
@@ -44,7 +45,7 @@ export function Header({ user, onLogout, page, hasContact = true }: HeaderProps)
   }, [panel]);
 
   return (
-    <header className={content ? "studio-header" : "studio-header studio-personal"}>
+    <header className={content || requests ? "studio-header" : "studio-header studio-personal"}>
       <div className="studio-bar">
         <a className="studio-brand" href="/">
           <img src="/assets/btec-ic-logo.png" alt="" width="80" height="60" />
@@ -79,6 +80,10 @@ export function Header({ user, onLogout, page, hasContact = true }: HeaderProps)
                 <span className="studio-role">{roles[user.role]}</span>
                 {content && <p className="mt-2 text-base wrap-anywhere">{user.email}</p>}
                 <a href="/tai-khoan"><PersonIcon />Tài khoản</a>
+                <a href="/yeu-cau">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v13H9l-5 4V4ZM8 9h8m-8 4h5"/></svg>
+                  Yêu cầu của tôi
+                </a>
                 {canManageShop(user.role) && <>
                   <a href={adminOrdersPath}>
                     <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -149,7 +154,11 @@ export function Footer({ data }: { data?: ClubData }) {
       )}
       <div className="studio-end">
         <div><strong>BTEC IC Club</strong><span aria-hidden="true">/</span>Cần Thơ</div>
-        <a href="#">Về đầu trang
+        <a href="#" onClick={event => {
+          event.preventDefault();
+          document.getElementById("noi-dung")?.focus({ preventScroll: true });
+          window.scrollTo(0, 0);
+        }}>Về đầu trang
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2m-8 8 8-8 8 8" /></svg>
         </a>
       </div>

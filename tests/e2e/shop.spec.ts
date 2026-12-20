@@ -128,6 +128,49 @@ for (const width of [320, 390, 768, 1366]) {
   });
 }
 
+test("Hỏi báo giá từ sản phẩm chưa có giá điền sẵn tên và chủ đề", async ({ page }) => {
+  const robot = seedProducts[0];
+  await openShop(page, "?id=" + robot.id);
+  await page.getByRole("dialog").getByRole("link", { name: "Hỏi báo giá" }).click();
+  await expect(page.getByLabel("Tiêu đề")).toHaveValue(robot.name);
+  await expect(page.getByLabel("Chủ đề")).toHaveValue("Thông tin và giá sản phẩm");
+  await expect(page.getByLabel("Email liên hệ")).toHaveValue("qa@example.test");
+  await expect(page.locator("main")).not.toContainText(/Mua ngay|Thêm vào giỏ/);
+  await page.getByLabel("Mô tả").fill("Xin hỏi giá.");
+  const sending = page.waitForRequest("**/api/requests");
+  await page.route("**/api/requests", route => route.fulfill({status: 400, json: {error:"Dữ liệu không hợp lệ."}}));
+  await page.getByRole("button", { name:"Gửi phiếu" }).click();
+  expect((await sending).postDataJSON()).toMatchObject({type:"SUPPORT", subject:robot.name, topic:"Thông tin và giá sản phẩm"});
+  await expect(page.getByRole("alert")).toContainText("Dữ liệu không hợp lệ.");
+  await expect(page.getByLabel("Mô tả")).toHaveValue("Xin hỏi giá.");
+});
+
+test("Hỏi báo giá giữ bản nháp và mã lần gửi qua mất mạng", async ({page,context})=>{
+  await openShop(page, "?id=" + seedProducts[0].id);
+  await page.getByRole("dialog").getByRole("link", { name: "Hỏi báo giá" }).click();
+  const description=page.getByLabel("Mô tả");
+  await description.fill("Cần hỏi giá robot");
+  const ids:string[]=[];
+  await page.route("**/api/requests", route=>{
+    const input=route.request().postDataJSON();
+    ids.push(input.requestId);
+    return ids.length===1 ? route.abort() : route.fulfill({json:{ticket:{
+      ...input,code:"HT-0003",createdAt:"2026-12-20T08:26:00Z",status:"NEW",key:"abc",
+    }}});
+  });
+  await page.getByRole("button",{name:"Gửi phiếu"}).click();
+  const retry=page.getByRole("button",{name:"Thử gửi lại"});
+  await expect(retry).toBeVisible();
+  await context.setOffline(true);
+  await expect.poll(()=>page.evaluate(()=>navigator.onLine)).toBe(false);
+  await expect(description).toHaveValue("Cần hỏi giá robot");
+  await context.setOffline(false);
+  await retry.click();
+  await expect(page.getByText("HT-0003")).toBeVisible();
+  expect(ids).toHaveLength(2);
+  expect(ids[0]).toBe(ids[1]);
+});
+
 test("Liên kết chi tiết, sản phẩm ẩn, mất mạng và thử lại", async ({ page }) => {
   await openShop(page, "?id=esp32");
   await expect(page.getByRole("dialog")).toContainText(esp);

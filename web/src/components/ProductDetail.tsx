@@ -102,10 +102,12 @@ export function ProductDetail({ product, error, onClose, onRetry, actions, onBuy
               </div>
               <p>{product.summary}</p>
               <p>{product.details}</p>
-              <ProductPrice {...product} />
               {product.price === null
-                ? <p className="shop-preview">Chỉ xem thử. Cửa hàng chưa nhận yêu cầu báo giá.</p>
+                ? <a className="buy-btn solid mt-5" href={"/ho-tro-ky-thuat?san-pham=" + encodeURIComponent(product.id)}>
+                  Hỏi báo giá <span aria-hidden="true">→</span>
+                </a>
                 : <>
+                  <ProductPrice {...product} />
                   <div className="buy-row line">Số lượng
                     <Quantity name={product.name} value={quantity} change={setQuantity} />
                   </div>

@@ -3,6 +3,7 @@ import { showcase } from "../../server/showcase";
 
 const local = "http://localhost:5173";
 const destination = "/theo-doi-yeu-cau.html?nguon=a#ma=abc";
+const account = "/tai-khoan?nguon=a#ma=abc";
 const profile = { id: "a", fullName: "Khách thử A", role: "CUSTOMER", email: "a@example.test", emailVerified: true };
 
 test("Vite chuyển đúng API cục bộ, Guest không nhận HTML hoặc dữ liệu riêng", async ({ request }) => {
@@ -57,14 +58,14 @@ test("giữ liên kết nội bộ, đăng xuất hai tab và chặn dữ liệu
       ? route.fulfill({ json: { user: profile, expiresAt: new Date(Date.now() + 3600000).toISOString() } })
       : route.fulfill({ status: 401, json: {} });
   });
-  await page.goto(local + destination);
+  await page.goto(local + account);
   await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Đến nội dung chính" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toBeFocused();
   await submitLogin(page);
-  await expect(page).toHaveURL(local + destination);
+  await expect(page).toHaveURL(local + account);
   await expect(page.getByText(profile.fullName)).toBeVisible();
   await expect(page.locator("body")).not.toContainText(/Tư cách|Thành viên|MSSV|Chuyên ngành/);
   await expect(page.getByText("Yêu cầu của tôi")).toBeVisible();
@@ -166,7 +167,7 @@ for (const trigger of ["pageshow", "reload"]) {
       json: { user: profile, expiresAt: new Date(Date.now() + 60000).toISOString() },
     }));
     for (const tab of [page, other]) {
-      await tab.goto(local + destination);
+      await tab.goto(local + account);
       await expect(tab.getByText(profile.email)).toBeVisible();
     }
     const pending: Route[] = [];
@@ -196,7 +197,7 @@ test("hết phiên tự xóa hồ sơ và giữ đích khi đăng nhập lại",
     expired = true;
     return route.fulfill({ json: { user: profile, expiresAt: new Date(Date.now() + 1200).toISOString() } });
   });
-  await page.goto(local + destination);
+  await page.goto(local + account);
   await expect(page.getByText(profile.email)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
   await expect(page.getByText(profile.email)).toHaveCount(0);

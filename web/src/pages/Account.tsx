@@ -74,7 +74,7 @@ export function Account({ user, blocked, onLogout }: { user: AccountInfo; blocke
               </svg>
               <Inbox />
             </div>
-            <p>Bạn chưa có yêu cầu nào.</p>
+            <a className="font-bold underline underline-offset-4" href="/yeu-cau">Xem danh sách và tạo phiếu →</a>
           </div>
         </section>
         {canManageShop(user.role) && <>
