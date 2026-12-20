@@ -97,6 +97,37 @@ test("Yêu thích riêng, lọc và bỏ lưu cả hàng cần báo giá", async
   expect(state.mismatch).toBe(false);
 });
 
+test("Giỏ máy tính nằm dưới thanh điều hướng và đóng khi bấm vùng nền phía trên", async ({ page, context }) => {
+  await setup(context);
+  await page.setViewportSize({ width: 1366, height: 844 });
+  await page.goto("/cua-hang");
+  await cart(page, 0).click();
+  const drawer = page.getByRole("dialog");
+  await expect(drawer).toContainText("Giỏ hàng đang trống");
+  const header = await page.locator(".studio-header").boundingBox();
+  const panel = await drawer.boundingBox();
+  expect(panel!.y).toBeCloseTo(header!.y + header!.height, 0);
+  expect(panel!.height + panel!.y).toBeCloseTo(844, 0);
+  await page.mouse.click(1250, 30);
+  await expect(drawer).toBeHidden();
+  await expect(cart(page, 0)).toBeFocused();
+});
+
+test("Yêu thích trống trên điện thoại chỉ hiện hướng dẫn và nút quay về rộng bằng khung", async ({ page, context }) => {
+  await setup(context);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/cua-hang");
+  await page.getByRole("button", { name: "Yêu thích (0)" }).click();
+  const back = page.getByRole("button", { name: "Xem tất cả sản phẩm" });
+  await expect(back).toBeVisible();
+  await expect(page.getByRole("search")).toBeHidden();
+  await expect(page.getByRole("button", { name: "Bỏ lọc" })).toBeHidden();
+  expect((await back.boundingBox())!.width).toBeCloseTo((await page.locator(".storefront").boundingBox())!.width, 0);
+  await back.click();
+  await expect(page.getByRole("search")).toBeVisible();
+  await checkWidth(page);
+});
+
 for (const width of [320, 390, 768, 1366]) {
   test("Giỏ hàng, nhận tại CLB, giao tận nơi và Mua ngay ở " + width + " px", async ({ page, context }) => {
     const state = await setup(context);

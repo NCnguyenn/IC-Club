@@ -20,7 +20,9 @@ export function CartDrawer({ shopping, close, checkout }: {
   return <dialog ref={dialog} aria-label="Giỏ hàng" className="shop-dialog cart-drawer"
     onCancel={event => { event.preventDefault(); close(); }}
     onClick={event => {
-      if (event.target === dialog.current && event.clientX < dialog.current.getBoundingClientRect().left) close();
+      if (event.target !== event.currentTarget) return;
+      const panel = event.currentTarget.getBoundingClientRect();
+      if (event.clientX < panel.left || event.clientY < panel.top) close();
     }}>
     <header className="shop-heading">
       <div className="buy-row">
