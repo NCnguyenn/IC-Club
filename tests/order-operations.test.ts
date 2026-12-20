@@ -60,7 +60,7 @@ beforeAll(async () => {
 });
 afterAll(async () => { await client.close(); });
 beforeEach(async () => {
-  await client.exec("TRUNCATE orders, order_items");
+  await client.exec("TRUNCATE orders, order_items, notifications");
   await db.update(schema.users).set({ orderWindowStart: null, orderAttempts: 0 });
   await db.update(schema.products).set({ name: "Bo mạch", price: 160000, isVisible: true });
   await db.update(schema.users).set({ roleCode: deputy.role, authVersion: 0, emailVerified: true })
@@ -107,9 +107,9 @@ it("trả 5 đơn mới nhất, chỉ đủ thông tin danh sách và lùi về 
   const rows = [saved, ...extra.reverse()].map(({ code, name, method, createdAt, status, total }) => ({
     code, name, method, createdAt: new Date(createdAt).toISOString(), status, total,
   }));
-  expect(await first.json()).toEqual({ orders: rows.slice(0, 5), page: 1, pageSize: 5, total: 7 });
+  expect(await first.json()).toEqual({ orders: rows.slice(0, 5), page: 1, pageSize: 5, total: 7, cursor: 1 });
   const last = await call(admin, "POST", { ...filters, page: 99 });
-  expect(await last.json()).toEqual({ orders: rows.slice(5), page: 2, pageSize: 5, total: 7 });
+  expect(await last.json()).toEqual({ orders: rows.slice(5), page: 2, pageSize: 5, total: 7, cursor: 1 });
 });
 
 it("tìm theo mã, tên, điện thoại, địa chỉ kết hợp trạng thái và xử lý khi hết kết quả", async () => {
@@ -130,10 +130,10 @@ it("tìm theo mã, tên, điện thoại, địa chỉ kết hợp trạng thái
   expect(await search("", "PENDING")).toMatchObject({ orders: [{ code: saved.code }], total: 1 });
   expect(await search(saved.note)).toMatchObject({ total: 0 });
   for (const q of ["%", "_", "' OR 1=1 --", "Đặng"]) {
-    expect(await search(q, "CONFIRMED")).toEqual({ orders: [], page: 1, pageSize: 5, total: 0 });
+    expect(await search(q, "CONFIRMED")).toEqual({ orders: [], page: 1, pageSize: 5, total: 0, cursor: 1 });
   }
   await client.exec("TRUNCATE orders, order_items");
-  expect(await search("")).toEqual({ orders: [], page: 1, pageSize: 5, total: 0 });
+  expect(await search("")).toEqual({ orders: [], page: 1, pageSize: 5, total: 0, cursor: 1 });
 });
 
 it("đọc lại quyền đúng một lần nếu khóa người trực xung đột với giao dịch thu hồi quyền", async () => {
@@ -210,6 +210,9 @@ it("Phó Admin xác nhận, Admin hoàn thành theo giá chốt, chủ đơn đ�
   }
   expect(await (await call(customer, "POST", purchase, "orders")).json()).toEqual(final);
   expect(await db.select().from(schema.orders)).toHaveLength(1);
+  expect(await db.select().from(schema.notifications).orderBy(schema.notifications.id)).toMatchObject([
+    { id: 1, code, kind: "order" }, { id: 2, code, kind: "order-status" }, { id: 3, code, kind: "order-status" },
+  ]);
 });
 
 it.each(["PENDING", "CONFIRMED"])("hủy từ %s vẫn mở lại được toàn bộ đơn và dòng hàng", async expectedStatus => {
@@ -232,7 +235,25 @@ it("hai người trực cập nhật từ cùng phiên bản chỉ ghi một l�
   const accepted = await winner.json();
   expect(await loser.json()).toEqual({ error: expect.any(String) });
   expect((await call(admin, "PATCH", change)).status).toBe(409);
+  expect(await db.select().from(schema.notifications).orderBy(schema.notifications.id)).toMatchObject([
+    { id: 1, kind: "order" }, { id: 2, kind: "order-status" },
+  ]);
   expect(await (await call(admin, "GET", undefined, "admin-orders?code=" + saved.code)).json()).toEqual(accepted);
+});
+
+it("không đổi trạng thái đơn nếu không thể ghi mốc, thử lại không bỏ số", async () => {
+  const change = { code: saved.code, expectedStatus: "PENDING", status: "CONFIRMED" };
+  await client.exec("ALTER TABLE notifications ADD CONSTRAINT test_failure CHECK (kind = 'order')");
+  try {
+    expect((await call(admin, "PATCH", change)).status).toBe(503);
+    expect(await db.select().from(schema.orders)).toMatchObject([{ status: "PENDING" }]);
+  } finally {
+    await client.exec("ALTER TABLE notifications DROP CONSTRAINT test_failure");
+  }
+  expect((await call(admin, "PATCH", change)).status).toBe(200);
+  expect(await db.select().from(schema.notifications).orderBy(schema.notifications.id)).toMatchObject([
+    { id: 1, kind: "order" }, { id: 2, kind: "order-status" },
+  ]);
 });
 
 it("không bỏ bước, lùi lại hoặc thay đổi trạng thái kết thúc", async () => {

@@ -12,6 +12,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { changeKinds } from "../../shared/changes";
 import { orderStatuses } from "../../shared/orders";
 import { ticketStatuses, topics } from "../../shared/requests";
 
@@ -313,6 +314,26 @@ export const messages = pgTable(
     index("messages_ticket_id_idx").on(table.ticketId, table.id),
     check("messages_staff_check", sql`NOT ${table.staff} OR ${table.roleCode} IN ('ADMIN', 'SUB_ADMIN')`),
     check("messages_body_check", sql`length(${table.body}) BETWEEN 1 AND 1600 AND ${table.body} ~ '[^[:space:]]'`),
+  ],
+);
+
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey(),
+    audience: text("audience").notNull().default("admin.refresh"),
+    kind: text("kind", { enum: changeKinds }).notNull(),
+    code: text("code").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    check("notifications_id_check", sql`${table.id} BETWEEN 1 AND 9007199254740991`),
+    check("notifications_audience_check", sql`${table.audience} = 'admin.refresh'`),
+    check("notifications_code_check", sql`(
+      ${table.kind} IN ('order', 'order-status') AND ${table.code} ~ '^DH-[0-9]{4,10}$'
+    ) OR (
+      ${table.kind} IN ('ticket', 'ticket-status', 'message', 'reply', 'delete') AND ${table.code} ~ '^(YC|HT)-[0-9]{4,10}$'
+    )`),
   ],
 );
 

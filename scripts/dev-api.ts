@@ -7,7 +7,7 @@ import { normalizePath, type Plugin } from "vite";
 const allowedPaths = new Set([
   "/auth", "/auth-otp-send", "/auth-google", "/auth-google/callback",
   "/me", "/health", "/admin-customers", "/admin-roles", "/club", "/products", "/admin-products",
-  "/cart", "/favorites", "/orders", "/admin-orders", "/requests", "/messages", "/admin-requests",
+  "/cart", "/favorites", "/orders", "/admin-orders", "/requests", "/messages", "/admin-requests", "/admin-changes",
 ]);
 
 export function devApi(): Plugin {

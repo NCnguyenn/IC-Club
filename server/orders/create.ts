@@ -4,6 +4,7 @@ import type { Order, OrderChange, OrderRequest } from "../../shared/orders";
 import { requireAccount } from "../auth/permissions";
 import { sameOrigin, withSessionCookie } from "../auth/session";
 import { slug, visible } from "../catalog/read";
+import { recordChange } from "../changes";
 import { createDbClient, type AppDatabase } from "../db/client";
 import { cartItems, categories, orderItems, orders, products, settings, users } from "../db/schema";
 import { json, readJson } from "../http";
@@ -130,6 +131,7 @@ async function createOrder(tx: AppDatabase, userId: string, request: OrderReques
   }).returning();
   await tx.insert(orderItems).values(lines.map((line, position) => ({ ...line, orderId: order.id, position })));
   if (source === "cart") await tx.delete(cartItems).where(purchased);
+  await recordChange(tx, "order", order.code);
   return receipt(tx, order, 201);
 }
 

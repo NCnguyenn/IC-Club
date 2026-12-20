@@ -23,6 +23,7 @@ export type Order = Pick<OrderRequest, "name" | "phone" | "method" | "address" |
 
 export type AdminOrderPage = {
   orders: Pick<Order, "code" | "createdAt" | "name" | "method" | "total" | "status">[];
+  cursor: number;
   page: number;
   pageSize: number;
   total: number;

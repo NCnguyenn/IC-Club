@@ -30,6 +30,7 @@ const expectedTables = [
   "order_items",
   "requests",
   "messages",
+  "notifications",
 ];
 
 async function createMigratedTestDb() {
@@ -110,7 +111,7 @@ describe("Phase 2 — Danh sách ảnh mẫu và ánh xạ khóa", () => {
 });
 
 describe("Phase 2 — Migration Drizzle và nạp mẫu lặp an toàn trên PostgreSQL rỗng", () => {
-  it("tạo đủ 14 bảng trong schema public từ database rỗng và không có tài khoản demo", async () => {
+  it("tạo đủ 15 bảng trong schema public từ database rỗng và không có tài khoản demo", async () => {
     expect(existsSync(join(migrationsDir, "meta", "_journal.json"))).toBe(true);
     const sqlFiles = readdirSync(migrationsDir).filter((file) => file.endsWith(".sql"));
     expect(sqlFiles.length).toBeGreaterThanOrEqual(1);
@@ -268,7 +269,7 @@ describe("Phase 2 — Migration Drizzle và nạp mẫu lặp an toàn trên Pos
   });
 });
 
-it("0007 bảo toàn phiếu 0006, kể cả khóa, thời điểm tạo và phiếu đã xóa", async () => {
+it("0007–0008 giữ nguyên phiếu, tin nhắn và không phát thông báo cho dữ liệu cũ", async () => {
   const client = new PGlite();
   try {
     const migrations = readMigrationFiles({ migrationsFolder: migrationsDir });
@@ -294,6 +295,23 @@ it("0007 bảo toàn phiếu 0006, kể cả khóa, thời điểm tạo và phi
     })));
     await expect(client.query("UPDATE requests SET status = 'OTHER'")).rejects.toMatchObject({ code: "23514" });
     await expect(client.query("UPDATE requests SET version = 0")).rejects.toMatchObject({ code: "23514" });
+    await client.exec(`
+      INSERT INTO messages (ticket_id, author_id, role_code, staff, request_id, body)
+      SELECT id, user_id, 'CUSTOMER', false, gen_random_uuid(), 'Hỏi thêm' FROM requests WHERE deleted_at IS NULL;
+    `);
+    const tickets = await client.query(query);
+    const messages = await client.query("SELECT * FROM messages");
+    expect(migrations[8]).toBeDefined();
+    await client.exec(migrations[8].sql.join("\n"));
+    expect((await client.query(query)).rows).toEqual(tickets.rows);
+    expect((await client.query("SELECT * FROM messages")).rows).toEqual(messages.rows);
+    expect((await client.query("SELECT * FROM notifications")).rows).toEqual([]);
+    const indexes = await client.query<{ indexdef: string }>("SELECT indexdef FROM pg_indexes WHERE tablename = 'notifications'");
+    expect(indexes.rows.some(row => row.indexdef.includes("btree (id)"))).toBe(true);
+    for (const values of ["(1, 'order', 'tên khách')", "(1, 'other', 'HT-0001')", "(1, 'reply', 'DH-0001')"]) {
+      await expect(client.query(`INSERT INTO notifications (id, kind, code) VALUES ${values}`))
+        .rejects.toMatchObject({ code: "23514" });
+    }
   } finally {
     await client.close();
   }

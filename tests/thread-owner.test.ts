@@ -85,7 +85,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   closeDb.mockReset();
   logQuery.mockReset();
-  await client.exec("TRUNCATE messages, requests, orders, users RESTART IDENTITY CASCADE");
+  await client.exec("TRUNCATE messages, requests, orders, users, notifications RESTART IDENTITY CASCADE");
   await db.insert(schema.users).values(people);
 });
 afterAll(async () => {
@@ -128,6 +128,7 @@ describe.each([custom, support])("Chủ phiếu $type", input => {
 
   it("ghi vai trò từ phiên, tự chuyển trạng thái khi CLB trả lời và mở lại khi chủ nhắn tiếp", async () => {
     const ticket = await create(input);
+    expect((await call(a, "requests", "POST", input)).status).toBe(200);
     const { code } = ticket;
     const msg = post("  Đã nhận\r\n\tCảm ơn  ");
     const result = await thread(a, ticket, false, msg);
@@ -143,6 +144,7 @@ describe.each([custom, support])("Chủ phiếu $type", input => {
     expect((await (await call(a, "requests")).json()).tickets[0].status).toBe("IN_PROGRESS");
     const done = await change(deputy, code, 3, "COMPLETED");
     expect((await done.json()).ticket).toMatchObject({ status: "COMPLETED", version: 4 });
+    expect((await change(deputy, code, 4, "COMPLETED")).status).toBe(200);
     const retry = await thread(a, ticket, false, msg);
     expect(retry.status).toBe(200);
     expect((await retry.json()).ticket).toMatchObject({ status: "COMPLETED", version: 4 });
@@ -154,6 +156,9 @@ describe.each([custom, support])("Chủ phiếu $type", input => {
     expect(rows.map(row => [row.authorId, row.roleCode, row.staff])).toEqual([
       [a.id, "CUSTOMER", false], [deputy.id, "SUB_ADMIN", true], [a.id, "CUSTOMER", false], [admin.id, "ADMIN", true],
     ]);
+    const events = await db.select().from(schema.notifications).orderBy(schema.notifications.id);
+    expect(events).toMatchObject(["ticket", "message", "reply", "ticket-status", "message", "reply"]
+      .map((kind, i) => ({ id: i + 1, code, kind })));
   });
 
   it("chặn Phó Admin mất quyền, cả lúc xác thực xong nhưng chưa ghi", async () => {
@@ -202,6 +207,9 @@ describe.each([custom, support])("Chủ phiếu $type", input => {
     await denied(await change(deputy, code, 3, "IN_PROGRESS"), 404);
     expect(await db.select().from(schema.requests)).toMatchObject([{ code, version: 4, deletedAt: expect.any(Date) }]);
     expect(await db.select().from(schema.messages)).toHaveLength(1);
+    const events = await db.select().from(schema.notifications).orderBy(schema.notifications.id);
+    expect(events).toMatchObject(["ticket", "message", "ticket-status", "delete"]
+      .map((kind, i) => ({ id: i + 1, code, kind })));
   });
 });
 
@@ -263,7 +271,7 @@ it("hai vai trò quản trị lọc loại, trạng thái và xem tóm tắt m�
     expect(all).toMatchObject({ tickets: [summary, { code: second.code }], total: 2 });
     for (const query of ["type=CUSTOM", "status=COMPLETED", "type=CUSTOM&status=COMPLETED"]) {
       const result = await call(actor, "admin-requests?page=2&" + query);
-      expect(await result.json()).toEqual({ tickets: [summary], page: 1, pageSize: 10, total: 1 });
+      expect(await result.json()).toEqual({ tickets: [summary], page: 1, pageSize: 10, total: 1, cursor: 3 });
     }
     const empty = await call(actor, "admin-requests?type=SUPPORT&status=COMPLETED");
     expect(await empty.json()).toMatchObject({ tickets: [], total: 0 });
@@ -343,6 +351,7 @@ it("không ghi tin hoặc gia hạn cookie nếu phiên hết hạn khi đợi k
     expect(result.headers.has("set-cookie")).toBe(false);
     expect(await db.select().from(schema.messages)).toEqual([]);
     expect(await db.select().from(schema.requests)).toMatchObject([{ status: "NEW", version: 1 }]);
+    expect(await db.select().from(schema.notifications)).toMatchObject([{ id: 1, kind: "ticket" }]);
   } finally {
     clock.mockRestore();
   }

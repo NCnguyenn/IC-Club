@@ -1,5 +1,6 @@
 import { and, count, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import type { AdminTicketPage, Ticket, TicketInput, TicketPage } from "../../shared/requests";
+import { currentCursor, recordChange } from "../changes";
 import type { AppDatabase } from "../db/client";
 import { requests } from "../db/schema";
 import { json } from "../http";
@@ -30,6 +31,7 @@ export async function createTicket(tx: AppDatabase, userId: string, input: Ticke
     .where(and(owner, gt(requests.createdAt, sql`statement_timestamp() - interval '60 seconds'`)));
   if (recent >= 5) return json({ error: "Đã gửi 5 yêu cầu trong một phút. Vui lòng thử lại sau." }, 429);
   const [saved] = await tx.insert(requests).values({ ...input, userId }).returning();
+  await recordChange(tx, "ticket", saved.code);
   return ticketResponse(saved, 201);
 }
 
@@ -69,6 +71,7 @@ export async function listTickets(tx: AppDatabase, userId: string, page: number)
 export type Filters = { type: Ticket["type"] | null; status: Ticket["status"] | null; page: number };
 
 export async function listAdminTickets(tx: AppDatabase, { type, status, page }: Filters): Promise<AdminTicketPage> {
+  const cursor = await currentCursor(tx);
   const where = and(visibleTo("admin"), type ? eq(requests.type, type) : undefined, status ? eq(requests.status, status) : undefined);
   const [{ total }] = await tx.select({ total: count() }).from(requests).where(where);
   const pageSize = 10;
@@ -77,5 +80,5 @@ export async function listAdminTickets(tx: AppDatabase, { type, status, page }: 
     code: requests.code, type: requests.type, subject: requests.subject, status: requests.status, updatedAt: requests.updatedAt,
   }).from(requests).where(where).orderBy(desc(requests.updatedAt), desc(requests.id))
     .limit(pageSize).offset((page - 1) * pageSize);
-  return { tickets: rows.map(row => ({ ...row, updatedAt: row.updatedAt.toISOString() })), page, pageSize, total };
+  return { tickets: rows.map(row => ({ ...row, updatedAt: row.updatedAt.toISOString() })), page, pageSize, total, cursor };
 }

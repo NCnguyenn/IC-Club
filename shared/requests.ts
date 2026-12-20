@@ -50,6 +50,7 @@ export type ThreadData = { ticket: ThreadTicket; messages: ThreadMessage[]; hasO
 
 export type AdminTicketPage = {
   tickets: Pick<ThreadTicket, "code" | "type" | "subject" | "updatedAt" | "status">[];
+  cursor: number;
   page: number;
   pageSize: number;
   total: number;

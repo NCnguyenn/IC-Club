@@ -1,5 +1,6 @@
 import { and, count, desc, eq, gt, lt, sql } from "drizzle-orm";
 import type { ThreadData, TicketStatus } from "../../shared/requests";
+import { recordChange } from "../changes";
 import type { AppDatabase } from "../db/client";
 import { messages, requests } from "../db/schema";
 import { json } from "../http";
@@ -53,6 +54,7 @@ export async function thread(tx: AppDatabase, actor: Actor, { code, scope, befor
   await tx.insert(messages).values({ ...message, ticketId: row.id, authorId: actor.id, roleCode: actor.role, staff });
   const open = staff ? row.status === "NEW" : row.status === "COMPLETED";
   const updated = await updateTicket(tx, row, open ? "IN_PROGRESS" : row.status);
+  await recordChange(tx, staff ? "reply" : "message", updated.code);
   return history(tx, updated, undefined, 201);
 }
 
@@ -64,5 +66,6 @@ export async function changeTicket(tx: AppDatabase, { code, version, status }: T
   if (row.version !== version) return json({ error: "Phiếu đã thay đổi. Vui lòng tải lại trước khi tiếp tục." }, 409);
   if (status === row.status) return history(tx, row);
   const updated = await updateTicket(tx, row, status);
+  await recordChange(tx, status === "DELETE" ? "delete" : "ticket-status", updated.code);
   return status === "DELETE" ? json({ ok: true }) : history(tx, updated);
 }

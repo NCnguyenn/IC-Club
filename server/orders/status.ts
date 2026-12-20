@@ -1,6 +1,7 @@
 import { and, count, desc, eq, or, sql } from "drizzle-orm";
 import { orderStatuses, type AdminOrderPage, type OrderStatus } from "../../shared/orders";
 import { searchText } from "../catalog/read";
+import { currentCursor, recordChange } from "../changes";
 import type { AppDatabase } from "../db/client";
 import { orders } from "../db/schema";
 import { json, readJson } from "../http";
@@ -35,6 +36,7 @@ export async function parseOperation(request: Request): Promise<Filters | Change
 }
 
 export async function listOrders(tx: AppDatabase, { q, status, page }: Filters): Promise<AdminOrderPage> {
+  const cursor = await currentCursor(tx);
   const phone = q.replace(/[\s.()-]/g, "");
   const fields = sql`concat_ws(' ', ${orders.code}, ${orders.name}, ${orders.phone}, ${orders.address})`;
   const search = phone !== q && /^\+?\d{1,15}$/.test(phone)
@@ -48,14 +50,17 @@ export async function listOrders(tx: AppDatabase, { q, status, page }: Filters):
     code: orders.code, createdAt: orders.createdAt, name: orders.name,
     method: orders.method, total: orders.total, status: orders.status,
   }).from(orders).where(where).orderBy(desc(orders.createdAt), desc(orders.id)).limit(pageSize).offset((page - 1) * pageSize);
-  return { orders: rows.map(row => ({ ...row, createdAt: row.createdAt.toISOString() })), page, pageSize, total };
+  return { orders: rows.map(row => ({ ...row, createdAt: row.createdAt.toISOString() })), page, pageSize, total, cursor };
 }
 
 export async function changeStatus(tx: AppDatabase, { code, expectedStatus, status }: Change) {
   // Các bước P0 chỉ đi tới, nên trạng thái đã đọc cũng là phiên bản của đơn.
   const [row] = await tx.update(orders).set({ status })
     .where(and(eq(orders.code, code), eq(orders.status, expectedStatus))).returning();
-  if (row) return row;
+  if (row) {
+    await recordChange(tx, "order-status", row.code);
+    return row;
+  }
   const [found] = await tx.select({ id: orders.id }).from(orders).where(eq(orders.code, code));
   return found ? json({ error: "Đơn đã được cập nhật. Vui lòng tải lại trước khi tiếp tục." }, 409) : undefined;
 }
