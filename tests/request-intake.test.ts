@@ -117,6 +117,14 @@ it("nhận 1–999 đơn vị, bốn chủ đề và liên kết HTTP hoặc HTT
   }
 });
 
+it("giữ thụt dòng khi dán mã vào mô tả hỗ trợ, không nhận tab trong tiêu đề", async () => {
+  const description = "void setup() {\n\tpinMode(2, OUTPUT);\n}";
+  expect((await call({ ...support, subject: "Code\tLED" })).status).toBe(400);
+  const response = await call({ ...support, description });
+  expect(response.status).toBe(201);
+  expect((await response.json()).ticket.description).toBe(description);
+});
+
 it("loại trường thiếu, giả chủ, sai kiểu, dữ liệu trống hoặc quá dài và liên kết không an toàn", async () => {
   for (const field of Object.keys(custom)) {
     expect((await call({ ...custom, [field]: undefined })).status).toBe(400);

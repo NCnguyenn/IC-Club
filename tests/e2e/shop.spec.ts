@@ -171,6 +171,50 @@ test("Hỏi báo giá giữ bản nháp và mã lần gửi qua mất mạng", a
   expect(ids[0]).toBe(ids[1]);
 });
 
+test("Có giá mới khi đổi tab vẫn giữ phiếu báo giá và mã thử lại", async ({page})=>{
+  const robot = seedProducts[0];
+  await openShop(page,"?id="+robot.id);
+  await page.getByRole("dialog").getByRole("link",{name:"Hỏi báo giá"}).click();
+  const description = page.getByLabel("Mô tả");
+  await description.fill("Cần thông tin và giá");
+  const ids:string[]=[];
+  await page.route("**/api/requests", route=>{
+    const input=route.request().postDataJSON();
+    ids.push(input.requestId);
+    return ids.length===1 ? route.abort() : route.fulfill({json:{ticket:{
+      ...input,code:"HT-0005",createdAt:"2026-12-20T08:26:00Z",status:"NEW",key:"abc",
+    }}});
+  });
+  await page.getByRole("button",{name:"Gửi phiếu"}).click();
+  const retry=page.getByRole("button",{name:"Thử gửi lại"});
+  await expect(retry).toBeVisible();
+  const hide = (value:boolean)=> page.evaluate(hidden=>{
+    Object.defineProperty(document,"hidden",{value:hidden,configurable:true});
+    document.dispatchEvent(new Event("visibilitychange"));
+  },value);
+  await hide(true);
+  await expect(retry).not.toBeVisible();
+  await page.route("**/api/products?*",route=>route.fulfill({json:{...robot,price:123000}}));
+  await hide(false);
+  await expect(page.locator("main")).toContainText("Sản phẩm đã có giá");
+  await expect(description).toHaveValue("Cần thông tin và giá");
+  await retry.click();
+  await expect(page.getByText("HT-0005")).toBeVisible();
+  expect(ids).toHaveLength(2);
+  expect(ids[0]).toBe(ids[1]);
+  await hide(true);
+  await hide(false);
+  await expect(page.getByText("HT-0005")).toBeVisible();
+  await page.reload();
+  await expect(page.locator("main")).toContainText("Sản phẩm đã có giá");
+  await expect(description).toHaveCount(0);
+  await hide(true);
+  await page.route("**/api/products?*",route=>route.fulfill({json:{...robot,price:null}}));
+  await hide(false);
+  await expect(page.getByLabel("Tiêu đề")).toHaveValue(robot.name);
+  await expect(page.getByLabel("Chủ đề")).toHaveValue("Thông tin và giá sản phẩm");
+});
+
 test("Liên kết chi tiết, sản phẩm ẩn, mất mạng và thử lại", async ({ page }) => {
   await openShop(page, "?id=esp32");
   await expect(page.getByRole("dialog")).toContainText(esp);

@@ -13,7 +13,7 @@ const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 
 function textField(value: unknown, max: number, multiline = false): value is string {
   return typeof value === "string" && value.length <= max && !!value.replace(/\p{Cf}/gu, "").trim()
-    && !/[\p{Cc}\p{Cs}]/u.test(multiline ? value.replace(/\r?\n/g, "") : value);
+    && !/[\p{Cc}\p{Cs}]/u.test(multiline ? value.replace(/\r?\n|\t/g, "") : value);
 }
 
 async function parseTicket(request: Request): Promise<TicketInput | Response> {

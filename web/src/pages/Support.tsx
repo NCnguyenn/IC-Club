@@ -43,14 +43,25 @@ function ProductSummary({ product }: {product:ProductInfo}) {
     <div>
       <small>Sản phẩm CLB</small>
       <h2>{product.name}</h2>
-      <p>Gửi phiếu để hỏi giá và thông tin sản phẩm.</p>
+      {product.price === null ? <p>Gửi phiếu để hỏi giá và thông tin sản phẩm.</p>
+        : <p role="status">Sản phẩm đã có giá trong cửa hàng. Bạn vẫn có thể gửi câu hỏi.</p>}
     </div>
   </section>;
 }
 
 function SupportForm({ product, ...props }: TicketProps & {product?:ProductInfo}) {
-  const inquiry = product && productInquiry(product);
+  const [inquiry, setInquiry] = useState(() => product && productInquiry(product));
   const [topic, setTopic] = useState(inquiry?.topic ?? topics[0]);
+  // Chỉ khởi tạo lúc sản phẩm cần báo giá. Lần đổi giá sau không được gỡ bản nháp.
+  if (product && !inquiry) {
+    const available = productInquiry(product);
+    if (!available) return <div className="requests rq-message">
+      <p role="alert">Sản phẩm đã có giá. Vui lòng xem lại trong cửa hàng.</p>
+      <a href={"/cua-hang?id="+encodeURIComponent(product.id)}>← Về cửa hàng</a>
+    </div>;
+    setInquiry(available);
+    setTopic(available.topic);
+  }
   const heading = product
     ? <Title back={<a href={"/cua-hang?id="+encodeURIComponent(product.id)}>← Về cửa hàng</a>}>Hỏi báo giá</Title>
     : <Title>Hỗ trợ kỹ thuật</Title>;
@@ -70,11 +81,11 @@ function Inquiry({ id, ...props }: TicketProps & {id:string}) {
   const { data, previous, error, retry } = useCatalog(id, fetchProduct, props.onDenied);
   // Giữ nguyên form và mã lần gửi nếu mất mạng sau khi đã tải đúng sản phẩm.
   const product = data ?? (previous?.id === id ? previous : undefined);
-  if (product?.price === null) return <SupportForm product={product} {...props}/>;
+  if (product) return <SupportForm key={product.id} product={product} {...props}/>;
   return <div className="requests rq-message">
-    {data || error ? <>
-      <p role="alert">{error || "Sản phẩm đã có giá. Vui lòng xem lại trong cửa hàng."}</p>
-      {error && <button className="rq-btn" onClick={retry}>Thử lại</button>}
+    {error ? <>
+      <p role="alert">{error}</p>
+      <button className="rq-btn" onClick={retry}>Thử lại</button>
       <a href="/cua-hang">← Về cửa hàng</a>
     </> : <p role="status">Đang tải sản phẩm…</p>}
   </div>;
