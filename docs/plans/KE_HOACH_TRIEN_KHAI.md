@@ -2,7 +2,7 @@
 
 **Căn cứ duy nhất về phạm vi** — [Đặc tả sản phẩm hoàn thiện · Bản 1.2 (Đã chốt)](../MO_TA_SAN_PHAM_HOAN_THIEN.md).
 
-**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chủ dự án đã duyệt mockup quản lý sản phẩm ngày 2026-12-20. Cùng ngày, chủ dự án duyệt Phase 7 và cho chuyển sang [Phase 8](#phase-8). Chủ dự án đã duyệt mockup Phase 8 trên máy tính và điện thoại ngày 2026-12-20. Chủ dự án đã duyệt [Phase 8](#phase-8) và cho chuyển sang [Phase 9](#phase-9) ngày 2026-12-20. Chủ dự án đã duyệt mockup Phase 9. Ngày 2026-12-20, chủ dự án duyệt kết quả [Phase 9](#phase-9) và cho chuyển sang [Phase 10](#phase-10). Chủ dự án đã duyệt mockup Phase 10 trên máy tính và điện thoại. Sau kiểm thử cục bộ và trên Preview, chủ dự án duyệt Phase 10 ngày 2026-12-20 và cho chuyển sang [Phase 11](#phase-11). Chủ dự án đã duyệt 7 cặp mockup Phase 11 trên máy tính và điện thoại. Đã kiểm thử Phase 11 cục bộ và trên Preview ngày 2026-12-20. Chủ dự án đã duyệt 6 cặp mockup [Phase 12](#phase-12). Đã triển khai và kiểm thử cục bộ ngày 2026-12-20. Trên Preview đã kiểm chứng Guest và chủ phiếu, còn thiếu bằng chứng với khách khác và hai vai trò quản trị. Ngày 2026-12-20, chủ dự án duyệt có điều kiện Phase 12 và gộp [các ca Preview còn thiếu](#bo-sung-12) vào Phase 14. [Phase 13](#phase-13) dừng ở bước duyệt mockup trước khi lập trình.
+**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chủ dự án đã duyệt mockup quản lý sản phẩm ngày 2026-12-20. Cùng ngày, chủ dự án duyệt Phase 7 và cho chuyển sang [Phase 8](#phase-8). Chủ dự án đã duyệt mockup Phase 8 trên máy tính và điện thoại ngày 2026-12-20. Chủ dự án đã duyệt [Phase 8](#phase-8) và cho chuyển sang [Phase 9](#phase-9) ngày 2026-12-20. Chủ dự án đã duyệt mockup Phase 9. Ngày 2026-12-20, chủ dự án duyệt kết quả [Phase 9](#phase-9) và cho chuyển sang [Phase 10](#phase-10). Chủ dự án đã duyệt mockup Phase 10 trên máy tính và điện thoại. Sau kiểm thử cục bộ và trên Preview, chủ dự án duyệt Phase 10 ngày 2026-12-20 và cho chuyển sang [Phase 11](#phase-11). Chủ dự án đã duyệt 7 cặp mockup Phase 11 trên máy tính và điện thoại. Đã kiểm thử Phase 11 cục bộ và trên Preview ngày 2026-12-20. Chủ dự án đã duyệt 6 cặp mockup [Phase 12](#phase-12). Đã triển khai và kiểm thử cục bộ ngày 2026-12-20. Trên Preview đã kiểm chứng Guest và chủ phiếu, còn thiếu bằng chứng với khách khác và hai vai trò quản trị. Ngày 2026-12-20, chủ dự án duyệt có điều kiện Phase 12 và gộp [các ca Preview còn thiếu](#bo-sung-12) vào Phase 14. Chủ dự án đã duyệt 6 cặp mockup [Phase 13](#phase-13) và cho phép triển khai. Đã triển khai Phase 13 trên Preview và kiểm tra Guest, Customer ngày 2026-12-20. Hai vai trò quản trị còn chờ kiểm chứng thực tế.
 
 ## Bảng tổng hợp tiến độ các Phase
 
@@ -25,7 +25,7 @@
 | [Phase 10](#phase-10) | Tiếp nhận và xử lý đơn hàng | D04, G01 | Hoàn thành | Đã duyệt (2026-12-20) |
 | [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Đã kiểm thử | Chủ dự án yêu cầu chuyển sang Phase 12 (2026-12-20) |
 | [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Đã triển khai | Duyệt có điều kiện (2026-12-20) · [Kiểm tra bù tại Phase 14](#bo-sung-12) |
-| [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Đã gửi mockup | Chờ duyệt giao diện |
+| [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Đã triển khai trên Preview | Đã duyệt mockup, chờ nghiệm thu hai vai trò quản trị |
 | [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 | Chưa bắt đầu | Đã duyệt bổ sung vào kế hoạch (2026-12-19) |
 | [Phase 14](#phase-14) | Sao lưu, phục hồi và duyệt bản P0 trên Preview | A01–A03, A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 15](#phase-15) | Phát hành P0 và xác nhận chạy ổn định | Hồi quy P0 và vận hành | Chưa bắt đầu | Chưa duyệt |
@@ -1443,7 +1443,7 @@ Bằng chứng cục bộ lưu ngoài Git và `dist/` trong `BTEC-Phase12-Verifi
 
 **Điểm dừng duyệt giao diện trước khi lập trình**
 
-- [ ] Chủ dự án duyệt 6 cặp mockup trong `BTEC-Phase13-Mockup`. Mỗi ảnh đặt máy tính bên trái và điện thoại bên phải. Dùng dữ liệu minh họa. Ảnh và tệp ZIP nằm ngoài Git và `dist/`.
+- [x] Chủ dự án duyệt 6 cặp mockup trong `BTEC-Phase13-Mockup`. Mỗi ảnh đặt máy tính bên trái và điện thoại bên phải. Dùng dữ liệu minh họa. Ảnh và tệp ZIP nằm ngoài Git và `dist/`.
 - **01 · Quản lý đơn hàng** — Đặt nút chuông cạnh **Làm mới**. Dòng tổng số đơn hiển thị trạng thái mạng, giờ cập nhật thành công gần nhất và chu kỳ 60 giây. Giữ ô tìm kiếm và bộ lọc, cho phép thông tin xuống dòng trên điện thoại.
 - **02 · Quản lý phiếu** — Sau đồng bộ, gộp thay đổi thành một thông báo ngay trong trang, ví dụ “1 phiếu mới · 1 tin nhắn mới”. Cho đóng thông báo, đánh dấu dòng vừa đổi bằng tín hiệu có nhãn dễ tiếp cận. Không tự chuyển trang hoặc thay bộ lọc. Áp dụng cùng cách báo khi có đơn mới.
 - **03 · Bật thông báo** — Người trực bấm nút chuông để xem trước. Hộp thoại ở giữa trên máy tính, mở từ cạnh dưới trên điện thoại. Chỉ yêu cầu quyền trình duyệt sau khi bấm **Tiếp tục**. Cho phép **Để sau**, đóng bằng bàn phím và trả tiêu điểm. Mẫu thông báo hệ thống chỉ có tên CLB và “Có cập nhật mới.”, không chứa dữ liệu khách, mã, liên kết riêng hoặc nội dung phiếu.
@@ -1460,11 +1460,11 @@ Bằng chứng cục bộ lưu ngoài Git và `dist/` trong `BTEC-Phase12-Verifi
 
 #### 3) Các bước triển khai cụ thể
 
-- [ ] Viết kiểm thử bằng đồng hồ giả cho mốc 0, 59, 60 và 120 giây, khi ẩn tab, mất mạng, quay lại và đăng xuất.
-- [ ] Ghi mốc thay đổi cùng giao dịch. API xác minh quyền hiện hành, trả phần đã đổi sau mốc gần nhất. Phản hồi không đổi phải nhỏ. Xử lý được nhiều thay đổi cùng thời điểm, gồm cả xóa phiếu.
-- [ ] Tải một lần khi vào trang. Chỉ đặt một lịch 60 giây/lần nếu đang ở trang Admin, tab hiển thị, có mạng và phiên có quyền. **Làm mới** đồng bộ ngay và đặt lại chu kỳ. Không có Neon Realtime Beta, SSE hay lịch nền trên trang khách.
-- [ ] Hủy lịch khi ẩn, mất mạng, rời trang hoặc hết quyền. Khi trở lại, hợp nhất các sự kiện thành một lượt đồng bộ, không chồng yêu cầu. Lỗi giữ mốc cũ, báo giờ đồng bộ cuối. Không lặp thông báo đã nhận.
-- [ ] Cho người trực chủ động bật thông báo trình duyệt. Từ chối hoặc thiếu hỗ trợ vẫn hiện cảnh báo trong trang. Không đưa thông tin cá nhân vào thông báo.
+- [x] Viết kiểm thử bằng đồng hồ giả cho mốc 0, 59, 60 và 120 giây, khi ẩn tab, mất mạng, quay lại và đăng xuất.
+- [x] Ghi mốc thay đổi cùng giao dịch. API xác minh quyền hiện hành, trả phần đã đổi sau mốc gần nhất. Phản hồi không đổi phải nhỏ. Xử lý được nhiều thay đổi cùng thời điểm, gồm cả xóa phiếu.
+- [x] Tải một lần khi vào trang. Chỉ đặt một lịch 60 giây/lần nếu đang ở trang Admin, tab hiển thị, có mạng và phiên có quyền. **Làm mới** đồng bộ ngay và đặt lại chu kỳ. Không có Neon Realtime Beta, SSE hay lịch nền trên trang khách.
+- [x] Hủy lịch khi ẩn, mất mạng, rời trang hoặc hết quyền. Khi trở lại, hợp nhất các sự kiện thành một lượt đồng bộ, không chồng yêu cầu. Lỗi giữ mốc cũ, báo giờ đồng bộ cuối. Không lặp thông báo đã nhận.
+- [x] Cho người trực chủ động bật thông báo trình duyệt. Từ chối hoặc thiếu hỗ trợ vẫn hiện cảnh báo trong trang. Không đưa thông tin cá nhân vào thông báo.
 
 #### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
 
@@ -1477,17 +1477,51 @@ Bằng chứng cục bộ lưu ngoài Git và `dist/` trong `BTEC-Phase12-Verifi
 
 | Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
+| 2026-12-20 | Giao dịch · TDD | Ghi mốc cùng đơn, phiếu, tin và thay đổi trạng thái | FAIL | `feed-red.log` 12/41 lỗi, `feed-red-writes.log` 9/41 lỗi | Các lần đầu chưa có đủ mốc và dữ liệu danh sách. |
+| 2026-12-20 | Giao dịch · kiểm tra lại | Chạy lại 4 tệp sau khi bổ sung bảng và lệnh ghi | PASS | `feed-green-writes.log` 41/41 | Gửi lại, không đổi và hoàn tác không sinh mốc thừa. |
+| 2026-12-20 | API · TDD | Đường dẫn, quyền, mốc đầu vào và phân trang | FAIL | `feed-red-api-route.log` thiếu module, `feed-red-api.log` 7/8 lỗi | Kiểm tra cả tài khoản cũ. |
+| 2026-12-20 | API · kiểm tra lại | Đọc thay đổi theo ID, qua 100 bản ghi cùng thời điểm, xử lý xóa | PASS | `feed-green-api.log` 186/186, `feed-green-final.log` 187/187 | Mỗi lượt tối đa 100 thay đổi. Khi không đổi, trả mốc, mảng trống và cờ hết trang. |
+| 2026-12-20 | Đối chứng âm | Chạy với biến thể cố ý làm sai kiểm tra phiên và thứ tự mốc | FAIL | `feed-red-negative.log` 2/9 lỗi như dự kiến | Chỉ dùng để kiểm tra khả năng phát hiện lỗi của bộ test. Không đưa biến thể vào bản phát hành. |
+| 2026-12-20 | Quyền và tính nhất quán | Đổi quyền, xung đột, hết phiên lúc chờ khóa | FAIL | `feed-review-red.log` 6/35 lỗi | Danh sách và mốc cần cùng một ảnh chụp dữ liệu. Phải kiểm tra lại hạn phiên trước khi chốt giao dịch. |
+| 2026-12-20 | Giao dịch sau rà soát | Đọc danh sách ở mức repeatable read, kiểm tra hạn phiên trước và sau thao tác | PASS | `da51327`, `feed-review-green.log` 193/193, `review-2.log` 68/68 | Chỉ đọc lại danh sách một lần nếu xung đột 40001. Không tự thử lại lệnh ghi. |
+| 2026-12-20 | Lịch · TDD | Đồng hồ giả, hủy yêu cầu chậm, bù thay đổi | FAIL | `poll-red.log` thiếu module, `poll-red-behaviour.log` 13/13 lỗi | Chạy trước khi hoàn thiện lịch. |
+| 2026-12-20 | Lịch · kiểm tra lại | Mốc 0, 59, 60, 120 giây, bấm tay, tab ẩn, mất mạng, mất quyền, rời trang | PASS | `poll-green.log` 13/13 | Không có hai lượt chạy chồng nhau. Khi trả lỗi giữ mốc cũ. |
+| 2026-12-20 | Danh sách · TDD | Đơn, phiếu và trang khách | FAIL | `list-red.log` 3/4 lỗi, `list-initial.log` 18/19 lỗi | Lần ghép bộ test gặp cả lỗi máy chủ dev và lượt gọi dư. |
+| 2026-12-20 | Danh sách · chạy lại | Mở, ẩn rồi hiện lại, giữ bộ lọc và thử lại | FAIL | `list-run2.log` 2/19 lỗi, `list-run3.log` 2/19 lỗi | Phát hiện lượt gọi trùng khi StrictMode gắn lại. Lần sau có hai ca hết thời gian chờ giao diện. |
+| 2026-12-20 | Danh sách sau sửa | Khởi động lịch ở useEffect và hủy ngay khi ẩn | PASS | `list-run4.log` 19/19 | Tab ẩn kết hợp mất mạng trong 120 giây giả lập không đọc mới. Quay lại chỉ bù một lần. |
+| 2026-12-20 | Chuông · TDD | Hộp thoại, hai tab, cấp quyền và từ chối | FAIL | `ui-red.log` 7/7 lỗi | Chưa có nút chuông. |
+| 2026-12-20 | Chuông · kiểm tra lần đầu | Xin quyền sau Tiếp tục, Để sau, Escape và trả tiêu điểm | PASS | `ui-initial.log` 7/7 | Kiểm tra nội dung không có thông tin khách. |
+| 2026-12-20 | Chuông và bố cục · ca bổ sung | Tab đến muộn, đổi phiên khi chờ quyền, lỗi bất đồng bộ, tổng đơn trên điện thoại | FAIL | `ui-red-late.log`, `ui-red-delayed.log`, `ui-red-async.log`, `ui-red-layout.log` | Mỗi lần có một lỗi. Giữ các ca này để kiểm thử hồi quy. |
+| 2026-12-20 | Chuông sau sửa | Đóng thông báo, từ chối, thiếu hỗ trợ, lưu tùy chọn riêng và bộ nhớ bị chặn | PASS | `ui-green-delayed.log` 9/9, `ui-green.log` 11/11, `ui-views.log` 4/4 | Vẫn thông báo trên trang khi trình duyệt không thể hiển thị. |
+| 2026-12-20 | Kiểm tra tĩnh lần đầu | Typecheck và lint khi ghép các phần | FAIL | `integrate-0.log` TS2345, `integrate-1.log` thiếu phụ thuộc fallback | Đã sửa kiểu dữ liệu trong test và cảnh báo React. |
+| 2026-12-20 | Đổi tab · hồi quy | Tab nhận thêm trạng thái, hai tab thay phiên ẩn, hiện lại lúc offline hoặc /api/me trả 503 | FAIL | `dup-red.log` 1/14 lỗi, `tab-red.log` 3/3 lỗi | Có thể báo lại cùng phiếu hoặc mất giờ đồng bộ cuối. |
+| 2026-12-20 | Đổi tab sau sửa | Tách mốc thông báo khỏi mốc đồng bộ, giữ mốc trong RAM ngoài vùng tạm ẩn | PASS | `dup-green.log` 14/14, `tab-green.log` 14/14 | Chỉ hiện giờ và trạng thái khi chưa kiểm tra lại được phiên. Không ghi nội dung hay mốc vào localStorage. |
+| 2026-12-20 | Quy tắc React | Lint sau khi tách ngữ cảnh đồng bộ | FAIL | `tab-lint.log` 2 lỗi | Làm rõ biến tham chiếu React. Chạy lại `tab-lint-fix.log` hết lỗi. |
+| 2026-12-20 | Tích hợp Chrome cục bộ | Thử 121 giây mất mạng bằng đồng hồ giả | FAIL | `bridge-1.log`, `bridge-2.log` hết thời gian chờ | Phiên mô phỏng ngắn hơn khoảng mất mạng. Chỉ tăng thời hạn trong bộ thử cục bộ. |
+| 2026-12-20 | Tích hợp Chrome cục bộ | Bản build, Functions và Drizzle trên PGlite với phiên thử mô phỏng, một chu kỳ thật | PASS | `bridge-3.log` và `bridge-final.log` 1/1 mỗi lần | Lần cuối Admin đọc thay đổi sau 60.026 ms, nhận đủ đơn, phiếu và tin. Phó Admin làm mới giữ bộ lọc, không gọi khi offline 121 giây giả lập, bù đúng một lần, bị chặn sau thu hồi. Khách không gọi API quản trị. |
+| 2026-12-20 | Kiểm tra tĩnh và build | npm run typecheck, npm run lint, npm run build | PASS | `verified-0.log` đến `verified-2.log`, mã thoát 0 | Bản giao diện `7ee021a`. |
+| 2026-12-20 | Kiểm thử tự động | npm run vitest -- tests/admin-poll.test.ts và npm run vitest | PASS | `verified-3.log` 14/14, `verified-4.log` 351/351 trong 23 tệp | Bao gồm phân trang 102 sự kiện có cùng thời điểm và đối chiếu mã quyền. |
+| 2026-12-20 | Playwright toàn bộ | npm run test:e2e -- --workers=2 | PASS | `verified-5.log` 156/156, 1,6 phút | Các ca có đồng hồ giả, quyền mô phỏng, lỗi mạng, phản hồi muộn, đổi phiên và bù sau lỗi. |
+| 2026-12-20 | Đối chiếu giao diện | 6 trạng thái × 320, 390, 768, 1366 px | PASS | 24 ảnh `ui-*.png` ngoài kho, so khớp SHA-256 từng tệp ZIP với ảnh gốc | Đối chiếu trực quan và kiểm tra không tràn ngang. Màn hình nhỏ cho xuống dòng, dòng phiếu giữ cả ngày và giờ. Không quy đổi thành tỷ lệ khớp điểm ảnh. |
+| 2026-12-20 | Quyền thông báo Chrome | Bản build cục bộ, dữ liệu giả, hai trạng thái quyền do CDP đặt trong hồ sơ tạm | PASS | `chrome-permission.log` granted và denied | Bật rồi tắt khi được cấp. Khi bị chặn vẫn nhận thông báo trên trang. Không thay đổi quyền trình duyệt của người dùng hay kiểm chứng thông báo hệ điều hành thật. |
+| 2026-12-20 | Bảo mật và tài nguyên | Quét tệp Git, bản build và các commit mới, npm audit --omit=dev | PASS | 239 tệp Git, 50 tệp build, 0 khớp giá trị bí mật đã quét. `audit.json` 0 cảnh báo sản xuất | Giữ hai quy tắc rate limit đăng nhập và OTP. Không bật Realtime hoặc thêm SSE. |
+| 2026-12-20 | Neon Preview · sao lưu và migration | Xác nhận nhánh không phải Production, đọc lại bản lưu mã hóa, áp dụng 0008 | PASS | 14 bảng public và 3 bộ đếm trước khi chạy. Nhật ký Drizzle từ 8 lên 9, đối chiếu đủ hash và thời điểm, sau đó có 15 bảng public | Bảng notifications ban đầu rỗng. Bản sao mã hóa cục bộ ngoài Git. |
+| 2026-12-20 | Neon Preview · đồng thời | Hai kết nối PostgreSQL ghi mốc thử trong hai giao dịch | PASS | Kiểm tra pg_blocking_pids xác nhận lượt sau chờ lượt trước. Đọc đồng thời vẫn thấy 0 sự kiện đã chốt | Hoàn tác cả hai, mốc có thể dùng lại và còn 0 sự kiện. Không thay đổi vai trò. |
+| 2026-12-20 | Deploy Preview · Guest | PR #1 tại `7ee021a`, tải hai trang, gọi GET admin-changes, admin-orders, admin-requests và POST admin-changes | PASS | Netlify SUCCESS. Hai trang trả 200 với đúng tên tệp JS đã build. Các API GET trả 401, POST trả 405 | Phản hồi chỉ có error. Đủ no-store, nosniff, same-origin. |
+| 2026-12-20 | Kiểm tra Guest bằng trình duyệt | Mở Chrome tạm theo tên kênh trong tiến trình kiểm thử Preview | FAIL | `preview.log` lỗi browserType.launch | Chưa mở được trình duyệt bằng cách này. Kiểm tra lại với tệp Chrome đã cài. |
+| 2026-12-20 | Deploy Preview · truy cập trực tiếp | Guest và C mở /admin/don-hang và /admin/phieu | PASS | `preview.log` 4 lượt, 0 yêu cầu danh sách hoặc mốc từ giao diện | Guest về Đăng nhập, C về Tài khoản. Gọi trực tiếp API thay đổi bằng phiên C nhận 403 chỉ có error. |
+| 2026-12-20 | Deploy Preview · tạo và gửi lại | C gửi một đơn mua ngay, một phiếu hỗ trợ và một tin thử. Lặp lại từng yêu cầu với cùng mã gửi | PASS | `preview.log` cả 3 lượt đầu 201, cả 3 lượt lặp 200. Neon có 1 order, 1 ticket, 1 message trong notifications | Giữ mẫu Phase 13 trên Preview, không liên hệ hay giao hàng. Đơn mua ngay không dùng giỏ. |
+| 2026-12-20 | Neon Preview · đối chiếu sau thử | Đọc trong giao dịch chỉ đọc và so từng bản ghi cũ với bản sao trước 0008 | PASS | 2 đơn, 2 dòng hàng, 4 phiếu và 2 tin cũ còn nguyên. Tổng mới lần lượt 3, 3, 5 và 3 | Đối chiếu lại đủ 9 migration. |
+| 2026-12-20 | Deploy Preview · phía khách | C mở trang Yêu cầu của tôi, tab hiển thị hơn hai chu kỳ thật | PASS | `preview.log` 121.718 ms, 0 lần giao diện gọi admin-changes | Tách riêng lệnh gọi API chủ động để kiểm tra 403. |
+| 2026-12-20 | Deploy Preview · hai người trực | Admin chính nhận đơn và phiếu sau một chu kỳ thật. Phó Admin bấm Làm mới, kiểm tra bộ lọc, ẩn tab và mất mạng hai chu kỳ, quay lại và kiểm tra thông báo | CHƯA CHẠY | Không có phiên quản trị thật còn hiệu lực cho lượt kiểm tra này. Chrome chạy ẩn cục bộ vẫn trả visible khi chuyển tab | Chưa xác nhận ẩn tab thật, cấp hoặc từ chối quyền và nhận thông báo hệ thống trên Preview. Không thay quyền hay yêu cầu đăng nhập lại. |
+
+Bằng chứng lưu ngoài Git và `dist/` trong `BTEC-Phase13-Verification`. Tệp ZIP chỉ chứa ảnh với dữ liệu minh họa. Bộ thử Chrome cục bộ dùng Functions thật, PGlite và phiên mô phỏng. Phần Preview dùng đúng Netlify PR #1 và Neon nhánh `preview`. Các phép thử cục bộ không thay thế việc nghiệm thu bằng hai phiên quản trị thật.
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
 100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt mới được sang Phase 13B.**
+
+**Dừng tại Phase 13** — Đã triển khai trên Preview và kiểm thử cục bộ. Chưa đủ bằng chứng với hai vai trò quản trị trên Preview. Chưa mở Phase 13B.
 
 <a id="phase-13b"></a>
 
