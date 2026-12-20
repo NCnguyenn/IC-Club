@@ -228,6 +228,31 @@ test("Mất phản hồi bỏ yêu thích, tải lại cả số lượng và da
   await expect(page.getByText("Chưa có sản phẩm yêu thích")).toBeVisible();
 });
 
+test("Mất phản hồi khi bỏ mục cuối trang 2, Tải lại trở về trang hợp lệ", async ({ page, context }) => {
+  await setup(context);
+  const list = Array.from({ length: 9 }, (_, i) => ({ ...esp, id: "board-" + i, name: "Bo " + i }));
+  await page.route("**/api/favorites", route => {
+    if (route.request().method() === "DELETE") {
+      list.pop();
+      return route.abort();
+    }
+    return route.fulfill({ json: { ids: list.map(p => p.id) } });
+  });
+  await page.route("**/api/products?*", route => {
+    const index = Number(new URL(route.request().url()).searchParams.get("page"));
+    return route.fulfill({ json: { categories: [], page: index, pageSize: 8,
+      products: list.slice((index - 1) * 8, index * 8), total: list.length } });
+  });
+  await page.goto("/cua-hang");
+  await page.getByRole("button", { name: "Yêu thích (9)" }).click();
+  await page.getByRole("button", { name: "Trang sau" }).click();
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await page.getByRole("button", { name: /Bỏ yêu thích/ }).click();
+  await page.getByRole("alert").getByRole("button", { name: "Tải lại" }).click();
+  await expect(page.getByRole("article")).toHaveCount(8);
+  await expect(page.getByText("2 / 1")).toHaveCount(0);
+});
+
 test("Dọn khóa cũ, hai Customer cùng trình duyệt, hai tab, Back, reload và phản hồi muộn", async ({ page, context }) => {
   const state = await setup(context);
   await page.goto("/cua-hang");

@@ -64,7 +64,7 @@ export function Shop({ user, pickupAddress, onDenied }: {
     {(cart.error || saved.error) && <div className="shop-feedback" role="alert">
       {cart.error || saved.error}
       <button onClick={() => {
-        if (filters.saved && saved.error) retry();
+        if (filters.saved && saved.error) setFilters(old => ({ ...old, page: 1, delay: 0 }));
         if (cart.error) void updateCart();
         if (saved.error) void updateSaved();
       }}>Tải lại</button>
