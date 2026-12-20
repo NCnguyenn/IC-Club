@@ -2,7 +2,7 @@
 
 **Căn cứ duy nhất về phạm vi** — [Đặc tả sản phẩm hoàn thiện · Bản 1.2 (Đã chốt)](../MO_TA_SAN_PHAM_HOAN_THIEN.md).
 
-**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể.
+**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chờ duyệt mockup trước khi lập trình giao diện quản lý sản phẩm.
 
 ## Bảng tổng hợp tiến độ các Phase
 
@@ -18,8 +18,8 @@
 | [Phase 4](#phase-4) | Admin đầu tiên, phân quyền và danh sách khách | A03, G05 | Hoàn thành | Đã duyệt (2026-12-19) |
 | [Phase 4B](#phase-4b) | Trang giới thiệu công khai và xác thực hai nhóm | A01–A03, A05, B01, G05 | Hoàn thành có điều kiện, 4 mục chuyển Phase 14 | Đã duyệt có điều kiện (2026-12-19) |
 | [Phase 5](#phase-5) | Trang chủ nội bộ, hồ sơ CLB và giao diện chung | B01, B02, B03 | Hoàn thành | Đã duyệt (2026-12-19) |
-| [Phase 6](#phase-6) | Cửa hàng, tìm kiếm và chi tiết sản phẩm | C01, C02 | Đã triển khai trên Preview | Chờ chủ dự án duyệt |
-| [Phase 7](#phase-7) | Thêm, sửa, đổi giá và ẩn sản phẩm | G02, C01, C02 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 6](#phase-6) | Cửa hàng, tìm kiếm và chi tiết sản phẩm | C01, C02 | Hoàn thành | Đã duyệt (2026-12-20) |
+| [Phase 7](#phase-7) | Thêm, sửa, đổi giá và ẩn sản phẩm | G02, C01, C02 | Đã gửi mockup | Chờ duyệt giao diện |
 | [Phase 8](#phase-8) | Giỏ hàng, yêu thích và cách ly tài khoản | A03, C03, C04, C05, D01 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 9](#phase-9) | Chốt giá, tạo đơn và xuất PDF tiếng Việt | D01, D02, D03, G01 (đọc chi tiết) | Chưa bắt đầu | Chưa duyệt |
 | [Phase 10](#phase-10) | Tiếp nhận và xử lý đơn hàng | D04, G01 | Chưa bắt đầu | Chưa duyệt |
@@ -895,6 +895,12 @@ Khách phân biệt sản phẩm bán theo giá với hàng cần báo giá và 
 **Liên kết** — G02, C01, C02 · Mục 5.d, 6.3.
 
 Admin và Phó Admin vận hành cửa hàng qua giao diện. Chỉ chọn được danh mục đã có trong P0.
+
+#### Duyệt mockup trước khi lập trình giao diện
+
+Ngày 2026-12-20, gửi 5 ảnh trong bộ `BTEC-Phase7-Quan-ly-san-pham`, lưu ngoài Git và `dist/`. Ba màn hình gồm danh sách, thêm và sửa sản phẩm trên máy tính và điện thoại. Ảnh cuối minh họa xác nhận ẩn, xung đột khi lưu, lỗi nhập liệu, lưu thành công và thử lại. Các giá và trạng thái hiện/ẩn trên ảnh là ví dụ.
+
+- [ ] Chủ dự án duyệt bố cục và đề xuất mặc định ẩn sản phẩm mới trước khi viết giao diện. Giá trống hiển thị báo giá. Khi hai người cùng sửa, người lưu sau được đối chiếu với bản mới và giữ nội dung đang nhập trong biểu mẫu.
 
 #### 2) Phạm vi file/module dự kiến tạo hoặc sửa
 
