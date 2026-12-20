@@ -114,6 +114,10 @@ for (const width of [320, 390, 768, 1366]) {
     const drawer = page.getByRole("dialog");
     await expect(drawer).toContainText("395.000 ₫");
     await expect(drawer).toContainText("250.000 ₫");
+    if (width >= 390) {
+      const line = drawer.locator(".cart-actions").first();
+      expect(await line.evaluate(row => row.scrollHeight <= 48)).toBe(true);
+    }
     await checkWidth(page);
     await drawer.getByRole("button", { name: /Giảm.*ESP32/ }).click();
     await expect(drawer).toContainText("270.000 ₫");
@@ -144,6 +148,7 @@ for (const width of [320, 390, 768, 1366]) {
     await page.keyboard.press("Escape");
     await openDetails(page);
     await page.getByRole("dialog").getByRole("button", { name: /Tăng/ }).click();
+    await expect(page.getByRole("dialog").locator(".shop-photo img")).toHaveCSS("object-fit", "contain");
     await checkWidth(page);
     await buy(page);
     await expect(page.locator("main")).toContainText("250.000 ₫");
@@ -203,6 +208,24 @@ test("Không mở bộ lọc khi thao tác lưu chưa hoàn thành", async ({ pa
   } finally { release(); }
   await page.getByRole("button", { name: "Yêu thích (1)" }).click();
   await expect(page.getByRole("article")).toHaveCount(1);
+});
+
+test("Mất phản hồi bỏ yêu thích, tải lại cả số lượng và danh sách đã lọc", async ({ page, context }) => {
+  const state = await setup(context);
+  state.saved.add("Aesp32");
+  await page.goto("/cua-hang");
+  await page.getByRole("button", { name: "Yêu thích (1)" }).click();
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await page.route("**/api/favorites", async route => {
+    expect(route.request().method()).toBe("DELETE");
+    state.saved.clear();
+    await route.abort();
+  }, { times: 1 });
+  await page.getByRole("button", { name: /Bỏ yêu thích/ }).click();
+  await page.getByRole("alert").getByRole("button", { name: "Tải lại" }).click();
+  await expect(page.getByRole("button", { name: "Yêu thích (0)" })).toBeVisible();
+  await expect(page.getByRole("article")).toHaveCount(0);
+  await expect(page.getByText("Chưa có sản phẩm yêu thích")).toBeVisible();
 });
 
 test("Dọn khóa cũ, hai Customer cùng trình duyệt, hai tab, Back, reload và phản hồi muộn", async ({ page, context }) => {

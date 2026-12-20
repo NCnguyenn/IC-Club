@@ -49,13 +49,19 @@
 .shop-feedback button { margin-left: .6em; font-weight: 700; text-decoration: underline; min-height: 44px; }
 
 .storefront > .shop-heading { display: flex; gap: 2%; align-items: center; justify-content: space-between; }
+@media (width >= 55rem) {
+  .shop.storefront { padding-top: clamp(1.4rem, 2vw, 2rem); }
+  .storefront > .shop-heading h1 { font-size: min(6.8vw, 5.9rem); }
+  .storefront > .shop-heading p { margin-top: .18em; }
+  .storefront > .shop-heading { margin-bottom: 1.45rem; }
+  .storefront .shop-controls :is(input, select) { min-height: max(44px, 2.6em); }
+}
 .storefront > .shop-heading .studio-trace { position: static; flex: 0 1 20%; }
 .storefront > .shop-heading .buy-pair { font-size: clamp(1rem,1.48vw,1.3rem); }
 .storefront > .shop-heading .buy-btn { padding-inline: 1.08em; }
 .shop-results button + button { margin-left: .6em; }
 .shop-card { position: relative; border: 1px solid var(--color-line); border-radius: 4px; }
 .shop-card .buy-btn { margin: 0 var(--inset) var(--inset); }
-.shop-card .shop-photo img { object-fit: cover; }
 .save-product {
   justify-content: center;
   flex: none;
@@ -78,9 +84,7 @@
 .shop-description .buy-pair { margin-block: .5em .9em; }
 .shop-description .shop-toast { position: static; transform: none; max-width: 100%; }
 .shop-description .shop-price { margin-top: 1em; }
-.shop-detail:not(:has(.shop-zoom)) .shop-photo { overflow: hidden; }
 .shop-dialog:not(.shop-zoom) .shop-detail .shop-photo { min-height: min(49vw, 30rem); }
-.shop-dialog:not(.shop-zoom) .shop-detail img { object-fit: cover; }
 .buy-quantity {
   display: grid;
   grid-template-columns: repeat(3, minmax(44px, 1fr));
@@ -259,7 +263,6 @@
   .saved-grid .shop-price { font-size: 1rem; padding-block: .6em; }
   .saved-grid .shop-category { font-size: .74rem; }
   .saved-grid .shop-card > p:not(.shop-price) { margin-bottom: .6em; }
-  .saved-grid .shop-card .shop-photo img { object-fit: contain; }
   .saved-grid .shop-photo > span { font-size: .68rem; left: .25rem; }
   .saved-grid .buy-btn { padding-inline: .15em; font-size: .84rem; }
   .receive .shop-heading h1 { font-size: 8vw; }
@@ -275,7 +278,9 @@
   .receive-item { grid-template-columns: 16% 1fr auto; padding-block: .66rem; font-size: .82rem; }
   .receive-item h3 { font-size: 1.14em; }
   .cart-line { gap: .75rem; grid-template-columns: 25% 1fr; font-size: .93rem; }
-  .cart-actions strong { font-size: 1rem; }
+  .cart-actions { gap: 0; }
+  .cart-actions .buy-quantity { grid-template-columns: 44px 1.8rem 44px; }
+  .cart-actions strong { font-size: .95rem; }
   .cart-line h3 { font-size: 1.14rem; }
   .cart-drawer h2 { font-size: 2.15rem; }
 }
@@ -283,6 +288,5 @@
   .buy-btn svg, .receive-fields fieldset svg { display: none; }
   .shop-results { gap: .2rem; }
   .shop-results svg { width: .98em; }
-  .cart-actions { gap: 0; }
   .cart-line { grid-template-columns: 22% 1fr; }
 }

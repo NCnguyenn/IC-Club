@@ -63,7 +63,11 @@ export function Shop({ user, pickupAddress, onDenied }: {
     {notice && <p className="shop-toast" role="status">{notice}</p>}
     {(cart.error || saved.error) && <div className="shop-feedback" role="alert">
       {cart.error || saved.error}
-      <button onClick={() => { void updateCart(); void updateSaved(); }}>Tải lại</button>
+      <button onClick={() => {
+        if (filters.saved && saved.error) retry();
+        if (cart.error) void updateCart();
+        if (saved.error) void updateSaved();
+      }}>Tải lại</button>
     </div>}
   </>;
 
@@ -184,10 +188,10 @@ export function Shop({ user, pickupAddress, onDenied }: {
         categories={categories} feedback={feedback}
         onBuy={(item, quantity) => setCheckout([{ ...item, quantity, available: true }])}
         onClose={() => {
-        setNotice("");
-        select(null);
-        (opener.current?.isConnected ? opener.current : search.current)?.focus({ preventScroll: true });
-      }} />}
+          setNotice("");
+          select(null);
+          (opener.current?.isConnected ? opener.current : search.current)?.focus({ preventScroll: true });
+        }} />}
     </section>
   );
 }
