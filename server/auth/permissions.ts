@@ -38,7 +38,8 @@ export async function requirePermission(request: Request, permission: string) {
 }
 
 // Đối chiếu tab cũ sau khi đã xác thực. Truy vấn chỉ lấy ID từ phiên.
-export async function requireAccount(request: Request, permission: "favorites.own" | "cart.own" | "orders.own" | "orders.read") {
+export async function requireAccount(request: Request,
+  permission: "favorites.own" | "cart.own" | "orders.own" | "orders.read" | "orders.status") {
   const access = await requirePermission(request, permission);
   if (access instanceof Response) return access;
   if (request.headers.get("X-Account-Id") !== access.user.id) {

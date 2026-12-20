@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import type { AppDatabase } from "../db/client";
 import { cartItems, categories, favorites, productImages, products } from "../db/schema";
 import { signProductImages } from "../storage/images";
@@ -40,8 +40,11 @@ const viet = "àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêề
 function fold(text: string) {
   return text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("đ", "d");
 }
-const haystack = sql`translate(lower(concat_ws(' ', ${products.name}, ${categories.name}, ${products.summary})),
-  ${viet + viet.toUpperCase()}, ${fold(viet + viet)})`;
+export function searchText(fields: SQL, q: string) {
+  const haystack = sql`translate(lower(${fields}), ${viet + viet.toUpperCase()}, ${fold(viet + viet)})`;
+  const terms = [...new Set(fold(q).split(/\s+/).filter(Boolean))];
+  return and(...terms.map(term => sql`strpos(${haystack}, ${term}) > 0`));
+}
 
 // Bản ICU rút gọn của PGlite xếp Đ như D. Dùng cùng thứ tự chữ cái chính
 // trên cả hai hệ, sau đó dùng ICU để phân biệt dấu thanh và kiểu chữ.
@@ -54,9 +57,8 @@ const ranks = Array.from(letters, letter => {
 const nameOrder = sql`translate(${products.name}, ${letters + letters.toUpperCase()}, ${ranks + ranks}) collate "C"`;
 
 function search({ category, q }: Filters) {
-  const terms = [...new Set(fold(q).split(/\s+/).filter(Boolean))];
   return and(category ? eq(products.categoryId, category) : undefined,
-    ...terms.map(term => sql`strpos(${haystack}, ${term}) > 0`));
+    searchText(sql`concat_ws(' ', ${products.name}, ${categories.name}, ${products.summary})`, q));
 }
 
 function publishedCategories(db: AppDatabase) {

@@ -298,7 +298,10 @@ it("kiểm tra Origin, JSON, tên, điện thoại, địa chỉ, ghi chú và t
   expect((await call(body, "orders", a.id, "https://other.test")).status).toBe(403);
   expect((await call(body, "orders", a.id, origin, "text/plain")).status).toBe(415);
   expect((await call("a".repeat(65536))).status).toBe(413);
-  expect((await call(body, "admin-orders")).status).toBe(405);
+  expect((await call(body, "admin-orders")).status).toBe(403);
+  account = admin;
+  expect((await call(body, "admin-orders")).status).toBe(400);
+  account = a;
   expect((await call(body, "orders?userId=x")).status).toBe(400);
   for (const data of ["{", null, [], {}, { ...body, items: [null] }]) {
     expect((await call(data)).status).toBe(400);

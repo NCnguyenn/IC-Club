@@ -12,6 +12,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { orderStatuses } from "../../shared/orders";
 
 export const roles = pgTable(
   "roles",
@@ -223,14 +224,14 @@ export const orders = pgTable(
     address: text("address").notNull(),
     note: text("note").notNull(),
     total: bigint("total", { mode: "number" }).notNull(),
-    status: text("status", { enum: ["PENDING"] }).notNull().default("PENDING"),
+    status: text("status", { enum: orderStatuses }).notNull().default("PENDING"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().default(sql`clock_timestamp()`),
   },
   table => [
     uniqueIndex("orders_user_request_idx").on(table.userId, table.requestId),
     index("orders_user_created_idx").on(table.userId, table.createdAt),
     check("orders_method_check", sql`${table.method} IN ('delivery', 'pickup')`),
-    check("orders_status_check", sql`${table.status} = 'PENDING'`),
+    check("orders_status_check", sql`${table.status} IN ('PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED')`),
     check("orders_total_check", sql`${table.total} >= 0`),
   ],
 );

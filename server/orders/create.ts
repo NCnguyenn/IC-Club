@@ -7,6 +7,7 @@ import { slug, visible } from "../catalog/read";
 import { createDbClient, type AppDatabase } from "../db/client";
 import { cartItems, categories, orderItems, orders, products, settings, users } from "../db/schema";
 import { json, readJson } from "../http";
+import { changeStatus, listOrders, orderCode, parseOperation } from "./status";
 
 function textField(value: unknown, max: number, multiline = false): value is string {
   return typeof value === "string" && value.length <= max
@@ -18,9 +19,6 @@ function integer(value: unknown, min: number, max = 2147483647): value is number
 }
 
 async function parseOrder(request: Request): Promise<OrderRequest | Response> {
-  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
-    return json({ error: "Cần gửi dữ liệu JSON." }, 415);
-  }
   const invalid = () => json({ error: "Vui lòng kiểm tra lại thông tin đặt hàng." }, 400);
   const data = await readJson(request, 32768).catch(() => null);
   if (data instanceof Response) return data;
@@ -135,24 +133,28 @@ async function createOrder(tx: AppDatabase, userId: string, request: OrderReques
   return receipt(tx, order, 201);
 }
 
-export async function handleOrders(request: Request, permission: "orders.own" | "orders.read") {
-  const writing = request.method === "POST";
+export async function handleOrders(request: Request, permission: "orders.own" | "orders.read" | "orders.status") {
+  const detail = request.method === "GET";
   const own = permission === "orders.own";
-  if (request.method !== "GET" && !(own && writing)) {
-    return json({ error: "Phương thức không được hỗ trợ." }, 405, { allow: own ? "GET, POST" : "GET" });
+  if (!detail && request.method !== "POST" && !(request.method === "PATCH" && permission === "orders.status")) {
+    return json({ error: "Phương thức không được hỗ trợ." }, 405, { allow: own ? "GET, POST" : "GET, POST, PATCH" });
   }
   try {
     const access = await requireAccount(request, permission);
     if (access instanceof Response) return access;
     const respond = (response: Response) => withSessionCookie(response, access);
-    if (writing && !sameOrigin(request)) return respond(json({ error: "Nguồn yêu cầu không hợp lệ." }, 403));
+    if (!detail && !sameOrigin(request)) return respond(json({ error: "Nguồn yêu cầu không hợp lệ." }, 403));
     const params = new URL(request.url).searchParams;
     const code = params.get("code") ?? "";
-    if (writing ? params.size : params.size !== 1 || !/^DH-\d{4,10}$/.test(code)) {
+    if (detail ? params.size !== 1 || !orderCode.test(code) : params.size) {
       return respond(json({ error: "Tham số không hợp lệ." }, 400));
     }
-    const order = writing ? await parseOrder(request) : null;
-    if (order instanceof Response) return respond(order);
+    if (!detail && request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
+      return respond(json({ error: "Cần gửi dữ liệu JSON." }, 415));
+    }
+    const input = detail ? null : own ? await parseOrder(request) : await parseOperation(request);
+    if (input instanceof Response) return respond(input);
+    const listing = input && "q" in input;
     const userId = access.user.id;
     const { db, close } = createDbClient();
     try {
@@ -161,14 +163,16 @@ export async function handleOrders(request: Request, permission: "orders.own" | 
         const [actor] = await tx.select({ id: users.id }).from(users).where(and(
           eq(users.id, userId), eq(users.roleCode, access.user.role),
           eq(users.authVersion, access.authVersion), eq(users.emailVerified, true),
-        )).for(writing ? "update" : "share");
+        )).for(own && !detail ? "update" : "share");
         if (!actor) return json({ error: "Vui lòng đăng nhập lại." }, 401);
-        if (order) return createOrder(tx, userId, order);
-        const [row] = await tx.select().from(orders).where(and(
+        if (listing) return json(await listOrders(tx, input));
+        if (input && "requestId" in input) return createOrder(tx, userId, input);
+        const row = input ? await changeStatus(tx, input) : (await tx.select().from(orders).where(and(
           eq(orders.code, code), own ? eq(orders.userId, userId) : undefined,
-        ));
+        )))[0];
+        if (row instanceof Response) return row;
         return row ? receipt(tx, row) : json({ error: "Không tìm thấy đơn hàng." }, 404);
-      });
+      }, listing ? { isolationLevel: "repeatable read" } : undefined);
       return result.status === 401 ? result : respond(result);
     } finally {
       await close();
