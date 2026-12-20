@@ -130,6 +130,11 @@ describe("Chỉ cập nhật mốc sau khi xử lý xong", () => {
     expect(result).toMatchObject({cursor:11,data:fresh,notice:{text:"1 phiếu mới · 1 tin nhắn mới",cursor:11}});
     expect(result?.notice?.codes).toEqual(new Set(["HT-0003","HT-0002"]));
   });
+  it("không báo lại phiếu khi tab sau nhận kèm thay đổi trạng thái", async () => {
+    const result = await syncAdminPage("tickets",9,first,async () => fresh,
+      async () => page(11,[change(10,"ticket"),change(11,"ticket-status")]));
+    expect(result).toMatchObject({cursor:11,notice:{cursor:10,text:"1 phiếu mới"}});
+  });
   it("bù lỗi đúng mốc, mất quyền không trả lại trang cũ", async () => {
     const feed = vi.fn(async () => page(10,[change(10,"order","DH-0001")]));
     const read = vi.fn().mockRejectedValueOnce(new Error("lỗi")).mockResolvedValueOnce(fresh);

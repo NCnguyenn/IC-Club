@@ -1,6 +1,7 @@
 import { Activity, useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Studio } from "../layout/Studio";
+import { AdminSync } from "../admin/AdminSync";
 import { AccountLayout } from "./AccountLayout";
 import { Landing } from "../pages/Landing";
 import { Login } from "../pages/Login";
@@ -218,9 +219,14 @@ export function SessionProvider() {
     const studio = <Studio key={session.user.id + ":" + session.user.role} user={session.user}
       page={session.page} onLogout={logout} onDenied={() => check("denied")} />;
     if (!["adminProducts", "adminOrders", "shop", "custom", "support", "tickets", "adminRequests"].includes(session.page)) return studio;
-    return <><Activity key={session.user.id + ":" + session.user.role} mode={suspended ? "hidden" : "visible"}>
-      {studio}
-    </Activity>
+    const key = session.user.id + ":" + session.user.role;
+    const activity = <Activity key={key} mode={suspended ? "hidden" : "visible"}>{studio}</Activity>;
+    if (session.page === "adminOrders" || (session.page === "adminRequests" && !new URLSearchParams(location.search).has("ma"))) {
+      return <AdminSync key={key} account={session.user.id} suspended={suspended} retry={() => check("resume")}>
+        {activity}
+      </AdminSync>;
+    }
+    return <>{activity}
       {suspended && <div className="shop-message" role="status">
         {suspended === "checking" ? "Đang kiểm tra phiên…" : <>
           <p>{suspended === "offline" ? "Mất kết nối mạng." : "Chưa kiểm tra được phiên."} Bản nháp vẫn được giữ trên tab này.</p>

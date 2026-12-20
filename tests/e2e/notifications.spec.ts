@@ -175,6 +175,51 @@ test("Đã đóng thông báo ở tab đầu, tab đồng bộ muộn vẫn khô
   await expect.poll(()=>second.notifications.length).toBe(1);
 });
 
+async function hideTab(page: Page, hidden: boolean) {
+  await page.evaluate(value=>{
+    Object.defineProperty(document,"hidden",{configurable:true,value});
+    document.dispatchEvent(new Event("visibilitychange"));
+  },hidden);
+}
+
+test("Hai tab thay phiên ẩn vẫn chỉ báo một lần cho mỗi cập nhật", async ({page,context})=>{
+  const first = await openQueue(page);
+  const other = await context.newPage();
+  const second = await openQueue(other,"allowed");
+  await enable(page);
+  await expect(button(other,"Tắt thông báo")).toBeVisible();
+  await hideTab(other,true);
+  first.cursor = second.cursor = 1;
+  await button(page,"Làm mới").click();
+  await expect.poll(()=>first.notifications.length).toBe(1);
+  await hideTab(page,true);
+  await hideTab(other,false);
+  await expect(other.getByText("1 phiếu mới",{exact:true})).toBeVisible();
+  await button(other,"Đóng thông báo").click();
+  expect(second.notifications).toHaveLength(0);
+  second.cursor = 2;
+  await button(other,"Làm mới").click();
+  await expect(other.getByText("1 tin nhắn mới",{exact:true})).toBeVisible();
+  await expect.poll(()=>second.notifications.length).toBe(1);
+});
+
+for (const mode of ["offline","503"]) {
+  test("Quay lại khi chưa xác thực được vẫn thấy giờ cuối, không thấy dữ liệu " + mode,async ({page,context})=>{
+    await openQueue(page);
+    await expect(page.getByText(/Cập nhật 15:40/)).toBeVisible();
+    await hideTab(page,true);
+    if (mode === "offline") await context.setOffline(true);
+    else await page.route("**/api/me", route=>route.fulfill({status:503,json:{}}),{times:1});
+    await hideTab(page,false);
+    await expect(button(page,"Thử lại")).toBeVisible();
+    await expect(page.getByText("Robot mini vỏ xám")).not.toBeVisible();
+    await expect(page.getByRole("status").filter({hasText:"Cập nhật lần cuối lúc 15:40"})).toBeVisible();
+    if (mode === "offline") await context.setOffline(false);
+    else await button(page,"Thử lại").click();
+    await expect(page.getByText("Robot mini vỏ xám")).toBeVisible();
+  });
+}
+
 test("Đổi tài khoản khi trình duyệt đang hỏi quyền sẽ bỏ qua lựa chọn của phiên cũ", async ({page})=>{
   const state = await openQueue(page);
   const before = await page.evaluate(()=>{

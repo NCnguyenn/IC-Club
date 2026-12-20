@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import type { AdminChange, AdminChanges } from "../../../shared/changes";
 import { adminChanges } from "../auth/client";
+import { useSync } from "./AdminSync";
 
 type Resource = "orders" | "tickets";
 type Notice = { cursor: number; text: string; codes: Set<string> };
@@ -55,12 +56,14 @@ export function schedulePolling(
   return { refresh: () => void load(true), dispose };
 }
 
-function summarize(changes: AdminChange[], cursor: number): Notice | undefined {
+function summarize(changes: AdminChange[]): Notice | undefined {
+  let cursor = 0;
   const deleted = new Set(changes.filter(item => item.kind === "delete").map(item => item.code));
   const codes = new Set<string>();
   const counts = { order: 0, ticket: 0, message: 0 };
-  for (const { kind, code } of changes) {
+  for (const { id, kind, code } of changes) {
     if (deleted.has(code) || !(kind === "order" || kind === "ticket" || kind === "message")) continue;
+    cursor = id;
     counts[kind]++;
     codes.add(code);
   }
@@ -96,7 +99,7 @@ export async function syncAdminPage<T extends { cursor: number }>(
   if (!data) return null;
   cursor ??= data.cursor;
   if (!Number.isSafeInteger(cursor) || cursor < 0) throw new Error();
-  return { data, cursor, notice: summarize(changes, cursor) };
+  return { data, cursor, notice: summarize(changes) };
 }
 
 type Snapshot<K, T> = {
@@ -118,6 +121,7 @@ export function useAdminPolling<K, T extends { cursor: number }>(
   });
   const clock = useRef<ReturnType<typeof schedulePolling> | null>(null);
   const cursor = useRef<number | undefined>(undefined);
+  const {setUpdated} = useSync();
   const deny = useEffectEvent(onDenied);
   const current = useEffectEvent(() => state.key === key ? state.data : undefined);
 
@@ -148,6 +152,7 @@ export function useAdminPolling<K, T extends { cursor: number }>(
         const updated = new Date().toLocaleTimeString("vi-VN", {
           hour:"2-digit", minute:"2-digit", hourCycle:"h23", timeZone:"Asia/Ho_Chi_Minh",
         });
+        setUpdated(updated);
         setState(old => ({
           key, data:result.data, updated, busy:false, offline:false, error:false,
           notice: result.notice ?? (result.data === cached ? old.notice : undefined),
@@ -162,7 +167,7 @@ export function useAdminPolling<K, T extends { cursor: number }>(
       clock.current = null;
       poll.dispose();
     };
-  }, [resource, account, key, read, delay]);
+  }, [resource, account, key, read, delay, setUpdated]);
 
   return {
     ...state,
