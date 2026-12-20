@@ -158,7 +158,7 @@ export async function handleOrders(request: Request, permission: "orders.own" | 
     const userId = access.user.id;
     const { db, close } = createDbClient();
     try {
-      const result = await db.transaction(async tx => {
+      const run = () => db.transaction(async tx => {
         // Cùng thứ tự với thao tác giỏ. Khóa chủ trước khi kiểm tra lần gửi, hạn mức và sản phẩm.
         const [actor] = await tx.select({ id: users.id }).from(users).where(and(
           eq(users.id, userId), eq(users.roleCode, access.user.role),
@@ -173,6 +173,12 @@ export async function handleOrders(request: Request, permission: "orders.own" | 
         if (row instanceof Response) return row;
         return row ? receipt(tx, row) : json({ error: "Không tìm thấy đơn hàng." }, 404);
       }, listing ? { isolationLevel: "repeatable read" } : undefined);
+      const result = await run().catch((error: unknown) => {
+        // Quyền có thể đổi khi lệnh đọc danh sách chờ khóa. Đọc lại bằng snapshot mới đúng một lần.
+        const cause = error instanceof Error ? error.cause ?? error : error;
+        if (listing && cause && typeof cause === "object" && "code" in cause && cause.code === "40001") return run();
+        throw error;
+      });
       return result.status === 401 ? result : respond(result);
     } finally {
       await close();

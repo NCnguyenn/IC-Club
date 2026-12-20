@@ -136,6 +136,29 @@ it("tìm theo mã, tên, điện thoại, địa chỉ kết hợp trạng thái
   expect(await search("")).toEqual({ orders: [], page: 1, pageSize: 5, total: 0 });
 });
 
+it("đọc lại quyền đúng một lần nếu khóa người trực xung đột với giao dịch thu hồi quyền", async () => {
+  const conflict = new Error("transaction", { cause: { code: "40001" } });
+  const tx = vi.spyOn(db, "transaction");
+  try {
+    tx.mockImplementationOnce(async () => {
+      await db.update(schema.users).set({ roleCode: customer.role, authVersion: 1 }).where(eq(schema.users.id, deputy.id));
+      throw conflict;
+    });
+    const result = await call(deputy, "POST", filters);
+    expect(result.status).toBe(401);
+    expect(await result.json()).not.toHaveProperty("orders");
+    expect(tx).toHaveBeenCalledTimes(2);
+    tx.mockRejectedValueOnce(conflict).mockRejectedValueOnce(conflict);
+    expect((await call(admin, "POST", filters)).status).toBe(503);
+    expect(tx).toHaveBeenCalledTimes(4);
+    tx.mockRejectedValueOnce(conflict);
+    expect((await call(admin, "PATCH", { code: saved.code, expectedStatus: "PENDING", status: "CANCELLED" })).status).toBe(503);
+    expect(tx).toHaveBeenCalledTimes(5);
+  } finally {
+    tx.mockRestore();
+  }
+});
+
 it("chỉ tìm kiếm bằng JSON hợp lệ trong thân POST, chặn trường lạ và phân trang sai", async () => {
   for (const change of [{ status: "ALL" }, { status: null }, { page: 0 }, { page: 1.5 }, { page: "1" },
     { q: 1 }, { q: "\0" }, { q: "x".repeat(301) }, { pageSize: 100 }, { userId: customer.id }]) {
