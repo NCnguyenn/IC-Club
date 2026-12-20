@@ -2,7 +2,7 @@
 
 **Căn cứ duy nhất về phạm vi** — [Đặc tả sản phẩm hoàn thiện · Bản 1.2 (Đã chốt)](../MO_TA_SAN_PHAM_HOAN_THIEN.md).
 
-**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chủ dự án đã duyệt mockup quản lý sản phẩm ngày 2026-12-20. Cùng ngày, chủ dự án duyệt Phase 7 và cho chuyển sang [Phase 8](#phase-8). Chủ dự án đã duyệt mockup Phase 8 trên máy tính và điện thoại ngày 2026-12-20. Chủ dự án đã duyệt [Phase 8](#phase-8) và cho chuyển sang [Phase 9](#phase-9) ngày 2026-12-20. Chủ dự án đã duyệt mockup Phase 9. Các kiểm thử bắt buộc đã đạt ngày 2026-12-20, đang chờ duyệt kết quả Phase 9.
+**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chủ dự án đã duyệt mockup quản lý sản phẩm ngày 2026-12-20. Cùng ngày, chủ dự án duyệt Phase 7 và cho chuyển sang [Phase 8](#phase-8). Chủ dự án đã duyệt mockup Phase 8 trên máy tính và điện thoại ngày 2026-12-20. Chủ dự án đã duyệt [Phase 8](#phase-8) và cho chuyển sang [Phase 9](#phase-9) ngày 2026-12-20. Chủ dự án đã duyệt mockup Phase 9. Ngày 2026-12-20, chủ dự án duyệt kết quả [Phase 9](#phase-9) và cho chuyển sang [Phase 10](#phase-10). Đã gửi mockup máy tính và điện thoại, đang chờ duyệt trước khi lập trình.
 
 ## Bảng tổng hợp tiến độ các Phase
 
@@ -21,8 +21,8 @@
 | [Phase 6](#phase-6) | Cửa hàng, tìm kiếm và chi tiết sản phẩm | C01, C02 | Hoàn thành | Đã duyệt (2026-12-20) |
 | [Phase 7](#phase-7) | Thêm, sửa, đổi giá và ẩn sản phẩm | G02, C01, C02 | Hoàn thành | Đã duyệt (2026-12-20) |
 | [Phase 8](#phase-8) | Giỏ hàng, yêu thích và cách ly tài khoản | A03, C03, C04, C05, D01 | Hoàn thành | Đã duyệt (2026-12-20) |
-| [Phase 9](#phase-9) | Chốt giá, tạo đơn và xuất PDF tiếng Việt | D01, D02, D03, G01 (đọc chi tiết) | Đã kiểm thử | Chờ duyệt Phase 9 |
-| [Phase 10](#phase-10) | Tiếp nhận và xử lý đơn hàng | D04, G01 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 9](#phase-9) | Chốt giá, tạo đơn và xuất PDF tiếng Việt | D01, D02, D03, G01 (đọc chi tiết) | Hoàn thành | Đã duyệt (2026-12-20) |
+| [Phase 10](#phase-10) | Tiếp nhận và xử lý đơn hàng | D04, G01 | Đã gửi mockup | Chờ duyệt giao diện |
 | [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Chưa bắt đầu | Chưa duyệt |
@@ -1166,6 +1166,15 @@ Nghiệm thu dứt điểm lỗi thứ hai. Mức giá khách đồng ý phải 
 **Liên kết** — D04, G01 · Mục 3.d, 5.b, 6.2(2).
 
 Hai vai trò quản trị tra cứu, xác nhận và kết thúc đơn theo quy trình P0.
+
+**Điểm dừng duyệt giao diện trước khi lập trình**
+
+- [ ] Chủ dự án duyệt bộ 7 ảnh ngày 2026-12-20 trong `BTEC-Phase10-Mockup`, lưu ngoài Git và `dist/`. Tên, số liên hệ, mã đơn và giá trong ảnh là dữ liệu minh họa. Bộ ảnh không dùng để chứng minh kết quả kiểm thử.
+- Ảnh 01–02 và 03–04 lần lượt minh họa danh sách và chi tiết đơn trên máy tính và điện thoại. Máy tính dùng bảng, điện thoại dùng thẻ. Đề xuất 5 đơn mỗi trang, tìm theo mã, tên, điện thoại hoặc địa chỉ kết hợp bộ lọc trạng thái. Khi quay lại danh sách hoặc bấm **Làm mới**, giữ bộ lọc và trang đang xem nếu còn hợp lệ.
+- Mở chi tiết để xem số điện thoại, cách nhận, địa điểm và ghi chú. **Gọi điện** hoặc **Sao chép số** để liên hệ Zalo thủ công. Giữ trạng thái chờ nếu chưa liên hệ được. Giá và tổng lấy từ đơn đã chốt ở Phase 9.
+- Ảnh 05–06 minh họa xác nhận đơn, hoàn thành, hủy và cảnh báo khi người khác đã cập nhật đơn. Tải lại dữ liệu trước khi thao tác tiếp, không ghi đè thay đổi mới.
+- Ảnh 07 minh họa thao tác sau xác nhận và hai trạng thái kết thúc. Đơn đang chờ hoặc đã xác nhận có thể hủy sau bước xác nhận thao tác. Đơn hoàn thành hoặc đã hủy chỉ cho xem lại. Không sửa tiền hoặc xóa đơn.
+- Khi triển khai, kiểm tra thêm lúc tải, danh sách trống, không có kết quả, lỗi mạng và mất quyền. Phase 10 dùng nút **Làm mới**. Lịch kiểm tra 60 giây thuộc Phase 13.
 
 #### 2) Phạm vi file/module dự kiến tạo hoặc sửa
 
