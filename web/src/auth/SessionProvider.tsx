@@ -116,8 +116,10 @@ export function SessionProvider() {
   }
 
   const guestForm = useEffectEvent(() => session.state === "guest" || session.state === "landing");
-  const editing = useEffectEvent(() => session.state === "active" && session.page === "adminProducts"
-    && (suspended || document.querySelector(".product-editor")));
+  const editing = useEffectEvent(() => session.state === "active" && (
+    (session.page === "adminProducts" && (suspended || document.querySelector(".product-editor"))) ||
+    (session.page === "shop" && (suspended || document.querySelector(".receive, .order-complete")))
+  ));
   const onSamePage = useEffectEvent(() => session.state === "active"
     && ["about", "home", "products", "achievements"].includes(session.page));
 
@@ -207,7 +209,7 @@ export function SessionProvider() {
   if (session.state === "active") {
     const studio = <Studio key={session.user.id + ":" + session.user.role} user={session.user}
       page={session.page} onLogout={logout} onDenied={() => check("denied")} />;
-    if (session.page !== "adminProducts") return studio;
+    if (session.page !== "adminProducts" && session.page !== "shop") return studio;
     return <><Activity key={session.user.id + ":" + session.user.role} mode={suspended ? "hidden" : "visible"}>
       {studio}
     </Activity>

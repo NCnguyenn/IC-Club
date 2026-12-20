@@ -91,6 +91,7 @@ export function Shop({ user, pickupAddress, onDenied }: {
   }
 
   if (checkout) return <Checkout items={checkout} direct={!!selected} fullName={user.fullName}
+    account={user.id} onDenied={onDenied} cancel={() => { setCheckout(undefined); select(null); }}
     pickupAddress={pickupAddress} cartCount={shopping.count}
     back={() => { setCheckout(undefined); if (!selected) openCart(); }} />;
 
@@ -99,7 +100,7 @@ export function Shop({ user, pickupAddress, onDenied }: {
       <div className="shop-heading">
         <div>
           <h1>Cửa hàng<span aria-hidden="true">.</span></h1>
-          <p>Dữ liệu mẫu · Chưa nhận đơn</p>
+          <p>Dữ liệu mẫu · Chỉ đặt hàng thử</p>
         </div>
         <i className="studio-trace" />
         <div className="buy-pair">

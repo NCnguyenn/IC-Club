@@ -62,7 +62,7 @@ export function CartDrawer({ shopping, close, checkout }: {
         <p>Chưa bao gồm phí giao hàng.</p>
         <button className="buy-btn solid" disabled={cart.busy || unavailable}
           onClick={() => checkout(items)}>Thông tin nhận hàng <span aria-hidden="true">→</span></button>
-        <small>Dữ liệu mẫu · Chưa nhận đơn</small>
+        <small>Dữ liệu mẫu · Chỉ đặt hàng thử</small>
       </footer>
     </>)}
   </dialog>;

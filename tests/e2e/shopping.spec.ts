@@ -72,7 +72,7 @@ async function setup(context: BrowserContext) {
 
 const cart = (page: Page, count: number) => page.getByRole("button", { name: "Giỏ hàng (" + count + ")" });
 const card = (page: Page, name: string) => page.getByRole("article").filter({ hasText: name });
-const submit = (page: Page) => page.getByRole("button", { name: "Kiểm tra thông tin" });
+const submit = (page: Page) => page.getByRole("button", { name: "Đặt hàng thử", exact: true });
 const openDetails = (page: Page) => page.getByRole("button", { name: esp.name, exact: true }).click();
 const buy = (page: Page) => page.getByRole("button", { name: "Mua ngay" }).click();
 const checkWidth = async (page: Page) => {
@@ -170,8 +170,14 @@ for (const width of [320, 390, 768, 1366]) {
     await name.fill("Tên thử");
     await page.getByLabel(/Số điện thoại/).fill("012 345 6789");
     await page.getByRole("checkbox", { name: /xác nhận họ tên/ }).check();
+    await page.route("**/api/orders", route => {
+      expect(route.request().postDataJSON()).toMatchObject({ name: "Tên thử", method: "pickup",
+        phone: "0123456789", address: "", confirmed: true });
+      return route.fulfill({ status: 429, json: { error: "Vui lòng thử lại." } });
+    });
     await submit(page).click();
-    await expect(page.getByRole("status")).toContainText("hợp lệ");
+    await expect(page.getByRole("alert")).toContainText("thử lại sau một phút");
+    await expect(name).toHaveValue("Tên thử");
     await checkWidth(page);
     await page.getByRole("button", { name: "Quay lại giỏ hàng" }).click();
     await drawer.getByRole("button", { name: /Xóa.*Arduino/ }).click();

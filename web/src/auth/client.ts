@@ -1,5 +1,6 @@
 import type { AdminCatalogPage, AdminProduct, CatalogPage, ProductInfo } from "../../../shared/catalog";
 import type { CartLine } from "../../../shared/shopping";
+import type { Order, OrderIssue, OrderRequest } from "../../../shared/orders";
 
 export const customersPath = "/admin/khach-hang";
 export const adminProductsPath = "/admin/san-pham";
@@ -79,7 +80,7 @@ export type Credentials =
 type ApiPath = "/api/auth" | "/api/auth-otp-send" | "/api/me" | "/api/club";
 
 type CatalogPath = "/api/products" | "/api/admin-products";
-function request(path: ApiPath | "/api/cart" | "/api/favorites" | "/api/admin-products" | `/api/admin-customers?${string}` | `${CatalogPath}?${string}`,
+function request(path: ApiPath | "/api/cart" | "/api/favorites" | "/api/orders" | `/api/orders?${string}` | "/api/admin-products" | `/api/admin-customers?${string}` | `${CatalogPath}?${string}`,
   signal: AbortSignal, options?: RequestInit) {
   return fetch(path, {
     ...options,
@@ -125,6 +126,31 @@ export async function shopping<K extends keyof Shopping>(path: K, account: strin
     throw new Error();
   }
   return response.json();
+}
+
+export async function placeOrder(account: string, body: OrderRequest, signal: AbortSignal):
+Promise<{ order: Order } | OrderIssue | null> {
+  const response = await request("/api/orders", signal, {
+    method: "POST", headers: { "X-Account-Id": account, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (response.status === 401 || response.status === 403) return null;
+  if (response.status === 429) return { error: "Bạn đặt đơn quá nhanh. Hãy thử lại sau một phút." };
+  if (!response.ok && ![400, 409, 413, 422].includes(response.status)) throw new Error();
+  const result = await response.json();
+  if (response.ok ? !result?.order?.code : !result?.error) throw new Error();
+  return result;
+}
+
+export async function readOrder(account: string, code: string, signal: AbortSignal): Promise<Order | null> {
+  const response = await request(`/api/orders?code=${encodeURIComponent(code)}`, signal, {
+    headers: { "X-Account-Id": account },
+  });
+  if ([401, 403, 404].includes(response.status)) return null;
+  if (!response.ok) throw new Error();
+  const { order } = await response.json();
+  if (order?.code !== code) throw new Error();
+  return order;
 }
 
 export function fetchProduct(id: string, signal: AbortSignal) {
