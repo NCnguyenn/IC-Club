@@ -7,7 +7,7 @@ const lifetime = 300;
 const middleware = { "x-neon-auth-middleware": "true" };
 const pages = new Set([
   "/ve-clb", "/san-pham", "/thanh-tich", "/cua-hang",
-  "/admin/khach-hang", "/", "/index.html", "/tai-khoan", "/tai-khoan.html", "/yeu-cau",
+  "/admin/khach-hang", "/admin/san-pham", "/", "/index.html", "/tai-khoan", "/tai-khoan.html", "/yeu-cau",
   "/theo-doi-yeu-cau.html", "/san-pham.html", "/ho-tro-ky-thuat.html", "/dat-lam-rieng.html",
 ]);
 const headers = { "cache-control": "no-store", "referrer-policy": "no-referrer", "x-content-type-options": "nosniff" };

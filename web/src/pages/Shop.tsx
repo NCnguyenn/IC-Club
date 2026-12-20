@@ -1,4 +1,5 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useCatalog } from "../components/useCatalog";
 import { fetchProduct, fetchProducts } from "../auth/client";
 import { ProductCard } from "../components/ProductCard";
 import { ProductDetail } from "../components/ProductDetail";
@@ -10,58 +11,6 @@ function readPage({ q, category, sort, page }: typeof initial, signal: AbortSign
   return fetchProducts(new URLSearchParams({
     q: q.trim(), category, sort, page: String(page), pageSize: "8",
   }), signal);
-}
-
-function useCatalog<K, T>(key: K, read: (key: K, signal: AbortSignal) => Promise<T | null>,
-  onDenied: () => void, delay = 0) {
-  const [result, setResult] = useState<{ key?: K; data?: T; error?: string }>();
-  const [attempt, setAttempt] = useState(0);
-  const deny = useEffectEvent(onDenied);
-
-  function retry() {
-    setResult(previous => ({ data: previous?.data }));
-    setAttempt(value => value + 1);
-  }
-
-  useEffect(() => {
-    const pending = new AbortController();
-    const { signal } = pending;
-    function fail(error: string) {
-      setResult(previous => ({ key, data: previous?.data, error }));
-    }
-    function offline() {
-      pending.abort();
-      window.clearTimeout(timer);
-      fail("Mất kết nối mạng. Hãy kiểm tra kết nối rồi thử lại.");
-    }
-    async function load() {
-      if (!navigator.onLine) return offline();
-      try {
-        const data = await read(key, signal);
-        if (signal.aborted) return;
-        if (data === null) return deny();
-        setResult({ key, data });
-      } catch (error) {
-        if (signal.aborted) return;
-        fail(error instanceof Error && error.name === "NotFoundError"
-          ? "Không tìm thấy sản phẩm." : "Chưa thể tải sản phẩm. Vui lòng thử lại.");
-      }
-    }
-    const timer = window.setTimeout(load, delay);
-    window.addEventListener("offline", offline);
-    return () => {
-      pending.abort();
-      window.clearTimeout(timer);
-      window.removeEventListener("offline", offline);
-    };
-  }, [key, read, attempt, delay]);
-
-  return {
-    data: result?.key === key && !result?.error ? result?.data : undefined,
-    error: result?.key === key ? result?.error : undefined,
-    previous: result?.data,
-    retry,
-  };
 }
 
 function SelectedProduct({ id, onDenied, onClose }: { id: string; onDenied: () => void; onClose: () => void }) {
@@ -126,6 +75,10 @@ export function Shop({ onDenied }: { onDenied: () => void }) {
         <p role="status" tabIndex={-1} ref={count}>
           {data ? data.total + " sản phẩm" : !error && "Đang tải sản phẩm…"}
         </p>
+        <button disabled={!data && !error} onClick={retry}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 8a10 10 0 1 0-1 10M22 2v6h-6" /></svg>
+          Làm mới
+        </button>
         <button disabled={!filtered} onClick={() => {
           setFilters({ ...initial });
           search.current?.focus();

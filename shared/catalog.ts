@@ -11,6 +11,9 @@ export type Product = {
   altText: string;
 };
 export type ProductInfo = Product & { details: string; priceVersion: number };
+export type AdminProductRow = Product & { version: number; isVisible: boolean };
+export type AdminProduct = AdminProductRow & ProductInfo;
+export type AdminCatalogPage = Omit<CatalogPage, "products"> & { products: AdminProductRow[] };
 export type CatalogPage = {
   categories: Category[];
   products: Product[];

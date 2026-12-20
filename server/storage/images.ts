@@ -44,12 +44,14 @@ export async function signProductImages(rows: { id: string; key: string | null }
   const images = new Map<string, string>();
   if (!process.env.CLUB_STORAGE || !rows.length) return images;
   const { client, bucket } = storageConfig(process.env.CLUB_STORAGE);
+  // Giữ URL ổn định trong 5 phút khi polling. Chữ ký vẫn còn ít nhất 10 phút.
+  const signingDate = new Date(Math.floor(Date.now() / 300000) * 300000);
   try {
     await Promise.all(rows.map(async ({ id, key }) => {
       if (!key || !/^products\/[a-z0-9-]+\/[a-zA-Z0-9_-]+\.webp$/.test(key)
         || !key.startsWith("products/" + id + "/")) return;
       const command = new GetObjectCommand({ Bucket: bucket, Key: key });
-      images.set(id, await getSignedUrl(client, command, { expiresIn: 900 }));
+      images.set(id, await getSignedUrl(client, command, { expiresIn: 900, signingDate }));
     }));
     return images;
   } finally {

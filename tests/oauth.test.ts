@@ -112,6 +112,14 @@ it("từ chối đích giả mạo, thiếu challenge và lỗi dịch vụ", as
   }
 });
 
+it("giữ đích quản lý sản phẩm sau xác thực", async () => {
+  const target = "/admin/san-pham";
+  const { callback, cookie } = await begin(target);
+  call.mockResolvedValueOnce(Response.json({ session: {}, user: {} }));
+  finishLogin.mockResolvedValueOnce(Response.json({ success: true }, { headers: { "set-cookie": session } }));
+  expectClean(await complete(callback, cookie, "neon_auth_session_verifier=valid"), target);
+});
+
 it.each(["challenge", "challange"])("đổi verifier bằng đúng cookie Neon session_%s", async key => {
   const token = challenge.replace("challenge", key);
   const { callback, cookie } = await begin(destination, token);

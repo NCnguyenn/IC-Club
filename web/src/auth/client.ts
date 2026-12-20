@@ -1,6 +1,10 @@
-import type { CatalogPage, ProductInfo } from "../../../shared/catalog";
+import type { AdminCatalogPage, AdminProduct, CatalogPage, ProductInfo } from "../../../shared/catalog";
 
 export const customersPath = "/admin/khach-hang";
+export const adminProductsPath = "/admin/san-pham";
+export function canManageProducts(role: AccountInfo["role"]) {
+  return role === "ADMIN" || role === "SUB_ADMIN";
+}
 const clubPages = new Map<string, "home" | "about" | "products" | "achievements" | "shop">([
   ["/cua-hang", "shop"],
   ["/", "home"], ["/index.html", "home"], ["/ve-clb", "about"],
@@ -9,10 +13,11 @@ const clubPages = new Map<string, "home" | "about" | "products" | "achievements"
 const titles = {
   home: "Trang chủ", about: "Về CLB", products: "Sản phẩm", achievements: "Thành tích",
   account: "Tài khoản", blocked: "Tài khoản", customers: "Danh sách khách hàng", shop: "Cửa hàng",
+  adminProducts: "Quản lý sản phẩm",
 };
 const allowedPages = new Set([
   ...clubPages.keys(),
-  customersPath,
+  customersPath, adminProductsPath,
   "/tai-khoan", "/tai-khoan.html", "/yeu-cau",
   "/theo-doi-yeu-cau.html", "/san-pham.html", "/ho-tro-ky-thuat.html", "/dat-lam-rieng.html",
 ]);
@@ -50,9 +55,10 @@ export function showAccount(role: AccountInfo["role"], denied: boolean) {
   const target = destination();
   const path = target.split(/[?#]/, 1)[0];
   const customers = path === customersPath;
-  const blocked = denied || (customers && role !== "ADMIN");
+  const products = path === adminProductsPath;
+  const blocked = denied || (customers && role !== "ADMIN") || (products && !canManageProducts(role));
   history.replaceState(null, "", blocked ? "/tai-khoan" : target);
-  const page = blocked ? "blocked" : customers ? "customers" : clubPages.get(path) ?? "account";
+  const page = blocked ? "blocked" : customers ? "customers" : products ? "adminProducts" : clubPages.get(path) ?? "account";
   document.title = titles[page] + " · BTEC IC Club";
   return page;
 }
@@ -71,7 +77,9 @@ export type Credentials =
 
 type ApiPath = "/api/auth" | "/api/auth-otp-send" | "/api/me" | "/api/club";
 
-function request(path: ApiPath | `/api/admin-customers?${string}` | `/api/products?${string}`, signal: AbortSignal, options?: RequestInit) {
+type CatalogPath = "/api/products" | "/api/admin-products";
+function request(path: ApiPath | "/api/admin-products" | `/api/admin-customers?${string}` | `${CatalogPath}?${string}`,
+  signal: AbortSignal, options?: RequestInit) {
   return fetch(path, {
     ...options,
     credentials: "same-origin",
@@ -82,8 +90,8 @@ function request(path: ApiPath | `/api/admin-customers?${string}` | `/api/produc
   });
 }
 
-async function catalog<T>(params: URLSearchParams, signal: AbortSignal): Promise<T | null> {
-  const response = await request(`/api/products?${params}`, signal);
+async function catalog<T>(params: URLSearchParams, signal: AbortSignal, path: CatalogPath = "/api/products"): Promise<T | null> {
+  const response = await request(`${path}?${params}`, signal);
   if (response.status === 401 || response.status === 403) return null;
   if (response.status === 404) throw new DOMException("Không tìm thấy sản phẩm.", "NotFoundError");
   if (!response.ok) throw new Error();
@@ -96,6 +104,26 @@ export function fetchProducts(params: URLSearchParams, signal: AbortSignal) {
 
 export function fetchProduct(id: string, signal: AbortSignal) {
   return catalog<ProductInfo>(new URLSearchParams({ id }), signal);
+}
+
+export function fetchAdminProducts(params: URLSearchParams, signal: AbortSignal) {
+  return catalog<AdminCatalogPage>(params, signal, "/api/admin-products");
+}
+
+export function fetchAdminProduct(id: string, signal: AbortSignal) {
+  return catalog<AdminProduct>(new URLSearchParams({ id }), signal, "/api/admin-products");
+}
+
+export async function saveProduct(body: FormData, signal: AbortSignal) {
+  const response = await request("/api/admin-products", signal, { method: body.has("id") ? "PATCH" : "POST", body });
+  if (response.status === 401 || response.status === 403) return null;
+  if (response.status === 409) return "conflict";
+  if (response.status === 400 || response.status === 413 || response.status === 422) {
+    const { error, field } = await response.json();
+    if (typeof error === "string" && typeof field === "string") return { field, error };
+  }
+  if (!response.ok) throw new Error();
+  return "saved";
 }
 
 export async function fetchCustomers(page: number, signal: AbortSignal, etag: string | null) {

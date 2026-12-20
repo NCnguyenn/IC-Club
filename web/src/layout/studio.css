@@ -408,6 +408,7 @@
 .studio .studio-empty svg:last-child { position: absolute; top: 22%; left: 35%; width: 30%; transform: scaleY(.85); transform-origin: top; }
 .studio .studio-profile > a {
   grid-column: 2;
+  min-height: 2.5em;
   display: flex;
   align-items: center;
   padding-left: 1.5em;

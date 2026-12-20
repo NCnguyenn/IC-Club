@@ -2,10 +2,10 @@ import { and, asc, count, desc, eq, sql } from "drizzle-orm";
 import type { AppDatabase } from "../db/client";
 import { categories, productImages, products } from "../db/schema";
 import { signProductImages } from "../storage/images";
-import type { CatalogPage, CatalogSort, Product, ProductInfo } from "../../shared/catalog";
+import type { AdminCatalogPage, AdminProduct, CatalogPage, CatalogSort, Product, ProductInfo } from "../../shared/catalog";
 
 type Filters = { category: string; q: string; sort: CatalogSort; page: number; pageSize: number };
-const slug = /^[a-z0-9][a-z0-9-]{0,99}$/;
+export const slug = /^[a-z0-9][a-z0-9-]{0,99}$/;
 const sorts: CatalogSort[] = ["default", "name", "price-asc", "price-desc"];
 
 export function catalogQuery(params: URLSearchParams): Filters | { id: string } | null {
@@ -52,15 +52,23 @@ const ranks = Array.from(letters, letter => {
 }).join("");
 const nameOrder = sql`translate(${products.name}, ${letters + letters.toUpperCase()}, ${ranks + ranks}) collate "C"`;
 
-export async function readCatalog(db: AppDatabase, filters: Filters): Promise<CatalogPage> {
-  const { category, q, sort, page, pageSize } = filters;
+function search({ category, q }: Filters) {
   const terms = [...new Set(fold(q).split(/\s+/).filter(Boolean))];
-  const where = and(visible, category ? eq(products.categoryId, category) : undefined,
+  return and(category ? eq(products.categoryId, category) : undefined,
     ...terms.map(term => sql`strpos(${haystack}, ${term}) > 0`));
+}
+
+function publishedCategories(db: AppDatabase) {
+  return db.select({ id: categories.id, name: categories.name }).from(categories)
+    .where(eq(categories.isVisible, true)).orderBy(categories.sortOrder, categories.id);
+}
+
+export async function readCatalog(db: AppDatabase, filters: Filters): Promise<CatalogPage> {
+  const { sort, page, pageSize } = filters;
+  const where = and(visible, search(filters));
   const offset = (page - 1) * pageSize;
   const result = await db.transaction(async tx => {
-    const options = await tx.select({ id: categories.id, name: categories.name }).from(categories)
-      .where(eq(categories.isVisible, true)).orderBy(categories.sortOrder, categories.id);
+    const options = await publishedCategories(tx);
     const join = eq(products.categoryId, categories.id);
     const [{ total }] = await tx.select({ total: count() }).from(products).innerJoin(categories, join).where(where);
     const query = tx.select({ ...fields, key: productImages.thumbKey }).from(products)
@@ -88,4 +96,36 @@ export async function readProduct(db: AppDatabase, id: string): Promise<ProductI
   const { key, ...product } = row;
   const images = await signProductImages([{ id, key }]);
   return { ...product, image: images.get(id) ?? null };
+}
+
+// Chỉ dùng sau khi kiểm tra products.manage. Giữ truy vấn cửa hàng tách biệt để không lộ hàng ẩn.
+export async function readAdminProducts(db: AppDatabase, params: URLSearchParams):
+  Promise<AdminCatalogPage | AdminProduct | 400 | 404> {
+  const status = params.get("status") || "all";
+  if (!["all", "hidden", "visible"].includes(status) || params.getAll("status").length > 1
+    || params.has("sort") || (params.has("id") && params.size !== 1)) return 400;
+  params.delete("status");
+  if (!params.has("id") && !params.has("pageSize")) params.set("pageSize", "5");
+  const query = catalogQuery(params);
+  if (!query) return 400;
+  const adminFields = { ...fields, version: products.version, isVisible: products.isVisible };
+  if ("id" in query) {
+    const [row] = await db.select({ ...adminFields, details: products.details, priceVersion: products.priceVersion,
+      key: productImages.objectKey }).from(products)
+      .leftJoin(productImages, primary).where(eq(products.id, query.id));
+    if (!row) return 404;
+    const {key, ...product} = row;
+    return {...product, image: (await signProductImages([{ id: query.id, key }])).get(query.id) ?? null};
+  }
+  const {page, pageSize} = query;
+  const where = and(search(query), status === "all" ? undefined : eq(products.isVisible, status === "visible"));
+  const options = await publishedCategories(db);
+  const join = eq(products.categoryId, categories.id);
+  const [{ total }] = await db.select({ total:count() }).from(products).innerJoin(categories, join).where(where);
+  const rows = await db.select({ ...adminFields, key:productImages.thumbKey }).from(products)
+    .innerJoin(categories, join).leftJoin(productImages, primary).where(where)
+    .orderBy(desc(products.updatedAt), products.sortOrder, products.id).limit(pageSize).offset((page-1)*pageSize);
+  const images = await signProductImages(rows);
+  return { categories:options, page, pageSize, total,
+    products:rows.map(({key, ...row}) => ({...row, image:key ? images.get(row.id) ?? null : null})) };
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ClubData } from "../../../shared/club";
 import bridge from "../../../assets/landing/bridge.svg";
-import { customersPath, type AccountInfo } from "../auth/client";
+import { adminProductsPath, canManageProducts, customersPath, type AccountInfo } from "../auth/client";
 import { SnowToggle, useSnow } from "../components/SnowToggle";
 import { Logout, PersonIcon, roles } from "../pages/Account";
 import "./studio.css";
@@ -79,6 +79,14 @@ export function Header({ user, onLogout, page, hasContact = true }: HeaderProps)
                 <span className="studio-role">{roles[user.role]}</span>
                 {content && <p className="mt-2 text-base wrap-anywhere">{user.email}</p>}
                 <a href="/tai-khoan"><PersonIcon />Tài khoản</a>
+                {canManageProducts(user.role) && (
+                  <a href={adminProductsPath}>
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <path d="M2 6 12 1 22 6v12l-10 5-10-5ZM2 6l10 5 10-5M12 11v12M7 3.5l10 5" />
+                    </svg>
+                    Quản lý sản phẩm
+                  </a>
+                )}
                 {user.role === "ADMIN" && (
                   <a href={customersPath}>
                     <svg aria-hidden="true" viewBox="0 0 24 24">

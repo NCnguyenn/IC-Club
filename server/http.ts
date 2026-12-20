@@ -9,20 +9,27 @@ export function json(data: unknown, status = 200, headers?: HeadersInit): Respon
 }
 
 // Giới hạn theo byte thực nhận, kể cả khi máy khách không gửi Content-Length.
-export async function readJson(request: Request, maxBytes: number): Promise<unknown> {
+export async function readBody(request: Request, maxBytes: number) {
   const reader = request.body?.getReader();
   if (!reader) return null;
-  const bytes = new Uint8Array(maxBytes);
+  const chunks: Uint8Array[] = [];
   let size = 0;
   while (true) {
     const { done, value } = await reader.read();
     if (done) break;
-    if (size + value.length > bytes.length) {
-      await reader.cancel();
+    if (size + value.length > maxBytes) {
+      // Dừng đọc mà không đóng luồng multipart giữa lúc Node đang cấp dữ liệu tệp.
+      reader.releaseLock();
       return json({ error: "Dữ liệu gửi quá lớn." }, 413);
     }
-    bytes.set(value, size);
+    chunks.push(value);
     size += value.length;
   }
-  return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(0, size)));
+  return Buffer.concat(chunks, size);
+}
+
+export async function readJson(request: Request, maxBytes: number): Promise<unknown> {
+  const bytes = await readBody(request, maxBytes);
+  if (!bytes || bytes instanceof Response) return bytes;
+  return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
 }

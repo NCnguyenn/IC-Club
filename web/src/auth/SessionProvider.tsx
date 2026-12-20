@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import { Activity, useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Studio } from "../layout/Studio";
 import { AccountLayout } from "./AccountLayout";
 import { Landing } from "../pages/Landing";
 import { Login } from "../pages/Login";
-import { api, customersPath, showAccount, showLogin, type AccountInfo, type Credentials } from "./client";
+import { adminProductsPath, api, customersPath, showAccount, showLogin, type AccountInfo, type Credentials } from "./client";
 
 const isHome = () => location.pathname === "/" || location.pathname === "/index.html";
 
@@ -15,6 +15,7 @@ type Session =
 
 export function SessionProvider() {
   const [session, setSession] = useState<Session>({ state: "checking" });
+  const [suspended, setSuspended] = useState<"checking" | "offline" | "unavailable" | null>(null);
   const pending = useRef<AbortController | null>(null);
   const channel = useRef<BroadcastChannel | null>(null);
   const leaving = useRef(false);
@@ -32,14 +33,15 @@ export function SessionProvider() {
     setSession({ state: "guest" });
   }, []);
 
-  const check = useCallback(async function checkSession(source: "local" | "broadcast" | "denied" = "local") {
+  const check = useCallback(async function checkSession(source: "local" | "broadcast" | "denied" | "resume" = "local") {
     if (leaving.current) return;
     const signal = begin();
-    setSession({ state: "checking" });
+    if (source !== "resume") setSession({ state: "checking" });
     if (document.hidden) return;
     function waitForNetwork() {
-      if (location.pathname !== customersPath || navigator.onLine) return false;
-      setSession({ state: "offline" });
+      if (![customersPath, adminProductsPath].includes(location.pathname) || navigator.onLine) return false;
+      if (source === "resume") setSuspended("offline");
+      else setSession({ state: "offline" });
       window.addEventListener("online", () => void checkSession(source), { once: true, signal });
       return true;
     }
@@ -64,9 +66,13 @@ export function SessionProvider() {
       }
       if (!data.user || !Number.isFinite(expires)) throw new Error();
       const page = showAccount(data.user.role, source === "denied");
+      setSuspended(null);
       setSession({ state: "active", user: data.user, expires, page });
     } catch {
-      if (!signal.aborted && !waitForNetwork()) setSession({ state: isHome() ? "landing" : "unavailable" });
+      if (!signal.aborted && !waitForNetwork()) {
+        if (source === "resume") setSuspended("unavailable");
+        else setSession({ state: isHome() ? "landing" : "unavailable" });
+      }
     }
   }, [begin]);
 
@@ -100,6 +106,8 @@ export function SessionProvider() {
   }
 
   const guestForm = useEffectEvent(() => session.state === "guest" || session.state === "landing");
+  const editing = useEffectEvent(() => session.state === "active" && session.page === "adminProducts"
+    && (suspended || document.querySelector(".product-editor")));
   const onSamePage = useEffectEvent(() => session.state === "active"
     && ["about", "home", "products", "achievements", "shop"].includes(session.page));
 
@@ -134,6 +142,14 @@ export function SessionProvider() {
     };
     const visibility = () => {
       if (guestForm()) return;
+      // Giữ bản nháp trong bộ nhớ khi đổi tab. pagehide và thay đổi phiên vẫn gỡ toàn bộ Studio.
+      if (editing()) {
+        if (document.hidden) {
+          pending.current?.abort();
+          flushSync(() => setSuspended("checking"));
+        } else void check("resume");
+        return;
+      }
       if (document.hidden) hide();
       else recheck();
     };
@@ -161,14 +177,35 @@ export function SessionProvider() {
       return () => window.clearTimeout(timeout);
     }
     if (session.state !== "active") return;
+    // Biểu mẫu không tải danh sách định kỳ. Kiểm tra lại quyền mà không đổi phiên bản đang sửa.
+    const refresh = () => {
+      if (editing() && !suspended && !document.hidden && navigator.onLine) void check("resume");
+    };
+    const interval = session.page === "adminProducts" ? window.setInterval(refresh, 60000) : undefined;
+    if (interval) window.addEventListener("online", refresh);
     const delay = Math.min(session.expires - Date.now(), 2147483647);
     const timer = window.setTimeout(check, delay);
-    return () => window.clearTimeout(timer);
-  }, [session, check]);
+    return () => {
+      window.clearTimeout(timer);
+      window.clearInterval(interval);
+      window.removeEventListener("online", refresh);
+    };
+  }, [session, check, suspended]);
 
   if (session.state === "landing") return <Landing />;
   if (session.state === "active") {
-    return <Studio user={session.user} page={session.page} onLogout={logout} onDenied={() => check("denied")} />;
+    const studio = <Studio user={session.user} page={session.page} onLogout={logout} onDenied={() => check("denied")} />;
+    if (session.page !== "adminProducts") return studio;
+    return <><Activity key={session.user.id + ":" + session.user.role} mode={suspended ? "hidden" : "visible"}>
+      {studio}
+    </Activity>
+      {suspended && <div className="shop-message" role="status">
+        {suspended === "checking" ? "Đang kiểm tra phiên…" : <>
+          <p>{suspended === "offline" ? "Mất kết nối mạng." : "Chưa kiểm tra được phiên."} Bản nháp vẫn được giữ trên tab này.</p>
+          <button onClick={() => check("resume")}>Thử lại</button>
+        </>}
+      </div>}
+    </>;
   }
 
   return <AccountLayout>{content()}</AccountLayout>;

@@ -6,6 +6,9 @@
 [functions]
   node_bundler = "esbuild"
 
+[functions.admin-products]
+  external_node_modules = ["sharp"]
+
 [context.production.environment]
   APP_ENV = "production"
 
