@@ -29,6 +29,7 @@ const expectedTables = [
   "orders",
   "order_items",
   "requests",
+  "messages",
 ];
 
 async function createMigratedTestDb() {
@@ -109,7 +110,7 @@ describe("Phase 2 — Danh sách ảnh mẫu và ánh xạ khóa", () => {
 });
 
 describe("Phase 2 — Migration Drizzle và nạp mẫu lặp an toàn trên PostgreSQL rỗng", () => {
-  it("tạo đủ 13 bảng trong schema public từ database rỗng và không có tài khoản demo", async () => {
+  it("tạo đủ 14 bảng trong schema public từ database rỗng và không có tài khoản demo", async () => {
     expect(existsSync(join(migrationsDir, "meta", "_journal.json"))).toBe(true);
     const sqlFiles = readdirSync(migrationsDir).filter((file) => file.endsWith(".sql"));
     expect(sqlFiles.length).toBeGreaterThanOrEqual(1);
@@ -265,6 +266,37 @@ describe("Phase 2 — Migration Drizzle và nạp mẫu lặp an toàn trên Pos
       await client.close();
     }
   });
+});
+
+it("0007 bảo toàn phiếu 0006, kể cả khóa, thời điểm tạo và phiếu đã xóa", async () => {
+  const client = new PGlite();
+  try {
+    const migrations = readMigrationFiles({ migrationsFolder: migrationsDir });
+    await client.exec(migrations.slice(0, 7).flatMap(m => m.sql).join("\n"));
+    await client.exec(`
+      INSERT INTO roles (code, name) VALUES ('CUSTOMER', 'Khách');
+      INSERT INTO users (neon_auth_id, full_name, email) VALUES (gen_random_uuid(), 'An', 'a@example.test');
+      INSERT INTO requests (user_id, request_id, type, name, email, subject, description, reference,
+                            quantity, topic, created_at, deleted_at)
+      SELECT id, gen_random_uuid(), 'CUSTOM', full_name, email, 'Mẫu PCB', 'Hai chiếc', '',
+             2, NULL, DATE '2026-11-02', NULL::timestamp FROM users
+      UNION ALL
+      SELECT id, gen_random_uuid(), 'SUPPORT', full_name, email, 'Học', 'ESP32', '',
+             NULL, 'Tìm hiểu điện tử', DATE '2026-12-01', DATE '2026-12-02' FROM users;
+    `);
+    const query = "SELECT * FROM requests ORDER BY id";
+    const before = (await client.query<{ created_at: Date }>(query)).rows;
+    expect(before).toHaveLength(2);
+    expect(migrations[7]).toBeDefined();
+    await client.exec(migrations[7].sql.join("\n"));
+    expect((await client.query(query)).rows).toEqual(before.map(row => ({
+      ...row, version: 1, updated_at: row.created_at,
+    })));
+    await expect(client.query("UPDATE requests SET status = 'OTHER'")).rejects.toMatchObject({ code: "23514" });
+    await expect(client.query("UPDATE requests SET version = 0")).rejects.toMatchObject({ code: "23514" });
+  } finally {
+    await client.close();
+  }
 });
 
 describe("Phase 4B.2 — Tư cách và phiên bản xác thực của users", () => {

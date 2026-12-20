@@ -12,7 +12,7 @@ async function setup(page:Page) {
   await page.route("**/api/me", route => state.user
     ? route.fulfill({json:{user:state.user,expiresAt:new Date(Date.now()+3600000).toISOString()}})
     : route.fulfill({status:401,json:{}}));
-  await page.route("**/api/requests**", route => {
+  await page.route(/\/api\/(requests|messages)(\?|$)/, route => {
     const req=route.request();
     expect(req.headers()["x-account-id"]).toBe(state.user?.id);
     expect(req.url()).not.toContain(sample.key);
@@ -27,7 +27,7 @@ async function setup(page:Page) {
     if(params.has("code")){
       if(state.user?.id!==owner.id || req.headers()["x-tracking-key"]!==sample.key || params.get("code")!==sample.code)
         return route.fulfill({status:404,json:{error:"Không tìm thấy yêu cầu."}});
-      return route.fulfill({json:{ticket:sample}});
+      return route.fulfill({json:{ticket:{...sample, version:1, updatedAt:sample.createdAt}, messages:[], hasOlder:false}});
     }
     const total=state.user?.id===owner.id?state.count:0;
     const current=Number(params.get("page"));

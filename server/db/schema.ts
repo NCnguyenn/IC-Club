@@ -13,7 +13,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { orderStatuses } from "../../shared/orders";
-import { topics } from "../../shared/requests";
+import { ticketStatuses, topics } from "../../shared/requests";
 
 export const roles = pgTable(
   "roles",
@@ -273,13 +273,16 @@ export const requests = pgTable(
     reference: text("reference").notNull(),
     quantity: integer("quantity"),
     topic: text("topic", { enum: topics }),
-    status: text("status", { enum: ["NEW"] }).notNull().default("NEW"),
+    status: text("status", { enum: ticketStatuses }).notNull().default("NEW"),
+    version: integer("version").notNull().default(1),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().default(sql`clock_timestamp()`),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().default(sql`clock_timestamp()`),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
   table => [
     uniqueIndex("requests_user_request_idx").on(table.userId, table.requestId),
     index("requests_user_created_idx").on(table.userId, table.createdAt, table.id),
+    index("requests_updated_idx").on(table.updatedAt, table.id).where(sql`${table.deletedAt} IS NULL`),
     check("requests_type_check", sql`(
       ${table.type} = 'CUSTOM' AND ${table.topic} IS NULL
       AND ${table.quantity} IS NOT NULL AND ${table.quantity} BETWEEN 1 AND 999
@@ -287,7 +290,29 @@ export const requests = pgTable(
       ${table.type} = 'SUPPORT' AND ${table.quantity} IS NULL AND ${table.topic} IS NOT NULL
       AND ${table.topic} IN ('Tìm hiểu điện tử', 'Bài thực hành môn học', 'Đồ án và sản phẩm', 'Thông tin và giá sản phẩm')
     )`),
-    check("requests_status_check", sql`${table.status} = 'NEW'`),
+    check("requests_status_check", sql`${table.status} IN ('NEW', 'IN_PROGRESS', 'COMPLETED')`),
+    check("requests_version_check", sql`${table.version} > 0`),
+  ],
+);
+
+export const messages = pgTable(
+  "messages",
+  {
+    id: integer("id").generatedAlwaysAsIdentity().primaryKey(),
+    ticketId: integer("ticket_id").notNull().references(() => requests.id, { onDelete: "restrict" }),
+    authorId: uuid("author_id").notNull().references(() => users.id, { onDelete: "restrict" }),
+    roleCode: text("role_code").notNull().references(() => roles.code, { onDelete: "restrict" }),
+    staff: boolean("staff").notNull(),
+    requestId: uuid("request_id").notNull(),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().default(sql`clock_timestamp()`),
+  },
+  table => [
+    uniqueIndex("messages_author_request_idx").on(table.authorId, table.requestId),
+    index("messages_author_created_idx").on(table.authorId, table.createdAt),
+    index("messages_ticket_id_idx").on(table.ticketId, table.id),
+    check("messages_staff_check", sql`NOT ${table.staff} OR ${table.roleCode} IN ('ADMIN', 'SUB_ADMIN')`),
+    check("messages_body_check", sql`length(${table.body}) BETWEEN 1 AND 1600 AND ${table.body} ~ '[^[:space:]]'`),
   ],
 );
 

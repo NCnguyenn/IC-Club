@@ -112,7 +112,7 @@ it("từ chối đích giả mạo, thiếu challenge và lỗi dịch vụ", as
   }
 });
 
-it.each(["/admin/san-pham", "/admin/don-hang", "/dat-lam-rieng", "/ho-tro-ky-thuat?san-pham=robot",
+it.each(["/admin/san-pham", "/admin/don-hang", "/admin/phieu?ma=HT-0003", "/dat-lam-rieng", "/ho-tro-ky-thuat?san-pham=robot",
   "/yeu-cau?ma=YC-0001#khoa=thu-nghiem"])("giữ đích nội bộ %s sau xác thực", async target => {
   const { callback, cookie, body } = await begin(target);
   expect(JSON.stringify(body)).not.toMatch(/thu-nghiem|YC-0001|san-pham|yeu-cau/);

@@ -27,15 +27,29 @@ export type TicketInput = {
   topic: typeof topics[number] | null;
 };
 
+export const ticketStatuses = ["NEW", "IN_PROGRESS", "COMPLETED"] as const;
+export type TicketStatus = typeof ticketStatuses[number];
+
 export type Ticket = Omit<TicketInput, "requestId"> & {
   code: string;
   key: string;
-  status: "NEW";
+  status: TicketStatus;
   createdAt: string;
 };
 
 export type TicketPage = {
   tickets: Pick<Ticket, "code" | "key" | "subject" | "type" | "createdAt" | "status" | "topic">[];
+  page: number;
+  pageSize: number;
+  total: number;
+};
+
+export type ThreadTicket = Omit<Ticket, "key"> & { version: number; updatedAt: string };
+export type ThreadMessage = { id: number; body: string; staff: boolean; createdAt: string };
+export type ThreadData = { ticket: ThreadTicket; messages: ThreadMessage[]; hasOlder: boolean };
+
+export type AdminTicketPage = {
+  tickets: Pick<ThreadTicket, "code" | "type" | "subject" | "updatedAt" | "status">[];
   page: number;
   pageSize: number;
   total: number;

@@ -70,6 +70,7 @@ test.each(["CUSTOMER", "SUB_ADMIN", "ADMIN"] as const)("Tài khoản %s có hai 
   expect(html).toContain('href="/yeu-cau"');
   expect(html).not.toContain("Bạn chưa có yêu cầu nào.");
   expect(html.includes(customersPath)).toBe(role === "ADMIN");
+  expect(html.includes('href="/admin/phieu"')).toBe(role !== "CUSTOMER");
   expect(html.match(/Đăng xuất/g)).toHaveLength(1);
 });
 

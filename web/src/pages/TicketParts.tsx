@@ -1,11 +1,15 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import type { Ticket } from "../../../shared/requests";
+import type { Ticket, TicketStatus } from "../../../shared/requests";
 import type { AccountInfo } from "../auth/client";
 import "./requests.css";
 
 export type TicketProps = { user: AccountInfo; onDenied: () => void };
 
 const icons = {
+  chat: "M22 11a10 9 0 1 0-17 6l-2 5 7-2a10 9 0 0 0 12-9Z",
+  check: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 12l3 3 7-7",
+  plane: "M2 9 22 2l-7 20-4-9-9-4ZM11 13 22 2",
+  trash: "M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7",
   box: "M2 7l10-5 10 5v10l-10 5-10-5V7L12 12 22 7M12 12v10",
   user: "M18 7a6 6 0 1 1-12 0 6 6 0 0 1 12 0M2 22a10 8 0 0 1 20 0",
   book: "M12 6Q7 2 1 4v16q6-2 11 2 5-4 11-2V4Q17 2 12 6v16",
@@ -26,15 +30,23 @@ export function Icon({ name }: { name: keyof typeof icons }) {
   return <svg aria-hidden="true" viewBox="0 0 24 24"><path d={icons[name]}/></svg>;
 }
 
-export function Title({ children, back, badge }: { children: ReactNode; back?: ReactNode; badge?: boolean }) {
+export function Title({ children, back, badge, action }: {
+  children: ReactNode; back?: ReactNode; badge?: TicketStatus; action?: ReactNode;
+}) {
   return <div className="rq-heading">
     {back ?? <span className="rq-label">Yêu cầu</span>}
-    <div><h1>{children}<span aria-hidden="true">.</span></h1>{badge && <NewBadge/>}<i className="rq-lines" aria-hidden="true" /></div>
+    <div><h1>{children}<span aria-hidden="true">.</span></h1>
+      {badge && <StatusBadge status={badge}/>}<i className="rq-lines" aria-hidden="true" />{action}
+    </div>
   </div>;
 }
 
-export function NewBadge() {
-  return <span className="rq-new"><Icon name="clock"/>Mới</span>;
+export const statusNames = { NEW:"Mới", IN_PROGRESS:"Đang trao đổi", COMPLETED:"Hoàn tất" };
+
+export function StatusBadge({ status }: { status: TicketStatus }) {
+  return <span className="rq-new" data-status={status}>
+    <Icon name={status === "NEW" ? "clock" : status === "COMPLETED" ? "check" : "chat"}/>{statusNames[status]}
+  </span>;
 }
 
 export function ticketDate(date: string, time = true) {
@@ -50,7 +62,7 @@ export function ticketPath({ code, key }: Pick<Ticket, "code" | "key">) {
   return "/yeu-cau?ma=" + encodeURIComponent(code) + "#khoa=" + encodeURIComponent(key);
 }
 
-export function CopyLink({ ticket, primary }: { ticket: Ticket; primary?: boolean }) {
+export function CopyLink({ ticket, primary }: { ticket: Pick<Ticket, "code" | "key">; primary?: boolean }) {
   const [status, setStatus] = useState<"copied" | "manual">();
   const link = location.origin + ticketPath(ticket);
   async function copy() {
@@ -83,7 +95,7 @@ export function Received({ ticket }: { ticket: Ticket }) {
       <h2>{ticket.subject}</h2>
       <dl>
         <div><dt>Mã yêu cầu</dt><dd>{ticket.code}</dd></div>
-        <div><dt>Trạng thái</dt><dd><NewBadge/></dd></div>
+        <div><dt>Trạng thái</dt><dd><StatusBadge status={ticket.status}/></dd></div>
         <div><dt>Thời gian gửi</dt><dd>{ticketDate(ticket.createdAt)}</dd></div>
       </dl>
       <div className="rq-links">

@@ -1,11 +1,12 @@
 import type { AdminCatalogPage, AdminProduct, CatalogPage, ProductInfo } from "../../../shared/catalog";
 import type { CartLine } from "../../../shared/shopping";
-import type { Ticket, TicketInput, TicketPage } from "../../../shared/requests";
+import type { AdminTicketPage, ThreadData, Ticket, TicketInput, TicketPage, TicketStatus } from "../../../shared/requests";
 import type { AdminOrderPage, Order, OrderIssue, OrderRequest, OrderStatus } from "../../../shared/orders";
 
 export const customersPath = "/admin/khach-hang";
 export const adminProductsPath = "/admin/san-pham";
 export const adminOrdersPath = "/admin/don-hang";
+export const adminRequestsPath = "/admin/phieu";
 export function canManageShop(role: AccountInfo["role"]) {
   return role === "ADMIN" || role === "SUB_ADMIN";
 }
@@ -22,10 +23,11 @@ const titles = {
   home: "Trang chủ", about: "Về CLB", products: "Sản phẩm", achievements: "Thành tích",
   account: "Tài khoản", blocked: "Tài khoản", customers: "Danh sách khách hàng", shop: "Cửa hàng",
   adminProducts: "Quản lý sản phẩm", adminOrders: "Quản lý đơn hàng",
+  adminRequests: "Quản lý phiếu",
 };
 const allowedPages = new Set([
   ...clubPages.keys(),
-  customersPath, adminProductsPath, adminOrdersPath,
+  customersPath, adminProductsPath, adminOrdersPath, adminRequestsPath,
   "/tai-khoan", "/tai-khoan.html", "/san-pham.html",
 ]);
 
@@ -64,10 +66,11 @@ export function showAccount(role: AccountInfo["role"], denied: boolean) {
   const customers = path === customersPath;
   const products = path === adminProductsPath;
   const orders = path === adminOrdersPath;
-  const blocked = denied || (customers && role !== "ADMIN") || ((products || orders) && !canManageShop(role));
+  const tickets = path === adminRequestsPath;
+  const blocked = denied || (customers && role !== "ADMIN") || ((products || orders || tickets) && !canManageShop(role));
   history.replaceState(null, "", blocked ? "/tai-khoan" : target);
   const page = blocked ? "blocked" : customers ? "customers" : products ? "adminProducts"
-    : orders ? "adminOrders" : clubPages.get(path) ?? "account";
+    : orders ? "adminOrders" : tickets ? "adminRequests" : clubPages.get(path) ?? "account";
   document.title = titles[page] + " · BTEC IC Club";
   return page;
 }
@@ -87,7 +90,7 @@ export type Credentials =
 type ApiPath = "/api/auth" | "/api/auth-otp-send" | "/api/me" | "/api/club";
 
 type CatalogPath = "/api/products" | "/api/admin-products";
-type RecordPath = "/api/orders" | "/api/admin-orders" | "/api/requests";
+type RecordPath = "/api/orders" | "/api/admin-orders" | "/api/requests" | "/api/messages" | "/api/admin-requests";
 function request(path: ApiPath | "/api/cart" | "/api/favorites" | RecordPath | `${RecordPath}?${string}` | "/api/admin-products" | `/api/admin-customers?${string}` | `${CatalogPath}?${string}`,
   signal: AbortSignal, options?: RequestInit) {
   return fetch(path, {
@@ -219,16 +222,54 @@ export async function listTickets({ id, page }: { id: string; page: number }, si
   return result.json();
 }
 
-export async function readTicket({ id, code, key }: { id: string; code: string; key: string },
-  signal: AbortSignal): Promise<Ticket | "missing" | null> {
-  if (!/^(YC|HT)-\d{4,}$/.test(code) || !/^[\da-f-]{36}$/i.test(key)) return "missing";
-  const result = await request(`/api/requests?code=${code}`, signal, {
-    headers: { "X-Account-Id": id, "X-Tracking-Key": key },
+export type TicketFilter = { id: string; type: string; status: string; page: number };
+export async function adminTickets({ id, page, type, status }: TicketFilter, signal: AbortSignal): Promise<AdminTicketPage | null> {
+  const query = new URLSearchParams({ page: String(page) });
+  if (type) query.set("type", type);
+  if (status) query.set("status", status);
+  const result = await request(`/api/admin-requests?${query}`, signal, { headers: { "X-Account-Id": id } });
+  if (result.status === 401 || result.status === 403) return null;
+  if (!result.ok) throw new Error();
+  return result.json();
+}
+
+export type ThreadAccess = { id: string; code: string } & ({ admin: true } | { admin: false; tracking: string });
+export type ThreadAction =
+  | { type: "read"; before?: number }
+  | { type: "send"; message: { requestId: string; body: string } }
+  | { type: "status"; version: number; status: TicketStatus }
+  | { type: "delete"; version: number };
+
+export async function threadRequest(access: ThreadAccess, action: ThreadAction, signal: AbortSignal):
+Promise<ThreadData | "missing" | { error: string; conflict: boolean } | null> {
+  const { code, id } = access;
+  if (!/^(YC|HT)-\d{4,10}$/.test(code)) return "missing";
+  const headers = new Headers({ "X-Account-Id": id });
+  const query = new URLSearchParams({ code });
+  if (access.admin) query.set("admin", "1");
+  else {
+    if (!/^[\da-f-]{36}$/i.test(access.tracking)) return "missing";
+    headers.set("X-Tracking-Key", access.tracking);
+  }
+  const edit = action.type === "status" || action.type === "delete";
+  if (action.type === "read" && action.before) query.set("before", String(action.before));
+  if (action.type !== "read") headers.set("Content-Type", "application/json");
+  const result = await request(edit ? "/api/admin-requests" : `/api/messages?${query}`, signal, {
+    headers,
+    method: action.type === "read" ? "GET" : action.type === "send" ? "POST" : action.type === "delete" ? "DELETE" : "PATCH",
+    body: edit ? JSON.stringify({ code, version: action.version, status: action.type === "status" ? action.status : undefined })
+      : action.type === "send" ? JSON.stringify(action.message) : undefined,
   });
   if (result.status === 401 || result.status === 403) return null;
-  if (result.status === 404 || result.status === 400) return "missing";
+  if (result.status === 404 || (result.status === 400 && action.type === "read")) return "missing";
+  if ([400, 409, 413, 422, 429].includes(result.status)) {
+    return { error: (await result.json()).error, conflict: result.status === 409 };
+  }
   if (!result.ok) throw new Error();
-  return (await result.json()).ticket;
+  const data = await result.json();
+  if (action.type === "delete" && data.ok === true) return "missing";
+  if (data.ticket?.code !== code || !Array.isArray(data.messages)) throw new Error();
+  return data;
 }
 
 export async function submitTicket(id: string, input: TicketInput, signal: AbortSignal):

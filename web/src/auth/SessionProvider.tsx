@@ -4,7 +4,7 @@ import { Studio } from "../layout/Studio";
 import { AccountLayout } from "./AccountLayout";
 import { Landing } from "../pages/Landing";
 import { Login } from "../pages/Login";
-import { adminOrdersPath, adminProductsPath, api, customersPath, showAccount, showLogin, type AccountInfo, type Credentials } from "./client";
+import { adminOrdersPath, adminProductsPath, adminRequestsPath, api, customersPath, showAccount, showLogin, type AccountInfo, type Credentials } from "./client";
 
 const isHome = () => location.pathname === "/" || location.pathname === "/index.html";
 
@@ -49,7 +49,7 @@ export function SessionProvider() {
     if (source !== "resume") setSession({ state: "checking" });
     if (document.hidden) return;
     function waitForNetwork() {
-      if (![customersPath, adminProductsPath, adminOrdersPath].includes(location.pathname) || navigator.onLine) return false;
+      if (![customersPath, adminProductsPath, adminOrdersPath, adminRequestsPath].includes(location.pathname) || navigator.onLine) return false;
       if (source === "resume") setSuspended("offline");
       else setSession({ state: "offline" });
       window.addEventListener("online", () => void checkSession(source), { once: true, signal });
@@ -117,6 +117,7 @@ export function SessionProvider() {
 
   const guestForm = useEffectEvent(() => session.state === "guest" || session.state === "landing");
   const editing = useEffectEvent(() => session.state === "active" && (
+    (["tickets", "adminRequests"].includes(session.page) && new URLSearchParams(location.search).has("ma")) ||
     session.page === "adminOrders" || session.page === "custom" || session.page === "support" ||
     (session.page === "adminProducts" && (suspended || document.querySelector(".product-editor"))) ||
     (session.page === "shop" && (suspended || document.querySelector(".receive, .order-complete")))
@@ -215,7 +216,7 @@ export function SessionProvider() {
   if (session.state === "active") {
     const studio = <Studio key={session.user.id + ":" + session.user.role} user={session.user}
       page={session.page} onLogout={logout} onDenied={() => check("denied")} />;
-    if (!["adminProducts", "adminOrders", "shop", "custom", "support"].includes(session.page)) return studio;
+    if (!["adminProducts", "adminOrders", "shop", "custom", "support", "tickets", "adminRequests"].includes(session.page)) return studio;
     return <><Activity key={session.user.id + ":" + session.user.role} mode={suspended ? "hidden" : "visible"}>
       {studio}
     </Activity>

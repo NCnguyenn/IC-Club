@@ -17,7 +17,9 @@ const [a, b, admin, deputy] = users;
 let account: typeof a | null = a;
 vi.mock("../server/auth/session", async importOriginal => ({
   ...await importOriginal<typeof import("../server/auth/session")>(),
-  currentSession: async () => account ? { user: account, authVersion: 0, refreshCookie: "sample=1" } : null,
+  currentSession: async () => account ? {
+    user: account, authVersion: 0, refreshCookie: "sample=1", expiresAt: new Date(Date.now() + 60000).toISOString(),
+  } : null,
 }));
 
 const custom: TicketInput = {
@@ -50,7 +52,7 @@ beforeAll(async () => {
 afterAll(async () => { await client.close(); });
 beforeEach(async () => {
   account = a;
-  await client.exec("TRUNCATE requests RESTART IDENTITY");
+  await client.exec("TRUNCATE messages, requests RESTART IDENTITY");
   await db.update(schema.users).set({ authVersion: 0, emailVerified: true });
 });
 

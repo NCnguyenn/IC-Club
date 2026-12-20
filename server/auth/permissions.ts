@@ -37,9 +37,11 @@ export async function requirePermission(request: Request, permission: string) {
   return session;
 }
 
+export type TicketPermission = "tickets.own" | "tickets.handle" | "tickets.delete" | "messages.own" | "messages.reply";
+
 // Đối chiếu tab cũ sau khi đã xác thực. Truy vấn chỉ lấy ID từ phiên.
 export async function requireAccount(request: Request,
-  permission: "favorites.own" | "cart.own" | "orders.own" | "orders.read" | "orders.status" | "tickets.own") {
+  permission: "favorites.own" | "cart.own" | "orders.own" | "orders.read" | "orders.status" | TicketPermission) {
   const access = await requirePermission(request, permission);
   if (access instanceof Response) return access;
   if (request.headers.get("X-Account-Id") !== access.user.id) {

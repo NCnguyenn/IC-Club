@@ -30,6 +30,8 @@ it("Vite chuyển PATCH, callback, gửi OTP và nhiều cookie như Functions",
       ["/auth-google","auth.ts"], ["/auth-google/callback","auth.ts"], ["/admin-products","admin-products.ts","PATCH"],
       ["/cart", "cart.ts", "PUT"], ["/favorites", "favorites.ts", "DELETE"],
       ["/orders", "orders.ts", "POST"], ["/admin-orders?code=DH-0001", "admin-orders.ts"],
+      ["/messages?code=HT-0001", "messages.ts", "POST"], ["/messages?code=YC-0001&admin=1", "messages.ts"],
+      ["/admin-requests?page=1", "admin-requests.ts"], ["/admin-requests", "admin-requests.ts", "DELETE"],
       ["/requests", "requests.ts", "POST"], ["/requests?code=YC-0001", "requests.ts"]]) {
       const r = await fetch(url + path, method ? { method, body:"{}" } : {});
       expect(r.status).toBe(200);

@@ -9,7 +9,7 @@ const pages = new Set([
   "/ve-clb", "/san-pham", "/thanh-tich", "/cua-hang",
   "/admin/khach-hang", "/admin/san-pham", "/admin/don-hang", "/", "/index.html", "/tai-khoan", "/tai-khoan.html", "/yeu-cau",
   "/theo-doi-yeu-cau.html", "/san-pham.html", "/ho-tro-ky-thuat.html", "/dat-lam-rieng.html",
-  "/dat-lam-rieng", "/ho-tro-ky-thuat",
+  "/dat-lam-rieng", "/ho-tro-ky-thuat", "/admin/phieu",
 ]);
 const headers = { "cache-control": "no-store", "referrer-policy": "no-referrer", "x-content-type-options": "nosniff" };
 

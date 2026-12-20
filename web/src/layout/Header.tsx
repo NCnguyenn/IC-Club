@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ClubData } from "../../../shared/club";
 import bridge from "../../../assets/landing/bridge.svg";
-import { adminOrdersPath, adminProductsPath, canManageShop, customersPath, type AccountInfo } from "../auth/client";
+import { adminOrdersPath, adminProductsPath, adminRequestsPath, canManageShop, customersPath, type AccountInfo } from "../auth/client";
 import { SnowToggle, useSnow } from "../components/SnowToggle";
 import { Logout, PersonIcon, roles } from "../pages/Account";
 import "./studio.css";
@@ -21,7 +21,7 @@ export function Header({ user, onLogout, page, hasContact = true }: HeaderProps)
   const menu = useRef<HTMLButtonElement>(null);
   const snow = useSnow();
   const content = links.some(([key]) => page === key);
-  const requests = page === "custom" || page === "support" || page === "tickets";
+  const requests = page === "custom" || page === "support" || page === "tickets" || page === "adminRequests";
   const navigation = (
     <nav className="studio-nav" aria-label="Điều hướng chính">
       {links.map(([key, href, label]) => (
@@ -85,6 +85,10 @@ export function Header({ user, onLogout, page, hasContact = true }: HeaderProps)
                   Yêu cầu của tôi
                 </a>
                 {canManageShop(user.role) && <>
+                  <a href={adminRequestsPath}>
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h18v14H9l-6 5V3ZM7 8h10m-10 4h7"/></svg>
+                    Quản lý phiếu
+                  </a>
                   <a href={adminOrdersPath}>
                     <svg aria-hidden="true" viewBox="0 0 24 24">
                       <path d="M5 2h14v20l-3-2-4 2-4-2-3 2ZM9 7h6M9 11h6M9 15h4" />
