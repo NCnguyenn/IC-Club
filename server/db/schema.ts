@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   check,
   index,
@@ -202,6 +203,51 @@ export const cartItems = pgTable(
   table => [
     primaryKey({ columns: [table.userId, table.productId] }),
     check("cart_items_quantity_check", sql`${table.quantity} BETWEEN 1 AND 99`),
+  ],
+);
+
+export const orders = pgTable(
+  "orders",
+  {
+    id: integer("id").generatedAlwaysAsIdentity().primaryKey(),
+    code: text("code").notNull().generatedAlwaysAs(sql`'DH-' || lpad(id::text, greatest(4, length(id::text)), '0')`).unique(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "restrict" }),
+    requestId: uuid("request_id").notNull(),
+    requestHash: text("request_hash").notNull(),
+    name: text("name").notNull(),
+    phone: text("phone").notNull(),
+    method: text("method", { enum: ["delivery", "pickup"] }).notNull(),
+    address: text("address").notNull(),
+    note: text("note").notNull(),
+    total: bigint("total", { mode: "number" }).notNull(),
+    status: text("status", { enum: ["PENDING"] }).notNull().default("PENDING"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().default(sql`clock_timestamp()`),
+  },
+  table => [
+    uniqueIndex("orders_user_request_idx").on(table.userId, table.requestId),
+    index("orders_user_created_idx").on(table.userId, table.createdAt),
+    check("orders_method_check", sql`${table.method} IN ('delivery', 'pickup')`),
+    check("orders_status_check", sql`${table.status} = 'PENDING'`),
+    check("orders_total_check", sql`${table.total} >= 0`),
+  ],
+);
+
+export const orderItems = pgTable(
+  "order_items",
+  {
+    orderId: integer("order_id").notNull().references(() => orders.id, { onDelete: "restrict" }),
+    productId: text("product_id").notNull().references(() => products.id, { onDelete: "restrict" }),
+    position: integer("position").notNull(),
+    name: text("name").notNull(),
+    price: integer("price").notNull(),
+    quantity: integer("quantity").notNull(),
+  },
+  table => [
+    primaryKey({ columns: [table.orderId, table.productId] }),
+    uniqueIndex("order_items_position_idx").on(table.orderId, table.position),
+    check("order_items_position_check", sql`${table.position} BETWEEN 0 AND 49`),
+    check("order_items_price_check", sql`${table.price} >= 0`),
+    check("order_items_quantity_check", sql`${table.quantity} BETWEEN 1 AND 99`),
   ],
 );
 

@@ -190,7 +190,7 @@ describe("Ma trận quyền mặc định từ chối", () => {
     for (const key of ["profile.own", "content.read", "cart.own", "orders.own", "tickets.own", "session.logout"]) {
       expect(can(role, key)).toBe(member);
     }
-    for (const key of ["orders.status", "products.manage", "tickets.handle", "notifications.own"]) {
+    for (const key of ["orders.read", "orders.status", "products.manage", "tickets.handle", "notifications.own"]) {
       expect(can(role, key)).toBe(staff);
     }
     for (const key of ["tickets.delete", "customers.list", "deputy.change", "audit.read", "categories.manage"]) {
