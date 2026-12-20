@@ -29,7 +29,8 @@ it("Vite chuyển PATCH, callback, gửi OTP và nhiều cookie như Functions",
     for (const [path, file, method] of [["/me", "me.ts", "PATCH"], ["/auth","auth.ts"], ["/auth-otp-send","auth-otp-send.ts"],
       ["/auth-google","auth.ts"], ["/auth-google/callback","auth.ts"], ["/admin-products","admin-products.ts","PATCH"],
       ["/cart", "cart.ts", "PUT"], ["/favorites", "favorites.ts", "DELETE"],
-      ["/orders", "orders.ts", "POST"], ["/admin-orders?code=DH-0001", "admin-orders.ts"]]) {
+      ["/orders", "orders.ts", "POST"], ["/admin-orders?code=DH-0001", "admin-orders.ts"],
+      ["/requests", "requests.ts", "POST"], ["/requests?code=YC-0001", "requests.ts"]]) {
       const r = await fetch(url + path, method ? { method, body:"{}" } : {});
       expect(r.status).toBe(200);
       expect(await r.json()).toEqual({file, path:"/api" + path.split("?")[0], body:method ? "{}" : ""});

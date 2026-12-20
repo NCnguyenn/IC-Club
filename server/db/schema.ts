@@ -13,6 +13,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { orderStatuses } from "../../shared/orders";
+import { topics } from "../../shared/requests";
 
 export const roles = pgTable(
   "roles",
@@ -252,6 +253,41 @@ export const orderItems = pgTable(
     check("order_items_position_check", sql`${table.position} BETWEEN 0 AND 49`),
     check("order_items_price_check", sql`${table.price} >= 0`),
     check("order_items_quantity_check", sql`${table.quantity} BETWEEN 1 AND 99`),
+  ],
+);
+
+export const requests = pgTable(
+  "requests",
+  {
+    id: integer("id").generatedAlwaysAsIdentity().primaryKey(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "restrict" }),
+    requestId: uuid("request_id").notNull(),
+    type: text("type", { enum: ["CUSTOM", "SUPPORT"] }).notNull(),
+    code: text("code").notNull().generatedAlwaysAs(sql`(CASE WHEN type = 'CUSTOM' THEN 'YC-' ELSE 'HT-' END)
+      || lpad(id::text, greatest(4, length(id::text)), '0')`).unique(),
+    key: uuid("tracking_key").notNull().defaultRandom().unique(),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    subject: text("subject").notNull(),
+    description: text("description").notNull(),
+    reference: text("reference").notNull(),
+    quantity: integer("quantity"),
+    topic: text("topic", { enum: topics }),
+    status: text("status", { enum: ["NEW"] }).notNull().default("NEW"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().default(sql`clock_timestamp()`),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  table => [
+    uniqueIndex("requests_user_request_idx").on(table.userId, table.requestId),
+    index("requests_user_created_idx").on(table.userId, table.createdAt, table.id),
+    check("requests_type_check", sql`(
+      ${table.type} = 'CUSTOM' AND ${table.topic} IS NULL
+      AND ${table.quantity} IS NOT NULL AND ${table.quantity} BETWEEN 1 AND 999
+    ) OR (
+      ${table.type} = 'SUPPORT' AND ${table.quantity} IS NULL AND ${table.topic} IS NOT NULL
+      AND ${table.topic} IN ('Tìm hiểu điện tử', 'Bài thực hành môn học', 'Đồ án và sản phẩm', 'Thông tin và giá sản phẩm')
+    )`),
+    check("requests_status_check", sql`${table.status} = 'NEW'`),
   ],
 );
 
