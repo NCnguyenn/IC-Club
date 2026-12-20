@@ -148,6 +148,11 @@ export function SessionProvider() {
     };
     const recheck = () => void check();
     const navigate = () => {
+      if (location.pathname === "/cua-hang" && editing()) {
+        flushSync(() => setSuspended("checking"));
+        void check("resume");
+        return;
+      }
       if (!onSamePage() && !(isHome() && guestForm())) recheck();
     };
     const restore = (event: PageTransitionEvent) => {

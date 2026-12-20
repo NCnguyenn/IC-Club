@@ -31,7 +31,7 @@ async function parseOrder(request: Request): Promise<OrderRequest | Response> {
     || (source !== "direct" && source !== "cart") || confirmed !== true
     || !textField(name, 120)
     || !textField(phone, 32) || !textField(note, 1000, true) || !textField(address, 300)
-    || (method !== "delivery" && method !== "pickup") || (method === "delivery" ? !address.replace(/\p{Cf}/gu, "").trim() : address !== "")
+    || (method !== "delivery" && method !== "pickup") || !address.replace(/\p{Cf}/gu, "").trim()
     || !Array.isArray(items) || !items.length || items.length > 50 || (source === "direct" && items.length !== 1)) {
     return invalid();
   }
@@ -120,7 +120,10 @@ async function createOrder(tx: AppDatabase, userId: string, request: OrderReques
   if (method === "pickup") {
     const [pickup] = await tx.select().from(settings).where(eq(settings.key, "pickup_address")).for("share");
     if (!pickup?.value.trim()) return json({ error: "Chưa có địa điểm nhận hàng tại CLB. Vui lòng chọn giao tận nơi." }, 422);
-    address = pickup.value.trim();
+    address = pickup.value.trim().normalize("NFC");
+    if (address !== request.address) {
+      return json({ error: "Địa điểm nhận hàng đã thay đổi. Vui lòng tải lại trang để xem địa điểm mới hoặc chọn giao tận nơi." }, 422);
+    }
   }
 
   const total = lines.reduce((sum, line) => sum + line.price * line.quantity, 0);

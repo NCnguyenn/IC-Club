@@ -172,7 +172,7 @@ for (const width of [320, 390, 768, 1366]) {
     await page.getByRole("checkbox", { name: /xác nhận họ tên/ }).check();
     await page.route("**/api/orders", route => {
       expect(route.request().postDataJSON()).toMatchObject({ name: "Tên thử", method: "pickup",
-        phone: "0123456789", address: "", confirmed: true });
+        phone: "0123456789", address: "BTEC FPT Cần Thơ (Đường số 22, Cần Thơ)", confirmed: true });
       return route.fulfill({ status: 429, json: { error: "Vui lòng thử lại." } });
     });
     await submit(page).click();

@@ -30,7 +30,7 @@ export function OrderSuccess({ order, items, account, onDenied }: Props) {
       if (!stored) return onDenied();
       const { createReceipt } = await import("../orders/receipt");
       if (controller.signal.aborted) return;
-      const file = await createReceipt(stored);
+      const file = await createReceipt(stored, controller.signal);
       if (controller.signal.aborted) return;
       const link = document.createElement("a");
       const url = URL.createObjectURL(file);

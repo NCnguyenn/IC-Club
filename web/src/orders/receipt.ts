@@ -8,8 +8,11 @@ const ink = "#191512", accent = "#e45300", border = "#938b84", cream = "#faf6ef"
 const left = 10, right = 200, bottom = 253;
 const alignRight = { align: "right" } as const;
 
-export async function createReceipt(order: Order): Promise<Blob> {
-  const [{ jsPDF }, logo] = await Promise.all([import("jspdf"), fetch("/assets/btec-ic-logo.png")]);
+export async function createReceipt(order: Order, signal?: AbortSignal): Promise<Blob> {
+  const timeout = AbortSignal.timeout(15000);
+  const [{ jsPDF }, logo] = await Promise.all([import("jspdf"), fetch("/assets/btec-ic-logo.png", {
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+  })]);
   if (!logo.ok) throw new Error("Không tải được logo CLB.");
   const pdf = new jsPDF({ format: "a4", unit: "mm", compress: true, putOnlyUsedFonts: true });
   for (const [style, data] of [["normal", regular], ["bold", bold]]) {

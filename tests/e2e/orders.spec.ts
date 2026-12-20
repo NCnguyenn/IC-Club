@@ -135,6 +135,25 @@ test("CLB gỡ điểm nhận trong lúc nhập, chuyển về giao tận nơi k
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
 
+for (const close of ["Esc", "Đóng"]) {
+  test(close + " cảnh báo hàng ngừng bán vẫn chặn gửi lại giỏ cũ", async ({ page }) => {
+    const state = await checkout(page);
+    state.handle = async () => ({ status: 409, json: { reason: "unavailable", error: "Sản phẩm ngừng bán",
+      changes: [{ productId: "esp32", price: null, priceVersion: null }] } });
+    await place(page).click();
+    await expect(page.getByRole("dialog")).toContainText("Tạm ngừng bán");
+    if (close === "Esc") await page.keyboard.press("Escape");
+    else await button(page, "Đóng").click();
+    await expect(place(page)).toHaveCount(0);
+    await expect(page.getByLabel(/Họ tên người nhận/)).toHaveValue(saved.name);
+    await page.getByLabel(/Họ tên người nhận/).press("Enter");
+    await expect(page.getByRole("alert")).toContainText("Sản phẩm ngừng bán");
+    await button(page, "Kiểm tra lại giỏ").click();
+    await expect(page.getByRole("dialog", { name: "Giỏ hàng" })).toBeVisible();
+    expect(state.sent).toHaveLength(1);
+  });
+}
+
 test("Bỏ đặt và hàng cần báo giá không thể tạo đơn", async ({ page }) => {
   const state = await checkout(page);
   state.handle = async () => ({ status: 409, json: { reason: "unavailable", error: "Cần báo giá",
@@ -143,6 +162,7 @@ test("Bỏ đặt và hàng cần báo giá không thể tạo đơn", async ({ 
   await expect(page.getByRole("dialog")).toContainText("cần báo giá");
   await expect(button(page, /Đồng ý/)).toHaveCount(0);
   await button(page, "Bỏ đặt").click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(button(page, "Giỏ hàng (1)")).toBeVisible();
   expect(state.sent).toHaveLength(1);
 });
@@ -162,7 +182,29 @@ test("Mua ngay, nhận tại CLB, mất phản hồi và nhấn đúp chỉ dùn
   expect(state.sent).toHaveLength(2);
   expect(state.sent[0].requestId).toMatch(/^[0-9a-f-]{36}$/);
   expect(state.sent[0]).toEqual(state.sent[1]);
-  expect(state.sent[0]).toMatchObject({ source: "direct", method: "pickup", address: "" });
+  expect(state.sent[0]).toMatchObject({ source: "direct", method: "pickup", address: "BTEC FPT Cần Thơ (Đường số 22, Cần Thơ)" });
+});
+
+test("Quay lại từ liên hệ giữ lần đặt và phiếu sau khi kiểm tra lại cùng chủ", async ({ page }) => {
+  const state = await checkout(page, true);
+  state.handle = async () => state.sent.length === 1 ? null : { status: 200, json: state.result };
+  await place(page).click();
+  await expect(page.getByRole("dialog")).toContainText("Mất kết nối");
+  async function back() {
+    await page.evaluate(() => history.pushState(null, "", "#lien-he"));
+    await Promise.all([page.waitForResponse("**/api/me"), page.goBack()]);
+  }
+  await back();
+  await button(page, "Kiểm tra lại đơn").click({ timeout: 5000 });
+  await expect(page.locator("main")).toContainText(saved.code);
+  expect(state.sent).toHaveLength(2);
+  expect(state.sent[0]).toEqual(state.sent[1]);
+  await back();
+  await expect(button(page, "Tải phiếu PDF")).toBeVisible();
+  state.account = "b";
+  await back();
+  await expect(button(page, "Mua ngay")).toBeVisible();
+  await expect(page.locator("main")).not.toContainText(saved.code);
 });
 
 test("Thử lại PDF kiểm tra chủ đơn, tải đúng mã và không gửi lại đơn", async ({ page }) => {

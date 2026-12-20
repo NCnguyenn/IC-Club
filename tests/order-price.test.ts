@@ -157,11 +157,15 @@ it("so cả giá và phiên bản, chỉ báo từng dòng đổi, không lộ g
 it("Mua ngay giữ giỏ, chốt nơi nhận tại CLB và tổng vượt giới hạn integer", async () => {
   const price = 2147483647;
   await db.update(schema.products).set({ price }).where(board);
-  const pickup = { ...direct, address: "", method: "pickup", items: [{ ...item, quantity: 99, price }] };
+  const pickup = { ...direct, address: "Điểm thử", method: "pickup", items: [{ ...item, quantity: 99, price }] };
   expect((await call(pickup)).status).toBe(422);
   expect(await db.select().from(schema.orders)).toEqual([]);
   expect(await db.select().from(schema.orderItems)).toEqual([]);
   await db.insert(schema.settings).values({ key: "pickup_address", value: "Điểm thử" });
+  const changed = await call({ ...pickup, address: "Địa điểm khách đã xem" });
+  expect(changed.status).toBe(422);
+  expect((await changed.json()).error).toContain("đã thay đổi");
+  expect(await db.select().from(schema.orders)).toEqual([]);
   const saved = await call(pickup);
   expect(saved.status).toBe(201);
   const result = await saved.json();
@@ -193,7 +197,7 @@ it("mã lần đặt chỉ dùng lại khi đúng nội dung trong cùng tài kh
   const same = Object.fromEntries(Object.entries(direct).reverse());
   expect(await (await call(same)).json()).toEqual(result);
   for (const patch of [{ note: "" }, { address: "Khác" }, { name: "Khác" }, { phone: "111111111" },
-    { source: "cart" }, { method: "pickup", address: "" }, { items: [{ ...item, quantity: 2 }] },
+    { source: "cart" }, { method: "pickup" }, { items: [{ ...item, quantity: 2 }] },
     { items: [{ ...item, priceVersion: 2 }] }, { items: [{ ...item, price: 0 }] }]) {
     const response = await call({ ...direct, ...patch });
     expect(response.status).toBe(409);
@@ -305,7 +309,7 @@ it("kiểm tra Origin, JSON, tên, điện thoại, địa chỉ, ghi chú và t
   for (const patch of [{ requestId: "123" }, { source: "web" }, { name: "  " }, { name: " KHÁCH   HÀNG " },
     { name: "x".repeat(121) }, { name: "\u200b" }, { address: "\u200b" },
     { confirmed: false }, { phone: "0".repeat(16) }, { phone: "12345678" },
-    { phone: "+123456789x" }, { method: "pickup" }, { method: "ship" }, { address: "" }, { address: "x".repeat(301) },
+    { phone: "+123456789x" }, { method: "pickup", address: "" }, { method: "ship" }, { address: "" }, { address: "x".repeat(301) },
     { note: null }, { note: "a".repeat(1001) }, { note: "\0" }, { total: 1 }, { userId: b.id }, { items: [] },
     { items: [item, item] }, { items: Array.from({ length: 51 }, (_, i) => ({ ...item, productId: "p" + i })) }]) {
     expect((await call({ ...body, ...patch })).status).toBe(400);

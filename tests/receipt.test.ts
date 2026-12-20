@@ -26,6 +26,15 @@ async function receiptPages(snapshot: Order) {
 describe("Phiếu đặt hàng PDF", () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it("ngừng tải logo khi đóng phiếu", async () => {
+    const { createReceipt } = await import("../web/src/orders/receipt");
+    vi.stubGlobal("fetch", async (_url: string, options?: RequestInit) => {
+      options?.signal?.throwIfAborted();
+      return new Response(readFileSync("web/public/assets/btec-ic-logo.png"));
+    });
+    await expect(createReceipt(order, AbortSignal.abort())).rejects.toMatchObject({ name: "AbortError" });
+  });
+
   it("in giá đã chốt ở đơn giá, thành tiền và tổng, giữ dấu tiếng Việt và dùng giờ Việt Nam", async () => {
     const pages = await receiptPages(order);
     expect(pages).toHaveLength(1);

@@ -91,7 +91,7 @@ export function Shop({ user, pickupAddress, onDenied }: {
   }
 
   if (checkout) return <Checkout items={checkout} direct={!!selected} fullName={user.fullName}
-    account={user.id} onDenied={onDenied} cancel={() => { setCheckout(undefined); select(null); }}
+    account={user.id} onDenied={onDenied} cancel={() => { setCheckout(undefined); setDrawer(false); select(null); }}
     pickupAddress={pickupAddress} cartCount={shopping.count}
     back={() => { setCheckout(undefined); if (!selected) openCart(); }} />;
 

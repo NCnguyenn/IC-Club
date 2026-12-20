@@ -22,6 +22,7 @@ type Submission =
   | { state: "sending" }
   | { state: "unknown"; body: OrderRequest; dismissed?: boolean }
   | { state: "blocked"; body: OrderRequest; issue: OrderIssue }
+  | { state: "review"; message: string }
   | { state: "invalid"; message: string }
   | { state: "saved"; order: Order };
 const isPlaceholder = (name: string) =>
@@ -99,7 +100,7 @@ export function Checkout({ items, direct, cartCount, fullName, pickupAddress, ba
       onChange={() => { if (submission?.state === "invalid") setSubmission(undefined); }}
       onSubmit={event => {
       event.preventDefault();
-      if (busy || submission?.state === "unknown" || submission?.state === "blocked") return;
+      if (submission && submission.state !== "invalid") return;
       setReviewed(true);
       if (!valid) {
         requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
@@ -108,7 +109,7 @@ export function Checkout({ items, direct, cartCount, fullName, pickupAddress, ba
       void send({
         requestId: crypto.randomUUID(), source: direct ? "direct" : "cart",
         name: name.trim(), confirmed: true, phone: digits, method: pickup ? "pickup" : "delivery",
-        address: pickup ? "" : address.trim(), note: String(new FormData(event.currentTarget).get("note") ?? "").trim(),
+        address: pickup ? pickupAddress! : address.trim(), note: String(new FormData(event.currentTarget).get("note") ?? "").trim(),
         items: items.map(item => ({ productId: item.id, price: item.price!, priceVersion: item.priceVersion,
           quantity: item.quantity })),
       });
@@ -182,7 +183,12 @@ export function Checkout({ items, direct, cartCount, fullName, pickupAddress, ba
         {direct && !!cartCount && <p><Bag />{cartCount} sản phẩm trong giỏ vẫn được giữ nguyên.</p>}
         <p className="order-contact">CLB sẽ liên hệ để xác nhận {pickup ? "giờ nhận" : "đơn và phí giao hàng"}.</p>
         {submission?.state === "invalid" && <p role="alert">{submission.message}</p>}
-        {uncertain ? submission.dismissed && <>
+        {submission?.state === "review" ? <>
+          <p role="alert">{submission.message}</p>
+          <button className="buy-btn solid" type="button" onClick={back}>
+            {direct ? "Kiểm tra lại sản phẩm" : "Kiểm tra lại giỏ"}
+          </button>
+        </> : uncertain ? submission.dismissed && <>
           <p role="alert">Chưa rõ đơn đã được lưu chưa. Kiểm tra lại trước khi tiếp tục.</p>
           <button className="buy-btn solid" type="button" onClick={() => send(submission.body)}>Kiểm tra lại đơn</button>
         </> : <button className="buy-btn solid" type="submit" disabled={busy}>
@@ -195,7 +201,10 @@ export function Checkout({ items, direct, cartCount, fullName, pickupAddress, ba
       <OrderDialog body={submission.body} issue={submission.state === "blocked" ? submission.issue : undefined}
         items={items} send={send} back={back} cancel={cancel}
         close={() => {
-          setSubmission(uncertain ? { ...submission, dismissed: true } : undefined);
+          if (uncertain) setSubmission({ ...submission, dismissed: true });
+          else if (submission.issue.reason === "unavailable" || submission.issue.reason === "cart") {
+            setSubmission({ state: "review", message: submission.issue.error });
+          } else setSubmission(undefined);
           requestAnimationFrame(() => form.current?.querySelector<HTMLButtonElement>(".buy-btn")?.focus());
         }} />}
   </section>;
