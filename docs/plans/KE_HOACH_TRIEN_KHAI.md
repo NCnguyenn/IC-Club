@@ -2,7 +2,7 @@
 
 **Căn cứ duy nhất về phạm vi** — [Đặc tả sản phẩm hoàn thiện · Bản 1.2 (Đã chốt)](../MO_TA_SAN_PHAM_HOAN_THIEN.md).
 
-**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chủ dự án đã duyệt mockup quản lý sản phẩm ngày 2026-12-20. Cùng ngày, chủ dự án duyệt Phase 7 và cho chuyển sang [Phase 8](#phase-8). Chủ dự án đã duyệt mockup Phase 8 trên máy tính và điện thoại ngày 2026-12-20. Chủ dự án đã duyệt [Phase 8](#phase-8) và cho chuyển sang [Phase 9](#phase-9) ngày 2026-12-20. Chủ dự án đã duyệt mockup Phase 9. Ngày 2026-12-20, chủ dự án duyệt kết quả [Phase 9](#phase-9) và cho chuyển sang [Phase 10](#phase-10). Chủ dự án đã duyệt mockup Phase 10 trên máy tính và điện thoại. Sau kiểm thử cục bộ và trên Preview, chủ dự án duyệt Phase 10 ngày 2026-12-20 và cho chuyển sang [Phase 11](#phase-11). Chủ dự án đã duyệt 7 cặp mockup Phase 11 trên máy tính và điện thoại. Đã kiểm thử Phase 11 cục bộ và trên Preview ngày 2026-12-20, đang chờ chủ dự án duyệt kết quả.
+**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chủ dự án đã duyệt mockup quản lý sản phẩm ngày 2026-12-20. Cùng ngày, chủ dự án duyệt Phase 7 và cho chuyển sang [Phase 8](#phase-8). Chủ dự án đã duyệt mockup Phase 8 trên máy tính và điện thoại ngày 2026-12-20. Chủ dự án đã duyệt [Phase 8](#phase-8) và cho chuyển sang [Phase 9](#phase-9) ngày 2026-12-20. Chủ dự án đã duyệt mockup Phase 9. Ngày 2026-12-20, chủ dự án duyệt kết quả [Phase 9](#phase-9) và cho chuyển sang [Phase 10](#phase-10). Chủ dự án đã duyệt mockup Phase 10 trên máy tính và điện thoại. Sau kiểm thử cục bộ và trên Preview, chủ dự án duyệt Phase 10 ngày 2026-12-20 và cho chuyển sang [Phase 11](#phase-11). Chủ dự án đã duyệt 7 cặp mockup Phase 11 trên máy tính và điện thoại. Đã kiểm thử Phase 11 cục bộ và trên Preview ngày 2026-12-20. Theo yêu cầu chuyển sang [Phase 12](#phase-12), đã chuẩn bị 6 cặp mockup máy tính và điện thoại. Chờ chủ dự án duyệt giao diện trước khi lập trình.
 
 ## Bảng tổng hợp tiến độ các Phase
 
@@ -23,8 +23,8 @@
 | [Phase 8](#phase-8) | Giỏ hàng, yêu thích và cách ly tài khoản | A03, C03, C04, C05, D01 | Hoàn thành | Đã duyệt (2026-12-20) |
 | [Phase 9](#phase-9) | Chốt giá, tạo đơn và xuất PDF tiếng Việt | D01, D02, D03, G01 (đọc chi tiết) | Hoàn thành | Đã duyệt (2026-12-20) |
 | [Phase 10](#phase-10) | Tiếp nhận và xử lý đơn hàng | D04, G01 | Hoàn thành | Đã duyệt (2026-12-20) |
-| [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Đã kiểm thử | Chờ duyệt Phase 11 |
-| [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Đã kiểm thử | Chủ dự án yêu cầu chuyển sang Phase 12 (2026-12-20) |
+| [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Đã gửi mockup | Chờ duyệt giao diện |
 | [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 | Chưa bắt đầu | Đã duyệt bổ sung vào kế hoạch (2026-12-19) |
 | [Phase 14](#phase-14) | Sao lưu, phục hồi và duyệt bản P0 trên Preview | A01–A03, A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 | Chưa bắt đầu | Chưa duyệt |
@@ -1359,9 +1359,21 @@ Nhật ký và bộ ảnh kiểm tra cục bộ lưu ngoài Git trong `BTEC-Phas
 
 Nghiệm thu dứt điểm lỗi thứ ba. Mỗi hội thoại chỉ mở cho chủ phiếu và nhân sự còn quyền. Chỉ Admin chính được xóa.
 
+**Điểm dừng duyệt giao diện trước khi lập trình**
+
+- [ ] Chủ dự án duyệt bộ 6 cặp mockup trong `BTEC-Phase12-Mockup`, mỗi ảnh có bản máy tính bên trái và điện thoại bên phải. Chỉ dùng dữ liệu minh họa. Ảnh và bản nén nằm ngoài Git và `dist/`.
+- **01 · Yêu cầu của tôi** — Giữ bố cục Phase 11. Dùng chữ, biểu tượng và màu để phân biệt Mới, Đang trao đổi và Hoàn tất. Khách mở lại từng phiếu từ danh sách hoặc liên kết đã lưu.
+- **02 · Khách trao đổi** — Hiển thị người gửi, giờ gửi và nội dung theo thứ tự. Đặt hội thoại và thông tin yêu cầu gốc cạnh nhau trên máy tính. Trên điện thoại có thể thu gọn thông tin để nhường chỗ cho lịch sử và ô soạn. Làm mới khi mở, quay lại, gửi hoặc bấm Làm mới. Không polling trên trang khách.
+- **03 · Gửi tiếp và thử lại** — Phiếu đã hoàn tất vẫn nhận tin của chủ phiếu. Nếu gửi lỗi, giữ bản nháp trong phiên và cho thử lại bằng cùng mã gửi. Chỉ chuyển lại sang Đang trao đổi khi đã lưu được tin của khách.
+- **04 · Quản lý phiếu** — Cả hai vai trò quản trị lọc theo loại và trạng thái, có nút Làm mới và giờ cập nhật. Máy tính dùng bảng, điện thoại dùng thẻ. Chỉ hiển thị dữ liệu liên hệ cần thiết trong chi tiết.
+- **05 · Phản hồi của Ban Chủ nhiệm** — Admin chính và Phó Admin xem hội thoại, trả lời và cập nhật trạng thái. Phản hồi đầu tiên chuyển phiếu Mới sang Đang trao đổi. Phó Admin không có nút xóa.
+- **06 · Xác nhận xóa** — Chỉ Admin chính thấy thao tác xóa trong chi tiết. Hộp thoại hiện đúng mã, nội dung tóm tắt và hậu quả. Ưu tiên nút Hủy khi mở, cho phép thoát bằng phím Escape. Nếu quyền hoặc phiên bản đã thay đổi, dừng thao tác và kiểm tra lại.
+- Khi mất quyền, phiếu bị xóa hoặc liên kết không hợp lệ, xóa nội dung cũ và dùng lại màn hình “Không thể mở phiếu” của Phase 11. Không để lộ mã, tiêu đề, thông tin liên hệ hay lịch sử trao đổi. Xem xét cả gửi trùng, nhiều tab và phản hồi đến muộn khi kiểm thử ở 320, 390, 768 và 1366 px.
+- Cột `requests.deleted_at` đã có trong migration `0006_requests.sql` của Phase 11. Dùng lại cột này. Chưa bổ sung tải tệp, phân công, thông báo trình duyệt hoặc chuyển phiếu thành đơn.
+
 #### 2) Phạm vi file/module dự kiến tạo hoặc sửa
 
-- Thêm `messages`, trạng thái, phiên bản và `deleted_at` trong `server/db/schema.ts`, `drizzle/`. Mở rộng `server/requests/ownership.ts`.
+- Thêm bảng `messages`, mở rộng trạng thái và thêm phiên bản cho `requests` trong `server/db/schema.ts`, `drizzle/`. Mở rộng `server/requests/ownership.ts`.
 - Tạo `netlify/functions/messages.ts`, `netlify/functions/admin-requests.ts`, `web/src/components/RequestThread.tsx` và `web/src/admin/Requests.tsx`. Nối `web/src/pages/MyRequests.tsx`.
 - Kiểm thử tự động tại `tests/thread-owner.test.ts`.
 
