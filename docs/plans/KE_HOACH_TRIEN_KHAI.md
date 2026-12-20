@@ -2,7 +2,7 @@
 
 **Căn cứ duy nhất về phạm vi** — [Đặc tả sản phẩm hoàn thiện · Bản 1.2 (Đã chốt)](../MO_TA_SAN_PHAM_HOAN_THIEN.md).
 
-**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chủ dự án đã duyệt mockup quản lý sản phẩm ngày 2026-12-20. Cùng ngày, chủ dự án duyệt Phase 7 và cho chuyển sang [Phase 8](#phase-8). Chủ dự án đã duyệt mockup Phase 8 trên máy tính và điện thoại ngày 2026-12-20. Chủ dự án đã duyệt [Phase 8](#phase-8) và cho chuyển sang [Phase 9](#phase-9) ngày 2026-12-20.
+**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chủ dự án đã duyệt mockup quản lý sản phẩm ngày 2026-12-20. Cùng ngày, chủ dự án duyệt Phase 7 và cho chuyển sang [Phase 8](#phase-8). Chủ dự án đã duyệt mockup Phase 8 trên máy tính và điện thoại ngày 2026-12-20. Chủ dự án đã duyệt [Phase 8](#phase-8) và cho chuyển sang [Phase 9](#phase-9) ngày 2026-12-20. Chủ dự án đã duyệt mockup Phase 9. Các kiểm thử bắt buộc đã đạt ngày 2026-12-20, đang chờ duyệt kết quả Phase 9.
 
 ## Bảng tổng hợp tiến độ các Phase
 
@@ -21,7 +21,7 @@
 | [Phase 6](#phase-6) | Cửa hàng, tìm kiếm và chi tiết sản phẩm | C01, C02 | Hoàn thành | Đã duyệt (2026-12-20) |
 | [Phase 7](#phase-7) | Thêm, sửa, đổi giá và ẩn sản phẩm | G02, C01, C02 | Hoàn thành | Đã duyệt (2026-12-20) |
 | [Phase 8](#phase-8) | Giỏ hàng, yêu thích và cách ly tài khoản | A03, C03, C04, C05, D01 | Hoàn thành | Đã duyệt (2026-12-20) |
-| [Phase 9](#phase-9) | Chốt giá, tạo đơn và xuất PDF tiếng Việt | D01, D02, D03, G01 (đọc chi tiết) | Đã gửi mockup | Chờ duyệt giao diện |
+| [Phase 9](#phase-9) | Chốt giá, tạo đơn và xuất PDF tiếng Việt | D01, D02, D03, G01 (đọc chi tiết) | Đã kiểm thử | Chờ duyệt Phase 9 |
 | [Phase 10](#phase-10) | Tiếp nhận và xử lý đơn hàng | D04, G01 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Chưa bắt đầu | Chưa duyệt |
@@ -1087,7 +1087,7 @@ Nghiệm thu dứt điểm lỗi thứ hai. Mức giá khách đồng ý phải 
 
 **Điểm dừng duyệt giao diện trước khi triển khai**
 
-- [ ] Chủ dự án duyệt mockup máy tính, điện thoại và mẫu phiếu A4. Lưu bộ ảnh `BTEC-Phase9-Mockup` ngoài Git và `dist/`. Ảnh dùng dữ liệu minh họa, không phải bằng chứng kiểm thử.
+- [x] Chủ dự án duyệt mockup máy tính, điện thoại và mẫu phiếu A4. Lưu bộ ảnh `BTEC-Phase9-Mockup` ngoài Git và `dist/`. Ảnh dùng dữ liệu minh họa, không phải bằng chứng kiểm thử.
 - Bộ duyệt ngày 2026-12-20 gồm 8 ảnh. Ảnh 01–03 thể hiện luồng đặt qua giỏ trên máy tính, ảnh 04–05 là luồng chính và lỗi trên điện thoại, ảnh 06 là phiếu A4, ảnh 07 là Mua ngay và nhận tại CLB trên hai kích thước, ảnh 08 là các thông báo lỗi trên máy tính.
 - Giữ biểu mẫu nhận hàng của Phase 8 cho giỏ và Mua ngay. Ghi rõ đây là bản dùng thử, CLB sẽ liên hệ để xác nhận. Hiển thị phí giao chưa chốt riêng ngoài tổng tiền hàng.
 - Nếu giá thay đổi, hiển thị từng dòng chênh lệch, giá cũ, giá mới và tổng mới. Cho sửa giỏ, bỏ đặt hoặc xác nhận giá mới. Với Mua ngay, cho quay lại sản phẩm. Nếu hàng bị ẩn hoặc cần báo giá, chặn gửi cho đến khi loại hàng không hợp lệ.
@@ -1102,12 +1102,12 @@ Nghiệm thu dứt điểm lỗi thứ hai. Mức giá khách đồng ý phải 
 
 #### 3) Các bước triển khai cụ thể
 
-- [ ] Viết kiểm thử giá thay đổi giữa lúc xem và lúc gửi, hàng bị ẩn, mất mạng sau khi ghi và bấm hai lần.
-- [ ] Kiểm tra độc lập mọi trường nhận hàng, mã sản phẩm và số lượng. Tra lại giá và phiên bản trong giao dịch, khóa dòng hoặc kiểm tra phiên bản lúc ghi. Không dùng tổng tiền do trình duyệt quyết định.
-- [ ] Nếu thay đổi, hiển thị giá cũ, giá mới và tổng mới, để khách bỏ đặt hoặc xác nhận lại. Hàng ẩn hay cần báo giá phải được loại khỏi đơn trước khi tiếp tục.
-- [ ] Lưu một đơn `PENDING` và các dòng hàng cùng giao dịch. Cố định tên, giá nguyên theo đồng, số lượng, ghi chú và thông tin nhận hàng. Khóa lần gửi theo tài khoản. Chỉ dọn các dòng thực sự mua từ giỏ sau khi lưu.
-- [ ] Dùng jsPDF tạo phiếu từ đúng phản hồi đã lưu, gồm mã, thời điểm, thông tin CLB, người nhận, cách nhận, từng dòng, ghi chú và tổng. Nhúng phông tiếng Việt. Cho thử tải lại nếu lỗi tạo tệp, không gửi lại đơn.
-- [ ] Cho nhân sự quản trị đọc chi tiết đã lưu để đối chiếu với PDF. Chưa yêu cầu trang lịch sử của P1.
+- [x] Viết kiểm thử giá thay đổi giữa lúc xem và lúc gửi, hàng bị ẩn, mất mạng sau khi ghi và bấm hai lần.
+- [x] Kiểm tra độc lập mọi trường nhận hàng, mã sản phẩm và số lượng. Tra lại giá và phiên bản trong giao dịch, khóa dòng hoặc kiểm tra phiên bản lúc ghi. Không dùng tổng tiền do trình duyệt quyết định.
+- [x] Nếu thay đổi, hiển thị giá cũ, giá mới và tổng mới, để khách bỏ đặt hoặc xác nhận lại. Hàng ẩn hay cần báo giá phải được loại khỏi đơn trước khi tiếp tục.
+- [x] Lưu một đơn `PENDING` và các dòng hàng cùng giao dịch. Cố định tên, giá nguyên theo đồng, số lượng, ghi chú và thông tin nhận hàng. Khóa lần gửi theo tài khoản. Chỉ dọn các dòng thực sự mua từ giỏ sau khi lưu.
+- [x] Dùng jsPDF tạo phiếu từ đúng phản hồi đã lưu, gồm mã, thời điểm, thông tin CLB, người nhận, cách nhận, từng dòng, ghi chú và tổng. Nhúng phông tiếng Việt. Cho thử tải lại nếu lỗi tạo tệp, không gửi lại đơn.
+- [x] Cho nhân sự quản trị đọc chi tiết đã lưu để đối chiếu với PDF. Chưa yêu cầu trang lịch sử của P1.
 
 #### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
 
@@ -1120,13 +1120,38 @@ Nghiệm thu dứt điểm lỗi thứ hai. Mức giá khách đồng ý phải 
 
 | Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
+| 2026-12-20 | RED API và định tuyến | Vitest đơn, schema và máy chủ cục bộ | FAIL | api-red.txt, api-red-routes.txt | Lần đầu 3 lỗi trên 13 ca, sau đó 10 lỗi trên 21 ca khi chưa có đủ bảng, hàm và đường dẫn. |
+| 2026-12-20 | RED dữ liệu không hợp lệ | Thử ký tự không hiển thị | FAIL | api-red-invisible.txt · 9/10 | API từng trả 201 thay vì 400. |
+| 2026-12-20 | Giao dịch và phân quyền | Chạy lại bộ đơn hàng và các nhóm liên quan | PASS | b896c78 · api-green-orders.txt, api-green.txt | 10/10 riêng và 89/89 trên 5 nhóm. Kiểm tra giá, phiên bản, khóa theo chủ, giỏ, đơn trùng, giao dịch lỗi và quyền đọc. |
+| 2026-12-20 | RED hạn mức và điểm nhận | Đặt khi thiếu điểm nhận, 16 lần xung đột trong một phút | FAIL | api-review-red.txt · 9/11 | Phản hồi 503 thay vì 422 và 409 thay vì 429. |
+| 2026-12-20 | Hạn mức dùng chung | Chạy lại khi sửa kiểm tra điểm nhận và đếm lần gửi trong PostgreSQL | PASS | 8196e38 · api-review-green-orders.txt, api-review-green.txt | 11/11 và 149/149. Mỗi tài khoản tối đa 15 lần gửi hợp lệ về cấu trúc trong cửa sổ 60 giây và 5 đơn mới trong 60 giây. Gửi lại đúng đơn đã lưu được đọc lại. Netlify giữ hai quy tắc xác thực. |
+| 2026-12-20 | RED PDF | Kiểm tra nội dung trước khi tạo module, kiểm tra kết xuất và ngắt trang | FAIL | receipt-red.log, receipt-render-red.log, receipt-boundary-red.log | 0/3 khi thiếu module. Sau đó phát hiện chữ trùng màu nền và ghi chú ngắn bị tách trang với tên sản phẩm dài. |
+| 2026-12-20 | Phiếu A4 và phân trang | Đọc PDF và kiểm tra tệp tải bởi trình duyệt | PASS | 2d22f2f · receipt-final.log, receipt-render-green.log, receipt-browser.log, receipt-browser-check.log | 4/4. Năm phiếu mẫu có 36 trang A4, gồm phiếu 50 dòng dài có 28 trang. jsPDF và phông được tải khi cần xuất tệp. |
+| 2026-12-20 | RED ký hiệu linh kiện | Trích chữ từ PDF | FAIL | receipt-symbols-red.log · 4/6 | Mất ký hiệu ngoài bộ chữ. |
+| 2026-12-20 | Ký hiệu linh kiện | Đọc lại PDF bằng unpdf | PASS | 95090aa · receipt-symbols-green.log · 6/6 | In µ và Ohm cho hai đơn vị, ký tự khác nếu phông thiếu thì in mã Unicode. |
+| 2026-12-20 | RED giao diện ban đầu | Playwright đặt qua giỏ và Mua ngay | FAIL | red-orders-ui.log, red-ui-rerun.log, green-ui.log | 0/8 do thiếu dữ liệu giả lập ở chân trang, 0/2 khi chưa có nút đặt, sau đó 17/21 do nút kiểm tra lặp, chờ PDF và phần tử bị thay khi tải lại. |
+| 2026-12-20 | Thử lại và giữ phiên | Playwright đơn hàng và mua sắm | PASS | ui-2.log · 21/21 | Đã sửa các lỗi ban đầu và xác nhận thử tải lại PDF không tạo thêm đơn. |
+| 2026-12-20 | RED giỏ hỗn hợp | Hàng đổi giá cùng hàng ẩn, báo giá và lỗi khi đổi cách nhận | FAIL | red-ui-mixed.log · 0/2 | Thông báo chưa phân biệt từng dòng và còn giữ lỗi cũ. |
+| 2026-12-20 | Sửa hiển thị và đổi cách nhận | Chạy lại nhóm đơn | PASS | rc-0.log · 10/10 | Hiển thị theo từng dòng, chặn xác nhận khi không đủ giá, xóa lỗi cũ khi đổi cách nhận. |
+| 2026-12-20 | Hồi quy Vitest lần đầu | npm run vitest | FAIL | rc-5.log · 267/268 | Một ca khởi động PostgreSQL cục bộ vượt 5 giây khi nhiều tiến trình chạy đồng thời. |
+| 2026-12-20 | Giới hạn đồng thời | Vitest dùng 3 worker, giữ nguyên thời hạn từng ca | PASS | verify-4.log, verify-5.log, final-5.log, final-6.log | 268/268 rồi 270/270 Vitest, hai lần 100/100 Playwright. |
+| 2026-12-20 | RED sau rà soát | Kiểm tra Esc, nút đóng, bỏ đặt, Back cùng tài liệu, đổi điểm nhận, hủy tải logo | FAIL | dismiss-red-0.log, review-red-unit.log, review-red-ui.log | 0/2 khi đóng cảnh báo, 14/18 Vitest và 8/13 Playwright. Có thể bấm gửi giỏ lỗi lần nữa hoặc mất mã lần đặt khi Back. |
+| 2026-12-20 | Hồi quy sau sửa | Chạy lại đơn, phiếu và mua sắm | FAIL | review-green-2.log, review-green-3.log | 18/18 Vitest, 22/26 Playwright. Bốn ca cũ còn kỳ vọng gửi địa chỉ rỗng khi chọn nhận tại CLB. Đã chuyển sang so sánh địa điểm khách thấy với cấu hình máy chủ đang khóa. |
+| 2026-12-20 | Kiểm tra tĩnh và đóng gói | npm run typecheck, npm run lint, npm run build | PASS | d0f6ad0 · gate-0.log đến gate-2.log | Ba lệnh kết thúc với mã 0. |
+| 2026-12-20 | Đơn, PDF và toàn bộ Vitest | npm run vitest -- tests/order-price.test.ts, npm run vitest -- tests/receipt.test.ts, npm run vitest | PASS | d0f6ad0 · gate-3.log đến gate-5.log | 11/11, 7/7 và 271/271 trên 18 tệp. |
+| 2026-12-20 | Hồi quy trình duyệt | npm run test:e2e -- --workers=2 | PASS | d0f6ad0 · gate-6.log | 103/103. Gồm 13 ca đơn hàng, các chiều rộng 320, 390, 768, 1366 px, đổi giá, mất phản hồi, chuyển chủ, quay lại và tải lại PDF. |
+| 2026-12-20 | An toàn bản dựng | Quét 187 tệp trong kho và 50 tệp dist, npm audit --omit=dev | PASS | d0f6ad0 · 237 tệp, 0 khớp, 0 cảnh báo production | So tên tệp và giá trị cấu hình cục bộ dài từ 20 ký tự. Không ghi giá trị vào log. |
+| 2026-12-20 | Neon Preview | Đối chiếu CLI và nhánh kết nối trực tiếp, sao lưu mã hóa trước migration, kiểm tra lịch sử Drizzle | PASS | 0003, 0004 · PostgreSQL 18 | Khớp mã băm và mốc thời gian 3 migration cũ rồi cả 5 sau khi áp dụng. 12 bảng public, 0 đơn và 0 dòng hàng trước nghiệm thu. |
+| 2026-12-20 | Deploy Preview và Guest | GET /cua-hang, GET và POST /api/orders, GET /api/admin-orders | PASS | d0f6ad0 · PR #1 OPEN, Netlify SUCCESS | Bản JS trùng bản dựng. Trang trả 200. Ba yêu cầu API trả 401, no-store, nosniff, same-origin, không trả đơn. |
+| 2026-12-20 | Preview · giá khi đang nhập | C chọn từ giỏ giá 120.000 ₫, Phó Admin đổi thành 160.000 ₫ bằng API quản trị | PASS | d0f6ad0 · preview.log, preview-form và preview-change | 409. Màn hình ghi giá cũ, giá mới, tăng 40.000 ₫ và tổng 160.000 ₫. Đóng bằng Esc rồi truy vấn Neon Preview thấy 0 đơn, 0 dòng. |
+| 2026-12-20 | Preview · mô phỏng mất phản hồi | Gửi đồng thời khi C đồng ý giá mới, chủ động ngắt phản hồi về trình duyệt | FAIL | preview.log · không thu đủ hai mã HTTP ở lần đầu | Công cụ thử dừng ở bước kiểm tra kết quả cặp yêu cầu. Neon có đúng 1 đơn PENDING, 1 dòng giá 160.000 ₫. Không kết luận cặp mã 201 và 200 từ lần này. |
+| 2026-12-20 | Preview · khôi phục sau gián đoạn | C dùng Kiểm tra lại đơn, cùng lúc gửi lại cùng nội dung và mã lần đặt | PASS | preview.log · HTTP 200 và 200 | Hai phản hồi cùng một đơn, giao diện hiển thị Chờ xác nhận và 160.000 ₫. Giỏ trở về trống. |
+| 2026-12-20 | Preview · kiểm tra giao tận nơi | Đếm sau khi khôi phục đơn, đối chiếu chi tiết và phiếu | PASS | d0f6ad0 · preview.log, đối chiếu trực tiếp Neon | Đúng 1 mã đơn và 1 dòng sau mọi lượt thử lại. Đơn giá, thành tiền và tổng trên phiếu đều là 160.000 ₫. |
+| 2026-12-20 | Preview · Mua ngay và nhận tại CLB | Hai POST đồng thời cùng mã lần đặt và nội dung | PASS | d0f6ad0 · preview.log · HTTP 201 và 200 | Hai phản hồi trả cùng đơn thứ hai, đúng địa điểm đã xem. Giỏ C vẫn trống. |
+| 2026-12-20 | Preview · đọc và tải PDF hai cách nhận | C đọc đơn của mình, A và B đọc chi tiết quản trị, A đọc với tư cách khách khác, C vào API quản trị | PASS | preview.log · 200, 200, 200, 404, 403 cho cả hai đơn | Ba bản trả về trùng nội dung. Tệp tải chỉ mang mã đơn. Đọc lại 8 trường trên mỗi phiếu, tiếng Việt đủ dấu, ký hiệu ₫ và ba vị trí số tiền trùng bản lưu. |
+| 2026-12-20 | Kiểm tra trước khôi phục dữ liệu mẫu | So phiên bản lưu trong công cụ thử | FAIL | preview.log · kiểm tra cục bộ dừng trước khi ghi | Biến kiểm thử còn mang phiên bản 1. Đọc lại API, xác nhận đang ở phiên bản 3 và giá 160.000 ₫ rồi mới tiếp tục. |
+| 2026-12-20 | Preview · khôi phục mẫu và kiểm tra giá đã chốt | B trả giá về 125.000 ₫, khôi phục nhãn mẫu trên đúng dòng và phiên bản, đọc lại API và PDF | PASS | preview.log · 2 mã, 2 dòng, 2 đơn PENDING | ESP32 là dữ liệu mẫu, phiên bản sản phẩm và giá đều tăng từ 1 lên 4. Hai đơn mỗi đơn một sản phẩm giá 160.000 ₫. Phiếu nhận tại CLB tải lại sau khi khôi phục vẫn giữ giá đã chốt. Giữ hai đơn thử để đối chiếu, không gửi yêu cầu giao hàng. |
+| 2026-12-20 | Preview · bố cục | Chrome ở 320, 390, 768, 1366 px | PASS | preview.log · BTEC-Phase9-Verification.zip | Biểu mẫu giao tận nơi, hộp thoại đổi giá, xác nhận đơn và nhận tại CLB đều không tràn ngang. Bộ gửi kèm ngoài Git gồm 8 ảnh chụp 390 và 1366 px đã ẩn biểu tượng tài khoản và mã đơn, cùng 2 PDF minh họa từ dữ liệu thử cục bộ. |
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
