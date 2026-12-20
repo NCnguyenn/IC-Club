@@ -2,6 +2,7 @@ import type { AdminCatalogPage, AdminProduct, CatalogPage, ProductInfo } from ".
 import type { CartLine } from "../../../shared/shopping";
 import type { AdminTicketPage, ThreadData, Ticket, TicketInput, TicketPage, TicketStatus } from "../../../shared/requests";
 import type { AdminOrderPage, Order, OrderIssue, OrderRequest, OrderStatus } from "../../../shared/orders";
+import type { AdminChanges } from "../../../shared/changes";
 
 export const customersPath = "/admin/khach-hang";
 export const adminProductsPath = "/admin/san-pham";
@@ -90,7 +91,7 @@ export type Credentials =
 type ApiPath = "/api/auth" | "/api/auth-otp-send" | "/api/me" | "/api/club";
 
 type CatalogPath = "/api/products" | "/api/admin-products";
-type RecordPath = "/api/orders" | "/api/admin-orders" | "/api/requests" | "/api/messages" | "/api/admin-requests";
+type RecordPath = "/api/orders" | "/api/admin-orders" | "/api/requests" | "/api/messages" | "/api/admin-requests" | "/api/admin-changes";
 function request(path: ApiPath | "/api/cart" | "/api/favorites" | RecordPath | `${RecordPath}?${string}` | "/api/admin-products" | `/api/admin-customers?${string}` | `${CatalogPath}?${string}`,
   signal: AbortSignal, options?: RequestInit) {
   return fetch(path, {
@@ -162,6 +163,13 @@ export async function readOrder(account: string, code: string, signal: AbortSign
   const { order } = await response.json();
   if (order?.code !== code) throw new Error();
   return order;
+}
+
+export async function adminChanges(account: string, after: number, signal: AbortSignal): Promise<AdminChanges | null> {
+  const response = await request(`/api/admin-changes?after=${after}`, signal, { headers: { "X-Account-Id": account } });
+  if (response.status === 401 || response.status === 403) return null;
+  if (!response.ok) throw new Error();
+  return response.json();
 }
 
 export type OrderFilter = { q: string; status: OrderStatus | ""; page: number };

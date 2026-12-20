@@ -18,6 +18,7 @@ async function setup(page: Page, role: string | null) {
       user: {id: "actor", emailVerified: true, role: state.role, fullName: "Người thử", email: "actor@example.test"},
       expiresAt: new Date(Date.now() + 3600000).toISOString(),
     }) : json({}, 401);
+    if (url.pathname === "/api/admin-changes") return json({cursor:0,changes:[],more:false});
     if (url.pathname !== "/api/admin-orders") return json({}, 404);
     expect(req.headers()["x-account-id"]).toBe("actor");
     if (req.method() === "GET") {
@@ -38,7 +39,7 @@ async function setup(page: Page, role: string | null) {
       {...sample, code:"DH-0009", name:"Phạm Minh Khoa", status:"COMPLETED"},
       {...sample, code:"DH-0008", name:"Võ Hà My", status:"CANCELLED"}];
     const current = Math.min(body.page, Math.max(1, Math.ceil(state.total / 5)));
-    return json({orders: state.total ? rows : [], total: state.total, pageSize: 5, page: current});
+    return json({orders: state.total ? rows : [], total: state.total, pageSize: 5, page: current, cursor:0});
   });
   return state;
 }

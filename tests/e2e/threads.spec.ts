@@ -20,6 +20,7 @@ async function setup(page: Page, role="CUSTOMER") {
     filters:[] as URLSearchParams[], extra:[] as ThreadMessage[],
   };
   await page.route("**/api/me",r=>r.fulfill({json:{user:state.user,expiresAt:new Date(Date.now()+3600000).toISOString()}}));
+  await page.route("**/api/admin-changes?**",route=>route.fulfill({json:{cursor:0,changes:[],more:false}}));
   await page.route(/\/api\/(messages|admin-requests|requests)(\?|$)/,route=>{
     const req=route.request();
     const url = new URL(req.url());
@@ -36,7 +37,7 @@ async function setup(page: Page, role="CUSTOMER") {
       const tickets=rows.filter(row=>(!url.searchParams.has("type")||url.searchParams.get("type")===row.type)
         &&(!url.searchParams.has("status")||url.searchParams.get("status")===row.status))
         .map(row=>({...row,key,createdAt:row.updatedAt}));
-      return route.fulfill({json:{tickets,total:tickets.length,page:1,pageSize:10}});
+      return route.fulfill({json:{tickets,total:tickets.length,page:1,pageSize:10,...(staff ? {cursor:0} : {})}});
     }
     if(staff)expect(req.headers()["x-tracking-key"]).toBeUndefined();
     else expect(req.headers()["x-tracking-key"]).toBe(key);

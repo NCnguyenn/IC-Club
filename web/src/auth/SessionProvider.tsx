@@ -117,7 +117,8 @@ export function SessionProvider() {
 
   const guestForm = useEffectEvent(() => session.state === "guest" || session.state === "landing");
   const editing = useEffectEvent(() => session.state === "active" && (
-    (["tickets", "adminRequests"].includes(session.page) && new URLSearchParams(location.search).has("ma")) ||
+    session.page === "adminRequests" ||
+    (session.page === "tickets" && new URLSearchParams(location.search).has("ma")) ||
     session.page === "adminOrders" || session.page === "custom" || session.page === "support" ||
     (session.page === "adminProducts" && (suspended || document.querySelector(".product-editor"))) ||
     (session.page === "shop" && (suspended || document.querySelector(".receive, .order-complete")))

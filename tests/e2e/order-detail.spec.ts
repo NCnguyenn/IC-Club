@@ -23,7 +23,7 @@ async function openOrder(page: Page, initial: Order = saved) {
     } });
     if (url.pathname !== "/api/admin-orders") return route.fulfill({ status: 404, json: {} });
     expect(request.headers()["x-account-id"]).toBe("staff");
-    if (request.method() === "POST") return route.fulfill({ json: { orders: [state.order], page: 1, total: 1, pageSize: 5 } });
+    if (request.method() === "POST") return route.fulfill({ json: { orders: [state.order], page: 1, total: 1, pageSize: 5, cursor:0 } });
     if (request.method() === "GET") expect(url.searchParams.get("code")).toBe(saved.code);
     else {
       expect(request.method()).toBe("PATCH");

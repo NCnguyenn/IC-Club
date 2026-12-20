@@ -2,16 +2,18 @@ import { useState } from "react";
 import { ticketStatuses } from "../../../shared/requests";
 import { adminRequestsPath, adminTickets } from "../auth/client";
 import { RequestThread } from "../components/RequestThread";
-import { useCatalog } from "../components/useCatalog";
-import { Icon, StatusBadge, statusNames, ticketDate, Title, type TicketProps } from "../pages/TicketParts";
+import { useAdminPolling } from "./useAdminPolling";
+import { PollActions, PollMessage, PollNotice, PollStatus } from "./NotificationToggle";
+import { StatusBadge, statusNames, ticketDate, Title, type TicketProps } from "../pages/TicketParts";
 
 function Queue({ user, onDenied }: TicketProps) {
   const [filter, setFilter] = useState({id:user.id, page:1, type:"", status:""});
-  const {data, error, retry, updated} = useCatalog(filter, adminTickets, onDenied, 0, {poll:true, resource:"phiếu"});
+  const {data, error, offline, busy, updated, notice, refresh, dismiss} =
+    useAdminPolling("tickets", user.id, filter, adminTickets, onDenied);
   const pages = data ? Math.ceil(data.total / data.pageSize) : 0;
   return <>
     <Title back={<span className="rq-label">Ban Chủ nhiệm</span>} action={
-      <button className="rq-btn" onClick={retry} disabled={!data && !error}><Icon name="refresh"/>Làm mới</button>
+      <PollActions account={user.id} busy={busy} offline={offline} refresh={refresh} notice={notice}/>
     }>Quản lý phiếu</Title>
     <div className="rq-filters">
       <select aria-label="Loại phiếu" value={filter.type}
@@ -26,17 +28,18 @@ function Queue({ user, onDenied }: TicketProps) {
         {ticketStatuses.map(status=><option key={status} value={status}>{statusNames[status]}</option>)}
       </select>
     </div>
-    <div className="rq-tally">
-      {data && <strong>{data.total} phiếu</strong>}
-      {updated && <small>Cập nhật lúc {updated}</small>}
-    </div>
-    {error ? <p role="alert" className="rq-message">{error}</p>
+    {notice && <PollNotice text={notice.text} dismiss={dismiss}/>}
+    {data && <div className="rq-tally">
+      <strong>{data.total} phiếu</strong>
+      <PollStatus updated={updated}/>
+    </div>}
+    {error || offline ? <PollMessage offline={offline} error={error} resource="phiếu" updated={updated} retry={refresh}/>
       : !data ? <p role="status">Đang tải phiếu…</p>
       : !data.total ? <p role="status" className="rq-message">Không có phiếu phù hợp.</p>
       : <div className="rq-table">
         <div aria-hidden="true"><span>Mã phiếu</span><span>Nội dung</span><span>Cập nhật</span><span>Trạng thái</span></div>
         {data.tickets.map(row=><a key={row.code} href={adminRequestsPath+"?ma="+row.code}>
-          <span>{row.code}</span>
+          <span>{row.code}{notice?.codes.has(row.code) && <span className="poll-dot" role="img" aria-label="Vừa cập nhật"/>}</span>
           <div><strong>{row.subject}</strong><small>{row.type==="SUPPORT"?"Hỗ trợ kỹ thuật":"Đặt làm riêng"}</small></div>
           <time dateTime={row.updatedAt}>{ticketDate(row.updatedAt).replace(/\/\d{4}$/,"")}</time>
           <StatusBadge status={row.status}/><span aria-hidden="true">→</span>
@@ -52,7 +55,7 @@ function Queue({ user, onDenied }: TicketProps) {
 
 export function Requests(props: TicketProps) {
   const code = new URLSearchParams(location.search).get("ma");
-  return <div className="requests rq-staff">
+  return <div className={"requests rq-staff" + (code === null ? " poll-list" : "")}>
     {code === null ? <Queue {...props}/> : <RequestThread {...props} code={code}/>}
   </div>;
 }

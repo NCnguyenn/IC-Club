@@ -5,7 +5,9 @@ import { useCatalog } from "../components/useCatalog";
 import { currency } from "../components/ShoppingControls";
 import { statusLabels } from "../orders/status";
 import { OrderDetail } from "./OrderDetail";
-import { OrderBadge, RefreshOrders } from "./OrderBadge";
+import { OrderBadge } from "./OrderBadge";
+import { useAdminPolling } from "./useAdminPolling";
+import { PollActions, PollMessage, PollNotice, PollStatus } from "./NotificationToggle";
 import "./admin-orders.css";
 
 type Access = { account: AccountInfo; onDenied: () => void };
@@ -20,7 +22,7 @@ export function Orders({ account, onDenied }: Access) {
     setPrevious(value);
     setCode(value);
   }
-  return <section className="shop staff-orders">
+  return <section className={"shop staff-orders" + (code ? "" : " poll-list")}>
     {code ? <SelectedOrder account={account} onDenied={onDenied} code={code} back={() => setCode("")} />
       : <OrderList account={account} onDenied={onDenied} filters={filters} change={setFilters}
         open={open} returnTo={previous} />}
@@ -78,9 +80,10 @@ function OrderList({ account, filters, change, open, onDenied, returnTo }: Acces
   filters: OrderFilter; change: (value: OrderFilter) => void; open: (value: string) => void; returnTo: string;
 }) {
   const [delay, setDelay] = useState(0);
-  const query = useMemo(() => ({ account, filters }), [account, filters]);
-  const read = useCallback((key: typeof query, signal: AbortSignal) => listOrders(key.account.id, key.filters, signal), []);
-  const { data, error, updated } = useCatalog(query, read, onDenied, delay, orderOptions);
+  const query = useMemo(() => ({ id: account.id, filters }), [account.id, filters]);
+  const read = useCallback((key: typeof query, signal: AbortSignal) => listOrders(key.id, key.filters, signal), []);
+  const { data, error, offline, busy, updated, notice, refresh, dismiss } =
+    useAdminPolling("orders", account.id, query, read, onDenied, delay);
   const count = useRef<HTMLParagraphElement>(null);
   const restore = useRef(returnTo);
   useEffect(() => {
@@ -92,9 +95,6 @@ function OrderList({ account, filters, change, open, onDenied, returnTo }: Acces
   function filter(values: Partial<OrderFilter>, wait = 0) {
     setDelay(wait);
     change({ ...filters, page: 1, ...values });
-  }
-  function refresh() {
-    filter({ page: data?.page ?? filters.page });
   }
   function paginate(page: number) {
     count.current?.focus();
@@ -108,6 +108,7 @@ function OrderList({ account, filters, change, open, onDenied, returnTo }: Acces
         <p>Ban Chủ nhiệm</p>
         <h1>Quản lý đơn hàng<span aria-hidden="true">.</span></h1>
       </div>
+      <PollActions account={account.id} busy={busy} offline={offline} refresh={refresh} notice={notice}/>
       <div className="shop-controls">
         <label>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
@@ -120,16 +121,16 @@ function OrderList({ account, filters, change, open, onDenied, returnTo }: Acces
           {orderStatuses.map(key => <option key={key} value={key}>{statusLabels[key]}</option>)}
         </select>
       </div>
-      <RefreshOrders busy={!data && !error} reload={refresh} />
     </div>
+    {notice && <PollNotice text={notice.text} dismiss={dismiss}/>}
+    {error || offline ? <PollMessage offline={offline} error={error} resource="đơn hàng" updated={updated} retry={refresh}/> :
     <div className="shop-results">
       <p ref={count} tabIndex={-1} role="status">{data ? data.total + " đơn hàng" : !error && "Đang tải đơn hàng…"}</p>
       {active && <button onClick={() => filter(initial)}>Xóa bộ lọc</button>}
-      {data && <small>Cập nhật lúc {updated}</small>}
-    </div>
-    {error && <div className="shop-message"><p role="alert">{error}</p><button onClick={refresh}>Thử lại</button></div>}
+      {data && <PollStatus updated={updated}/>}
+    </div>}
     {data && (data.orders.length
-      ? <OrderTable rows={data.orders} open={code => {
+      ? <OrderTable rows={data.orders} changed={notice?.codes} open={code => {
           if (filters.page !== data.page) change({ ...filters, page: data.page });
           open(code);
         }} />
@@ -150,7 +151,7 @@ const placed = new Intl.DateTimeFormat("vi-VN", {
   timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
 });
 
-function OrderTable({ rows, open }: { rows: AdminOrderPage["orders"]; open: (code: string) => void }) {
+function OrderTable({ rows, open, changed }: { rows: AdminOrderPage["orders"]; open: (code: string) => void; changed?: Set<string> }) {
   return <table className="order-table" aria-label="Đơn hàng">
     <thead><tr>
       <th>Mã đơn</th><th>Người nhận</th><th>Cách nhận</th><th>Tiền hàng</th><th>Trạng thái</th>
@@ -159,7 +160,7 @@ function OrderTable({ rows, open }: { rows: AdminOrderPage["orders"]; open: (cod
     <tbody>{rows.map(row => {
       const parts = Object.fromEntries(placed.formatToParts(new Date(row.createdAt)).map(x => [x.type, x.value]));
       return <tr key={row.code}>
-        <th scope="row">{row.code}
+        <th scope="row">{row.code}{changed?.has(row.code) && <span className="poll-dot" role="img" aria-label="Vừa cập nhật"/>}
           <time dateTime={row.createdAt}>{parts.day}.{parts.month} · {parts.hour}:{parts.minute}</time>
         </th>
         <td>{row.name}</td>
