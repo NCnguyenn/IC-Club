@@ -12,7 +12,8 @@ import * as schema from "../server/db/schema";
 import type { Order } from "../shared/orders";
 
 const client = new PGlite();
-const db = drizzle(client, { schema });
+const logQuery = vi.fn<(query: string) => void>();
+const db = drizzle(client, { schema, logger: { logQuery } });
 const migrationsFolder = resolve("drizzle");
 const users = ["CUSTOMER", "ADMIN", "SUB_ADMIN"].map(role => ({ role, id: randomUUID() }));
 const [customer, admin, deputy] = users;
@@ -21,7 +22,9 @@ vi.mock("../server/auth/session", async importOriginal => ({
   ...await importOriginal<typeof import("../server/auth/session")>(),
   currentSession: async (request: Request) => {
     const user = users.find(u => u.id === request.headers.get("x-test-session"));
-    return user ? { user, authVersion: 0, refreshCookie: "sample=1" } : null;
+    return user ? {
+      user, authVersion: 0, refreshCookie: "sample=1", expiresAt: new Date(Date.now() + 60000).toISOString(),
+    } : null;
   },
 }));
 
@@ -166,6 +169,41 @@ it("chỉ tìm kiếm bằng JSON hợp lệ trong thân POST, chặn trường 
   }
   expect((await call(admin, "GET", undefined, "admin-orders?q=test")).status).toBe(400);
   expect((await call(admin, "POST", filters, "admin-orders?q=test")).status).toBe(400);
+});
+
+it.each(["account", "list", "order", "order-status"])("phiên hết hạn lúc chờ %s, không trả dữ liệu hay ghi dở", async step => {
+  const cart = { userId: customer.id, productId: "board", quantity: 2 };
+  if (step === "order") await db.insert(schema.cartItems).values(cart);
+  const later = Date.now() + 120000;
+  const clock = vi.spyOn(Date, "now");
+  try {
+    logQuery.mockReset().mockImplementation(query => {
+      const wait = step === "account" ? /from "users".*for share/i
+        : step === "list" ? /from "orders".*limit/i : /lock table "notifications"/i;
+      if (wait.test(query)) clock.mockReturnValue(later);
+    });
+    const result = step === "order" ? await call(customer, "POST", { ...purchase, source: "cart", requestId: randomUUID() }, "orders")
+      : step === "order-status" ? await call(admin, "PATCH", { code: saved.code, expectedStatus: "PENDING", status: "CONFIRMED" })
+      : await call(admin, "POST", filters);
+    expect(Date.now()).toBe(later);
+    expect(result.status).toBe(401);
+    expect(result.headers.has("set-cookie")).toBe(false);
+    expect(await result.json()).toEqual({ error: expect.any(String) });
+    if (step === "account") {
+      expect(logQuery.mock.calls.some(([query]) => query.includes('from "notifications"'))).toBe(false);
+    }
+    expect(await db.select().from(schema.orders)).toMatchObject([{ code: saved.code, status: "PENDING" }]);
+    expect(await db.select().from(schema.orderItems)).toHaveLength(1);
+    expect(await db.select().from(schema.notifications)).toMatchObject([{ id: 1, kind: "order" }]);
+    if (step === "order") {
+      expect(await db.select().from(schema.cartItems)).toEqual([cart]);
+      expect(await db.select().from(schema.users).where(eq(schema.users.id, customer.id))).toMatchObject([{ orderAttempts: 1 }]);
+    }
+  } finally {
+    logQuery.mockReset();
+    clock.mockRestore();
+    if (step === "order") await db.delete(schema.cartItems);
+  }
 });
 
 it.each(["POST", "PATCH"])("%s chặn khách, tab cũ, mất quyền, sai nguồn hoặc dữ liệu không hợp lệ", async method => {

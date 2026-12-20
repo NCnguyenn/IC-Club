@@ -3,9 +3,10 @@ import { and, count, eq, gt, inArray, lt, or, sql } from "drizzle-orm";
 import type { Order, OrderChange, OrderRequest } from "../../shared/orders";
 import { requireAccount } from "../auth/permissions";
 import { sameOrigin, withSessionCookie } from "../auth/session";
+import { accountTransaction } from "../auth/transaction";
 import { slug, visible } from "../catalog/read";
 import { recordChange } from "../changes";
-import { createDbClient, type AppDatabase } from "../db/client";
+import type { AppDatabase } from "../db/client";
 import { cartItems, categories, orderItems, orders, products, settings, users } from "../db/schema";
 import { json, readJson } from "../http";
 import { changeStatus, listOrders, orderCode, parseOperation } from "./status";
@@ -157,34 +158,16 @@ export async function handleOrders(request: Request, permission: "orders.own" | 
     const input = detail ? null : own ? await parseOrder(request) : await parseOperation(request);
     if (input instanceof Response) return respond(input);
     const listing = input && "q" in input;
-    const userId = access.user.id;
-    const { db, close } = createDbClient();
-    try {
-      const run = () => db.transaction(async tx => {
-        // Cùng thứ tự với thao tác giỏ. Khóa chủ trước khi kiểm tra lần gửi, hạn mức và sản phẩm.
-        const [actor] = await tx.select({ id: users.id }).from(users).where(and(
-          eq(users.id, userId), eq(users.roleCode, access.user.role),
-          eq(users.authVersion, access.authVersion), eq(users.emailVerified, true),
-        )).for(own && !detail ? "update" : "share");
-        if (!actor) return json({ error: "Vui lòng đăng nhập lại." }, 401);
-        if (listing) return json(await listOrders(tx, input));
-        if (input && "requestId" in input) return createOrder(tx, userId, input);
-        const row = input ? await changeStatus(tx, input) : (await tx.select().from(orders).where(and(
-          eq(orders.code, code), own ? eq(orders.userId, userId) : undefined,
-        )))[0];
-        if (row instanceof Response) return row;
-        return row ? receipt(tx, row) : json({ error: "Không tìm thấy đơn hàng." }, 404);
-      }, listing ? { isolationLevel: "repeatable read" } : undefined);
-      const result = await run().catch((error: unknown) => {
-        // Quyền có thể đổi khi lệnh đọc danh sách chờ khóa. Đọc lại bằng snapshot mới đúng một lần.
-        const cause = error instanceof Error ? error.cause ?? error : error;
-        if (listing && cause && typeof cause === "object" && "code" in cause && cause.code === "40001") return run();
-        throw error;
-      });
-      return result.status === 401 ? result : respond(result);
-    } finally {
-      await close();
-    }
+    const mode = listing ? "list" : own && !detail ? "update" : "share";
+    return await accountTransaction(access, mode, async (tx, { id }) => {
+      if (listing) return json(await listOrders(tx, input));
+      if (input && "requestId" in input) return createOrder(tx, id, input);
+      const row = input ? await changeStatus(tx, input) : (await tx.select().from(orders).where(and(
+        eq(orders.code, code), own ? eq(orders.userId, id) : undefined,
+      )))[0];
+      if (row instanceof Response) return row;
+      return row ? receipt(tx, row) : json({ error: "Không tìm thấy đơn hàng." }, 404);
+    });
   } catch {
     return json({ error: "Chưa thể xử lý đơn hàng. Vui lòng thử lại." }, 503);
   }

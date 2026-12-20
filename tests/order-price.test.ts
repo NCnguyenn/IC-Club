@@ -18,7 +18,9 @@ const [a, b, admin, deputy] = users;
 let account: typeof a | null = a;
 vi.mock("../server/auth/session", async importOriginal => ({
   ...await importOriginal<typeof import("../server/auth/session")>(),
-  currentSession: async () => account ? { user: account, authVersion: 0, refreshCookie: "sample=1" } : null,
+  currentSession: async () => account ? {
+    user: account, authVersion: 0, refreshCookie: "sample=1", expiresAt: new Date(Date.now() + 60000).toISOString(),
+  } : null,
 }));
 
 const item = { productId: "board", quantity: 1, price: 120000, priceVersion: 1 };

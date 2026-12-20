@@ -1,10 +1,10 @@
 import { and, count, desc, eq, gt, lt, sql } from "drizzle-orm";
 import type { ThreadData, TicketStatus } from "../../shared/requests";
+import type { Actor } from "../auth/transaction";
 import { recordChange } from "../changes";
 import type { AppDatabase } from "../db/client";
 import { messages, requests } from "../db/schema";
 import { json } from "../http";
-import type { Actor } from "./handler";
 import { lockTicket, missingTicket, ticketFields, type TicketRow } from "./ownership";
 
 async function history(tx: AppDatabase, row: TicketRow, before?: number, status = 200) {

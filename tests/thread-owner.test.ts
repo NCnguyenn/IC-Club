@@ -280,6 +280,40 @@ it("hai vai trò quản trị lọc loại, trạng thái và xem tóm tắt m�
   expect((await reopened.json()).ticket).toMatchObject({ version: 3, status: "IN_PROGRESS" });
 });
 
+it("danh sách quản trị lấy mốc, tổng số và phiếu trong cùng một snapshot", async () => {
+  const ticket = await create();
+  const tx = vi.spyOn(db, "transaction");
+  try {
+    const response = await call(deputy, "admin-requests");
+    expect(await response.json()).toMatchObject({ tickets: [{ code: ticket.code }], total: 1, cursor: 1 });
+    expect(tx).toHaveBeenCalledExactlyOnceWith(expect.any(Function), { isolationLevel: "repeatable read" });
+  } finally {
+    tx.mockRestore();
+  }
+});
+
+it("đọc lại danh sách phiếu đúng một lần khi xung đột 40001, kiểm tra quyền lại và không thử lại lệnh ghi", async () => {
+  const ticket = await create();
+  const tx = vi.spyOn(db, "transaction");
+  const conflict = new Error("serialization", { cause: { code: "40001" } });
+  try {
+    tx.mockImplementationOnce(async () => {
+      await db.update(schema.users).set({ roleCode: "CUSTOMER", authVersion: 1 }).where(eq(schema.users.id, deputy.id));
+      throw conflict;
+    });
+    await denied(await call(deputy, "admin-requests"), 401);
+    expect(tx).toHaveBeenCalledTimes(2);
+    tx.mockRejectedValueOnce(conflict).mockRejectedValueOnce(conflict);
+    await denied(await call(admin, "admin-requests"), 503);
+    expect(tx).toHaveBeenCalledTimes(4);
+    tx.mockRejectedValueOnce(conflict);
+    await denied(await change(admin, ticket.code, 1, "COMPLETED"), 503);
+    expect(tx).toHaveBeenCalledTimes(5);
+  } finally {
+    tx.mockRestore();
+  }
+});
+
 it("từ chối tab cũ, Origin khác, dữ liệu thừa, tin trống và giả tác giả", async () => {
   const ticket = await create();
   const { code } = ticket;
