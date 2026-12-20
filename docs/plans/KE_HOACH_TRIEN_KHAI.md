@@ -2,7 +2,7 @@
 
 **Căn cứ duy nhất về phạm vi** — [Đặc tả sản phẩm hoàn thiện · Bản 1.2 (Đã chốt)](../MO_TA_SAN_PHAM_HOAN_THIEN.md).
 
-**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chủ dự án đã duyệt mockup quản lý sản phẩm ngày 2026-12-20.
+**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chủ dự án đã duyệt mockup quản lý sản phẩm ngày 2026-12-20. Cùng ngày, chủ dự án duyệt Phase 7 và cho chuyển sang [Phase 8](#phase-8). Chờ duyệt mockup máy tính và điện thoại trước khi viết mã.
 
 ## Bảng tổng hợp tiến độ các Phase
 
@@ -19,8 +19,8 @@
 | [Phase 4B](#phase-4b) | Trang giới thiệu công khai và xác thực hai nhóm | A01–A03, A05, B01, G05 | Hoàn thành có điều kiện, 4 mục chuyển Phase 14 | Đã duyệt có điều kiện (2026-12-19) |
 | [Phase 5](#phase-5) | Trang chủ nội bộ, hồ sơ CLB và giao diện chung | B01, B02, B03 | Hoàn thành | Đã duyệt (2026-12-19) |
 | [Phase 6](#phase-6) | Cửa hàng, tìm kiếm và chi tiết sản phẩm | C01, C02 | Hoàn thành | Đã duyệt (2026-12-20) |
-| [Phase 7](#phase-7) | Thêm, sửa, đổi giá và ẩn sản phẩm | G02, C01, C02 | Đã kiểm thử trên Preview | Chờ chủ dự án duyệt Phase 7 |
-| [Phase 8](#phase-8) | Giỏ hàng, yêu thích và cách ly tài khoản | A03, C03, C04, C05, D01 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 7](#phase-7) | Thêm, sửa, đổi giá và ẩn sản phẩm | G02, C01, C02 | Hoàn thành | Đã duyệt (2026-12-20) |
+| [Phase 8](#phase-8) | Giỏ hàng, yêu thích và cách ly tài khoản | A03, C03, C04, C05, D01 | Đã gửi mockup | Chờ duyệt giao diện |
 | [Phase 9](#phase-9) | Chốt giá, tạo đơn và xuất PDF tiếng Việt | D01, D02, D03, G01 (đọc chi tiết) | Chưa bắt đầu | Chưa duyệt |
 | [Phase 10](#phase-10) | Tiếp nhận và xử lý đơn hàng | D04, G01 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Chưa bắt đầu | Chưa duyệt |
@@ -983,6 +983,13 @@ Ngày 2026-12-20, gửi 5 ảnh trong bộ `BTEC-Phase7-Quan-ly-san-pham`, lưu 
 
 Nghiệm thu dứt điểm lỗi thứ nhất. Cả dữ liệu đã lưu và thông tin nhận hàng đang nhập phải tách giữa hai tài khoản trên cùng trình duyệt.
 
+**Điểm dừng duyệt giao diện ngày 2026-12-20**
+
+- [ ] Chủ dự án duyệt mockup máy tính và điện thoại trước khi viết mã Phase 8. Bộ ảnh `BTEC-Phase8-Mockup` lưu ngoài Git và `dist/`.
+- Đề xuất đặt bộ lọc Yêu thích và nút Giỏ hàng cạnh tiêu đề Cửa hàng trên máy tính, dưới tiêu đề trên điện thoại. Số trên giỏ là tổng số đơn vị. Giỏ trượt từ bên phải trên máy tính và chiếm toàn màn hình trên điện thoại.
+- Ví dụ trong mockup dùng 2 ESP32 và 1 Arduino, tạm tính 395.000 ₫. Mua ngay 2 ESP32 chỉ tính 250.000 ₫ và giữ nguyên giỏ. Sản phẩm cần báo giá có thể lưu yêu thích và xem chi tiết.
+- Cả hai luồng đều cho chọn giao tận nơi hoặc nhận tại CLB. Phase 8 dừng ở bước kiểm tra thông tin. Chốt giá, tạo đơn và xuất PDF thuộc Phase 9.
+
 #### 2) Phạm vi file/module dự kiến tạo hoặc sửa
 
 - Thêm `favorites`, `cart_items` vào `server/db/schema.ts` và bản cập nhật trong `drizzle/`. Tạo `netlify/functions/cart.ts`, `netlify/functions/favorites.ts`, `web/src/components/CartDrawer.tsx` và `web/src/pages/Checkout.tsx`.
@@ -991,7 +998,7 @@ Nghiệm thu dứt điểm lỗi thứ nhất. Cả dữ liệu đã lưu và th
 
 #### 3) Các bước triển khai cụ thể
 
-- [ ] Viết ca A đăng xuất rồi B đăng nhập cùng trình duyệt. Kiểm tra cả phản hồi chậm của A đến sau khi B đã vào. Lặp lại với phiên Google/OTP lâu dài sau khi đóng và mở lại trình duyệt, kể cả khi A là MEMBER.
+- [ ] Dùng hai tài khoản `CUSTOMER` độc lập theo đặc tả 1.2. Viết ca A đăng xuất rồi B đăng nhập cùng trình duyệt. Kiểm tra cả phản hồi chậm của A đến sau khi B đã vào. Lặp lại với phiên Google/OTP lâu dài sau khi đóng và mở lại trình duyệt.
 - [ ] Lưu theo ID từ phiên, ràng buộc duy nhất cho từng cặp người dùng và sản phẩm. Bỏ các khóa giỏ, yêu thích và người mua dùng chung của demo trên cùng nguồn web. Không nhập dữ liệu cũ cho người đăng nhập kế tiếp.
 - [ ] Thêm hoặc bỏ yêu thích, lọc đã lưu, gộp dòng trùng, đổi số lượng, xóa dòng và tính tổng tạm. Tạo giỏ trượt cạnh phải có thể thao tác bằng bàn phím.
 - [ ] Tạo lối “Mua ngay” giữ nguyên giỏ. Kiểm tra họ tên, điện thoại 9–15 chữ số, giao tận nơi cần địa chỉ, nhận tại CLB hiện địa điểm và ghi chú phí chưa chốt. Chỉ dùng dữ liệu tạm của phiên hiện tại.
