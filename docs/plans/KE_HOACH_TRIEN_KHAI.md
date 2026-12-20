@@ -2,7 +2,7 @@
 
 **Căn cứ duy nhất về phạm vi** — [Đặc tả sản phẩm hoàn thiện · Bản 1.2 (Đã chốt)](../MO_TA_SAN_PHAM_HOAN_THIEN.md).
 
-**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chủ dự án đã duyệt mockup quản lý sản phẩm ngày 2026-12-20. Cùng ngày, chủ dự án duyệt Phase 7 và cho chuyển sang [Phase 8](#phase-8). Chủ dự án đã duyệt mockup Phase 8 trên máy tính và điện thoại ngày 2026-12-20.
+**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chủ dự án đã duyệt mockup quản lý sản phẩm ngày 2026-12-20. Cùng ngày, chủ dự án duyệt Phase 7 và cho chuyển sang [Phase 8](#phase-8). Chủ dự án đã duyệt mockup Phase 8 trên máy tính và điện thoại ngày 2026-12-20. Chủ dự án đã duyệt [Phase 8](#phase-8) và cho chuyển sang [Phase 9](#phase-9) ngày 2026-12-20.
 
 ## Bảng tổng hợp tiến độ các Phase
 
@@ -20,8 +20,8 @@
 | [Phase 5](#phase-5) | Trang chủ nội bộ, hồ sơ CLB và giao diện chung | B01, B02, B03 | Hoàn thành | Đã duyệt (2026-12-19) |
 | [Phase 6](#phase-6) | Cửa hàng, tìm kiếm và chi tiết sản phẩm | C01, C02 | Hoàn thành | Đã duyệt (2026-12-20) |
 | [Phase 7](#phase-7) | Thêm, sửa, đổi giá và ẩn sản phẩm | G02, C01, C02 | Hoàn thành | Đã duyệt (2026-12-20) |
-| [Phase 8](#phase-8) | Giỏ hàng, yêu thích và cách ly tài khoản | A03, C03, C04, C05, D01 | Đã kiểm thử trên Preview | Chờ chủ dự án duyệt Phase 8 |
-| [Phase 9](#phase-9) | Chốt giá, tạo đơn và xuất PDF tiếng Việt | D01, D02, D03, G01 (đọc chi tiết) | Chưa bắt đầu | Chưa duyệt |
+| [Phase 8](#phase-8) | Giỏ hàng, yêu thích và cách ly tài khoản | A03, C03, C04, C05, D01 | Hoàn thành | Đã duyệt (2026-12-20) |
+| [Phase 9](#phase-9) | Chốt giá, tạo đơn và xuất PDF tiếng Việt | D01, D02, D03, G01 (đọc chi tiết) | Đã gửi mockup | Chờ duyệt giao diện |
 | [Phase 10](#phase-10) | Tiếp nhận và xử lý đơn hàng | D04, G01 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Chưa bắt đầu | Chưa duyệt |
@@ -1084,6 +1084,15 @@ Nghiệm thu dứt điểm lỗi thứ nhất. Cả dữ liệu đã lưu và th
 **Liên kết** — D01, D02, D03, G01 (đọc chi tiết) · Mục 5.b, 6.2(2).
 
 Nghiệm thu dứt điểm lỗi thứ hai. Mức giá khách đồng ý phải khớp từng dòng trên đơn đã lưu và PDF.
+
+**Điểm dừng duyệt giao diện trước khi triển khai**
+
+- [ ] Chủ dự án duyệt mockup máy tính, điện thoại và mẫu phiếu A4. Lưu bộ ảnh `BTEC-Phase9-Mockup` ngoài Git và `dist/`. Ảnh dùng dữ liệu minh họa, không phải bằng chứng kiểm thử.
+- Bộ duyệt ngày 2026-12-20 gồm 8 ảnh. Ảnh 01–03 thể hiện luồng đặt qua giỏ trên máy tính, ảnh 04–05 là luồng chính và lỗi trên điện thoại, ảnh 06 là phiếu A4, ảnh 07 là Mua ngay và nhận tại CLB trên hai kích thước, ảnh 08 là các thông báo lỗi trên máy tính.
+- Giữ biểu mẫu nhận hàng của Phase 8 cho giỏ và Mua ngay. Ghi rõ đây là bản dùng thử, CLB sẽ liên hệ để xác nhận. Hiển thị phí giao chưa chốt riêng ngoài tổng tiền hàng.
+- Nếu giá thay đổi, hiển thị từng dòng chênh lệch, giá cũ, giá mới và tổng mới. Cho sửa giỏ, bỏ đặt hoặc xác nhận giá mới. Với Mua ngay, cho quay lại sản phẩm. Nếu hàng bị ẩn hoặc cần báo giá, chặn gửi cho đến khi loại hàng không hợp lệ.
+- Khi chưa nhận được phản hồi, giữ thông tin đã nhập trong phiên và kiểm tra lại cùng mã lần đặt. Sau khi lưu, hiển thị mã đơn, thời điểm, **Chờ xác nhận** và nút tải phiếu. Lỗi PDF chỉ cho thử tạo lại tệp từ dữ liệu đã lưu.
+- Phiếu ghi rõ chưa chứng minh thanh toán. Chỉ che thông tin cá nhân trên ảnh minh họa và bằng chứng. Phiếu tải về của chủ đơn phải có đủ thông tin theo D03. Phase 9 đối chiếu với API đọc chi tiết của Admin và Phó Admin. Giao diện xử lý đơn thuộc Phase 10.
 
 #### 2) Phạm vi file/module dự kiến tạo hoặc sửa
 
