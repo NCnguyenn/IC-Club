@@ -5,6 +5,7 @@ import {
   index,
   integer,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -179,6 +180,28 @@ export const productImages = pgTable(
     uniqueIndex("product_images_one_primary_idx")
       .on(table.productId)
       .where(sql`${table.isPrimary} = true`),
+  ],
+);
+
+export const favorites = pgTable(
+  "favorites",
+  {
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    productId: text("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+  },
+  table => [primaryKey({ columns: [table.userId, table.productId] })],
+);
+
+export const cartItems = pgTable(
+  "cart_items",
+  {
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    productId: text("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+    quantity: integer("quantity").notNull(),
+  },
+  table => [
+    primaryKey({ columns: [table.userId, table.productId] }),
+    check("cart_items_quantity_check", sql`${table.quantity} BETWEEN 1 AND 99`),
   ],
 );
 

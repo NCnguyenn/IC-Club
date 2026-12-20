@@ -1,8 +1,9 @@
-import { and, asc, count, desc, eq, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
 import type { AppDatabase } from "../db/client";
-import { categories, productImages, products } from "../db/schema";
+import { cartItems, categories, favorites, productImages, products } from "../db/schema";
 import { signProductImages } from "../storage/images";
 import type { AdminCatalogPage, AdminProduct, CatalogPage, CatalogSort, Product, ProductInfo } from "../../shared/catalog";
+import type { CartLine } from "../../shared/shopping";
 
 type Filters = { category: string; q: string; sort: CatalogSort; page: number; pageSize: number };
 export const slug = /^[a-z0-9][a-z0-9-]{0,99}$/;
@@ -30,7 +31,7 @@ const fields = {
   isIllustrative: sql<boolean>`coalesce(${productImages.isIllustrative}, false)`,
   altText: sql<string>`coalesce(${productImages.altText}, ${products.name})`,
 };
-const visible = and(eq(products.isVisible, true), eq(categories.isVisible, true));
+export const visible = and(eq(products.isVisible, true), eq(categories.isVisible, true));
 const primary = and(eq(productImages.productId, products.id), eq(productImages.isPrimary, true));
 
 // Tìm từng từ như demo, bỏ dấu cả Đ/đ mà không cần cài extension PostgreSQL.
@@ -63,9 +64,11 @@ function publishedCategories(db: AppDatabase) {
     .where(eq(categories.isVisible, true)).orderBy(categories.sortOrder, categories.id);
 }
 
-export async function readCatalog(db: AppDatabase, filters: Filters): Promise<CatalogPage> {
+export async function readCatalog(db: AppDatabase, filters: Filters, savedBy?: string): Promise<CatalogPage> {
   const { sort, page, pageSize } = filters;
-  const where = and(visible, search(filters));
+  const saved = savedBy === undefined ? undefined : inArray(products.id,
+    db.select({ id: favorites.productId }).from(favorites).where(eq(favorites.userId, savedBy)));
+  const where = and(visible, search(filters), saved);
   const offset = (page - 1) * pageSize;
   const result = await db.transaction(async tx => {
     const options = await publishedCategories(tx);
@@ -85,6 +88,31 @@ export async function readCatalog(db: AppDatabase, filters: Filters): Promise<Ca
     ...row, image: key ? images.get(row.id) ?? null : null,
   }));
   return { categories: result.categories, total: result.total, products: items, page, pageSize };
+}
+
+export async function readFavorites(db: AppDatabase, userId: string) {
+  const rows = await db.select({ id: favorites.productId }).from(favorites)
+    .innerJoin(products, eq(products.id, favorites.productId))
+    .innerJoin(categories, eq(products.categoryId, categories.id))
+    .where(and(eq(favorites.userId, userId), visible)).orderBy(favorites.productId);
+  return { ids: rows.map(row => row.id) };
+}
+
+export async function readCart(db: AppDatabase, userId: string) {
+  const rows = await db.select({
+    ...fields, quantity: cartItems.quantity, priceVersion: products.priceVersion,
+    key: productImages.thumbKey, published: sql<boolean>`${visible}`,
+  }).from(cartItems).innerJoin(products, eq(products.id, cartItems.productId))
+    .innerJoin(categories, eq(products.categoryId, categories.id)).leftJoin(productImages, primary)
+    .where(eq(cartItems.userId, userId)).orderBy(cartItems.productId);
+  const images = await signProductImages(rows.filter(row => row.published));
+  const items: CartLine[] = rows.map(({ published, key, ...row }) => published ? {
+    ...row, image: key ? images.get(row.id) ?? null : null, available: row.price !== null,
+  } : {
+    id: row.id, quantity: row.quantity, name: "Sản phẩm ngừng bán", price: null, priceVersion: 0,
+    categoryId: "", summary: "", altText: "", image: null, isSample: false, isIllustrative: false, available: false,
+  });
+  return { items };
 }
 
 export async function readProduct(db: AppDatabase, id: string): Promise<ProductInfo | null> {

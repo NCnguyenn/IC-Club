@@ -15,6 +15,13 @@
       "when": 1797562137801,
       "tag": "0001_user_account_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797748758884,
+      "tag": "0002_shopping",
+      "breakpoints": true
     }
   ]
 }

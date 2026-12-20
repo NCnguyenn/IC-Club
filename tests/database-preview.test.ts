@@ -24,6 +24,8 @@ const expectedTables = [
   "categories",
   "products",
   "product_images",
+  "cart_items",
+  "favorites",
 ];
 
 async function createMigratedTestDb() {
@@ -104,7 +106,7 @@ describe("Phase 2 — Danh sách ảnh mẫu và ánh xạ khóa", () => {
 });
 
 describe("Phase 2 — Migration Drizzle và nạp mẫu lặp an toàn trên PostgreSQL rỗng", () => {
-  it("tạo đủ 8 bảng trong schema public từ database rỗng và không có tài khoản demo", async () => {
+  it("tạo đủ 10 bảng trong schema public từ database rỗng và không có tài khoản demo", async () => {
     expect(existsSync(join(migrationsDir, "meta", "_journal.json"))).toBe(true);
     const sqlFiles = readdirSync(migrationsDir).filter((file) => file.endsWith(".sql"));
     expect(sqlFiles.length).toBeGreaterThanOrEqual(1);

@@ -26,12 +26,12 @@ it("Vite chuyển PATCH, callback, gửi OTP và nhiều cookie như Functions",
     const addr = server.address();
     if (!addr || typeof addr === "string") throw new Error();
     const url = "http://127.0.0.1:" + addr.port;
-    for (const [path, file] of [["/me", "me.ts"], ["/auth","auth.ts"], ["/auth-otp-send","auth-otp-send.ts"],
-      ["/auth-google","auth.ts"], ["/auth-google/callback","auth.ts"], ["/admin-products","admin-products.ts"]]) {
-      const write = path === "/me" || path === "/admin-products";
-      const r = await fetch(url + path, write ? { method:"PATCH", body:"{}" } : {});
+    for (const [path, file, method] of [["/me", "me.ts", "PATCH"], ["/auth","auth.ts"], ["/auth-otp-send","auth-otp-send.ts"],
+      ["/auth-google","auth.ts"], ["/auth-google/callback","auth.ts"], ["/admin-products","admin-products.ts","PATCH"],
+      ["/cart", "cart.ts", "PUT"], ["/favorites", "favorites.ts", "DELETE"]]) {
+      const r = await fetch(url + path, method ? { method, body:"{}" } : {});
       expect(r.status).toBe(200);
-      expect(await r.json()).toEqual({file, path:"/api" + path, body:write ? "{}" : ""});
+      expect(await r.json()).toEqual({file, path:"/api" + path, body:method ? "{}" : ""});
       expect(r.headers.getSetCookie()).toEqual(["first=a","second=b"]);
     }
     expect((await fetch(url + "/auth-google/other")).status).toBe(404);

@@ -7,6 +7,7 @@ import { normalizePath, type Plugin } from "vite";
 const allowedPaths = new Set([
   "/auth", "/auth-otp-send", "/auth-google", "/auth-google/callback",
   "/me", "/health", "/admin-customers", "/admin-roles", "/club", "/products", "/admin-products",
+  "/cart", "/favorites",
 ]);
 
 export function devApi(): Plugin {
@@ -30,7 +31,7 @@ export function devApi(): Plugin {
           const request = new Request("http://" + host + "/api" + req.url, {
             method: req.method,
             headers: req.headers as HeadersInit,
-            body: req.method === "POST" || req.method === "PATCH" ? Readable.toWeb(req) : undefined,
+            body: ["POST", "PATCH", "PUT", "DELETE"].includes(req.method ?? "") ? Readable.toWeb(req) : undefined,
             duplex: "half",
           } as RequestInit);
           const route = path === "/auth-google" || path === "/auth-google/callback" ? "/auth" : path;
