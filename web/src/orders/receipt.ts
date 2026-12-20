@@ -25,8 +25,15 @@ export async function createReceipt(order: Order): Promise<Blob> {
     return pdf.setFontSize(Math.min(size, size * width / actual));
   }
   function wrap(value: string, width: number, size: number, weight = "normal"): string[] {
-    const text = value.normalize("NFC").replace(/\s+/g, " ").trim();
-    return font(size, weight).splitTextToSize(text, width);
+    const { metadata } = font(size, weight).getFont();
+    // jsPDF bỏ ký tự thiếu trong phông. Thay trước khi đo dòng để giữ đúng đơn vị.
+    const text = value.normalize("NFC").replace(/\s+/g, " ").trim().replace(/./gu, char => {
+      if (char === "μ") return "µ";
+      if (char === "Ω") return "Ohm";
+      const code = char.codePointAt(0)!;
+      return metadata.characterToGlyph(code) ? char : `[U+${code.toString(16).toUpperCase().padStart(4, "0")}]`;
+    });
+    return pdf.splitTextToSize(text, width);
   }
 
   pdf.addImage(new Uint8Array(await logo.arrayBuffer()), "PNG", 12, 14, 21, 15.6);

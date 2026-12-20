@@ -47,6 +47,20 @@ describe("Phiếu đặt hàng PDF", () => {
     expect(page).not.toContain("Phí giao hàng");
   });
 
+  it("giữ đơn vị điện tử trong tên hàng và ghi chú với cả hai cách ghi micro và ohm", async () => {
+    const [page] = await receiptPages({
+      ...order, items: [{ ...order.items[0], name: "Tụ 10 μF, điện trở 220 Ω" }],
+      note: "Thêm tụ 47 µF và điện trở 1 kΩ.",
+    });
+    expect(page).toMatch(/Tụ 10 [μµ]F, điện trở 220 Ohm/);
+    expect(page).toMatch(/Thêm tụ 47 [μµ]F và điện trở 1 kOhm\./);
+  });
+
+  it("ghi mã Unicode của ký tự thiếu trong phông và giữ phần chữ phía sau", async () => {
+    const [page] = await receiptPages({ ...order, note: "Đo ΔV 🔋 trước khi giao." });
+    expect(page).toContain("Đo [U+0394]V [U+1F50B] trước khi giao.");
+  });
+
   it("giữ ghi chú ngắn cùng tổng tiền khi tên sản phẩm 160 ký tự xuống nhiều dòng", async () => {
     const item = { ...order.items[0], name: "WWWWWWWW ".repeat(18).slice(0, 160) };
     const pages = await receiptPages({ ...order, items: [item] });
