@@ -2,7 +2,7 @@
 
 **Căn cứ duy nhất về phạm vi** — [Đặc tả sản phẩm hoàn thiện · Bản 1.2 (Đã chốt)](../MO_TA_SAN_PHAM_HOAN_THIEN.md).
 
-**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chờ duyệt mockup trước khi lập trình giao diện quản lý sản phẩm.
+**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chủ dự án đã duyệt mockup quản lý sản phẩm ngày 2026-12-20.
 
 ## Bảng tổng hợp tiến độ các Phase
 
@@ -19,7 +19,7 @@
 | [Phase 4B](#phase-4b) | Trang giới thiệu công khai và xác thực hai nhóm | A01–A03, A05, B01, G05 | Hoàn thành có điều kiện, 4 mục chuyển Phase 14 | Đã duyệt có điều kiện (2026-12-19) |
 | [Phase 5](#phase-5) | Trang chủ nội bộ, hồ sơ CLB và giao diện chung | B01, B02, B03 | Hoàn thành | Đã duyệt (2026-12-19) |
 | [Phase 6](#phase-6) | Cửa hàng, tìm kiếm và chi tiết sản phẩm | C01, C02 | Hoàn thành | Đã duyệt (2026-12-20) |
-| [Phase 7](#phase-7) | Thêm, sửa, đổi giá và ẩn sản phẩm | G02, C01, C02 | Đã gửi mockup | Chờ duyệt giao diện |
+| [Phase 7](#phase-7) | Thêm, sửa, đổi giá và ẩn sản phẩm | G02, C01, C02 | Đã kiểm thử trên Preview | Chờ chủ dự án duyệt Phase 7 |
 | [Phase 8](#phase-8) | Giỏ hàng, yêu thích và cách ly tài khoản | A03, C03, C04, C05, D01 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 9](#phase-9) | Chốt giá, tạo đơn và xuất PDF tiếng Việt | D01, D02, D03, G01 (đọc chi tiết) | Chưa bắt đầu | Chưa duyệt |
 | [Phase 10](#phase-10) | Tiếp nhận và xử lý đơn hàng | D04, G01 | Chưa bắt đầu | Chưa duyệt |
@@ -900,21 +900,21 @@ Admin và Phó Admin vận hành cửa hàng qua giao diện. Chỉ chọn đư�
 
 Ngày 2026-12-20, gửi 5 ảnh trong bộ `BTEC-Phase7-Quan-ly-san-pham`, lưu ngoài Git và `dist/`. Ba màn hình gồm danh sách, thêm và sửa sản phẩm trên máy tính và điện thoại. Ảnh cuối minh họa xác nhận ẩn, xung đột khi lưu, lỗi nhập liệu, lưu thành công và thử lại. Các giá và trạng thái hiện/ẩn trên ảnh là ví dụ.
 
-- [ ] Chủ dự án duyệt bố cục và đề xuất mặc định ẩn sản phẩm mới trước khi viết giao diện. Giá trống hiển thị báo giá. Khi hai người cùng sửa, người lưu sau được đối chiếu với bản mới và giữ nội dung đang nhập trong biểu mẫu.
+- [x] Ngày 2026-12-20, chủ dự án duyệt bố cục và đề xuất mặc định ẩn sản phẩm mới trước khi viết giao diện. Giá trống hiển thị báo giá. Khi hai người cùng sửa, người lưu sau được đối chiếu với bản mới và giữ nội dung đang nhập trong biểu mẫu.
 
 #### 2) Phạm vi file/module dự kiến tạo hoặc sửa
 
 - Tạo `server/catalog/write.ts`, `netlify/functions/admin-products.ts`, `web/src/admin/Products.tsx` và `web/src/admin/ProductForm.tsx`.
-- Cập nhật `server/storage/images.ts`, `server/auth/permissions.ts` và `web/src/pages/Shop.tsx`.
+- Cập nhật `server/storage/images.ts` và `web/src/pages/Shop.tsx`. Dùng lại các quyền sẵn có trong `server/auth/permissions.ts`. Xử lý tải ảnh tại `server/storage/product-upload.ts`.
 - Kiểm thử tự động tại `tests/product-editor.test.ts`.
 
 #### 3) Các bước triển khai cụ thể
 
-- [ ] Viết ca sửa đồng thời và lỗi lưu ảnh. Yêu cầu tên, danh mục hợp lệ, ảnh khi tạo mới, mô tả, giá nguyên không âm hoặc để trống để báo giá.
-- [ ] Kiểm tra loại tệp thực JPG, PNG, WebP, tối đa 2 MB. Nén WebP, tạo ảnh nhỏ, lưu khóa mới. Lỗi cập nhật giữ ảnh cũ và dọn tệp tạm chưa dùng.
-- [ ] Lưu nội dung và phiên bản giá có kiểm tra xung đột. Đổi giá không tải lại ảnh hay thay khóa ảnh. Cho phép ẩn và hiện lại sản phẩm.
-- [ ] Bảo vệ cả giao diện lẫn API. Phó Admin chỉ được chọn danh mục đã công bố, không sửa danh mục.
-- [ ] Kiểm tra cửa hàng đọc đúng bản mới sau làm mới mà không cần phát hành lại website.
+- [x] Viết ca sửa đồng thời và lỗi lưu ảnh. Yêu cầu tên, danh mục hợp lệ, ảnh khi tạo mới, mô tả, giá nguyên không âm hoặc để trống để báo giá.
+- [x] Kiểm tra loại tệp thực JPG, PNG, WebP, tối đa 2 MB. Nén WebP, tạo ảnh nhỏ, lưu khóa mới. Lỗi cập nhật giữ ảnh cũ và dọn tệp tạm chưa dùng.
+- [x] Lưu nội dung và phiên bản giá có kiểm tra xung đột. Đổi giá không tải lại ảnh hay thay khóa ảnh. Cho phép ẩn và hiện lại sản phẩm.
+- [x] Bảo vệ cả giao diện lẫn API. Phó Admin chỉ được chọn danh mục đã công bố, không sửa danh mục.
+- [x] Kiểm tra cửa hàng đọc đúng bản mới sau làm mới mà không cần phát hành lại website.
 
 #### 4) Tiêu chí & kịch bản kiểm thử bắt buộc để qua Phase (Phase Exit Gate)
 
@@ -927,13 +927,47 @@ Ngày 2026-12-20, gửi 5 ảnh trong bộ `BTEC-Phase7-Quan-ly-san-pham`, lưu 
 
 | Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
+| 2026-12-20 | RED đường dẫn | Vitest dev-api, oauth | FAIL | 14/16 trước 9c0bb1f | Vite trả 404 cho PATCH, OAuth trả về trang chủ. |
+| 2026-12-20 | RED API | Vitest product-editor | FAIL | Chưa có Function, sau đó 0/19 với điểm vào rỗng | Chưa kiểm tra quyền, ghi dữ liệu hay trả trạng thái đúng. |
+| 2026-12-20 | RED ảnh | Vitest product-upload | FAIL | 0/8 trước triển khai | Chưa xử lý định dạng, phiên bản, nén và dọn tệp. |
+| 2026-12-20 | RED quyền kho | Vitest product-upload | FAIL | 7/9 trước khi bổ sung kiểm tra | Chưa đối chiếu kho đọc và ghi, chưa cảnh báo khi dọn tệp lỗi. |
+| 2026-12-20 | RED giao diện | Playwright admin-products | FAIL | 0/6 trước giao diện | Thiếu đường dẫn, danh sách, biểu mẫu và nút làm mới. |
+| 2026-12-20 | Kiểm tra kiểu ban đầu | npm run typecheck | FAIL | Đang hoàn thiện API, Products và E2E | Thiếu module, Buffer trong mẫu thử chưa khớp BodyInit. |
+| 2026-12-20 | Kiểm tra API tích hợp | Vitest product-editor, catalog, dev-api, oauth | FAIL | 57/58 và một lỗi luồng đọc | Thiếu thông tin trường isVisible. Hủy luồng multipart quá cỡ khi Node đang cấp dữ liệu gây lỗi. |
+| 2026-12-20 | Chạy lại nhóm API và ảnh | Vitest năm bộ liên quan | PASS | 67/67 trước bổ sung ca biên | Giới hạn theo byte nhận được, trả 413, lỗi trạng thái trả tên trường. |
+| 2026-12-20 | RED gửi lại, thu hồi quyền và cache | Vitest product-editor | FAIL | 5/21 | Chưa hỗ trợ createId, chưa kiểm tra lại người đọc trong giao dịch, URL ảnh đổi khi chỉ sửa giá. |
+| 2026-12-20 | RED kiểm tra trước khi tải ảnh | Vitest product-editor | FAIL | 2 lần gọi tải lên thay vì 0 | Bản cũ và ID không tồn tại vẫn sử dụng kho ảnh. |
+| 2026-12-20 | RED duy trì bản nháp | Playwright admin-products | FAIL | Ca đổi tab và mất mạng trước khi xử lý | Khi mất mạng hoặc đổi tab, biểu mẫu chưa giữ đủ dữ liệu. |
+| 2026-12-20 | Hồi quy lần đầu | Vitest và Playwright với 2 worker | PASS | 237/237, 75/75 | Trước khi thêm kiểm thử mất phản hồi COMMIT, quyền khi mở biểu mẫu và chuyển tab giữa lúc lưu. |
+| 2026-12-20 | RED đổi tab đang lưu và mất mạng | Playwright tình huống kết hợp | FAIL | Không còn trường tên sau khi nối mạng | Giữ bản nháp trong bộ nhớ, kiểm tra lại phiên trước khi cho xem. |
+| 2026-12-20 | RED mất quyền từ thiết bị khác | Playwright, đồng hồ mô phỏng | FAIL | Biểu mẫu vẫn tồn tại | Bổ sung kiểm tra quyền trong khi mở biểu mẫu. |
+| 2026-12-20 | RED mất kết nối khi COMMIT | Vitest product-editor | FAIL | Hàm dọn tệp bị gọi một lần | Không đủ bằng chứng giao dịch đã thất bại để xóa ảnh. |
+| 2026-12-20 | Kiểm tra kiểu E2E | npm run typecheck | FAIL | TS2550 | Thay Promise.withResolvers bằng Promise tương thích ES2023. |
+| 2026-12-20 | TypeScript | npm run typecheck | PASS | 9c0bb1f · typecheck.log | Mã thoát 0. |
+| 2026-12-20 | ESLint | npm run lint | PASS | 9c0bb1f · lint.log | Mã thoát 0. |
+| 2026-12-20 | Bản dựng | npm run build | PASS | 9c0bb1f · build.log | Vite xuất dist. Sharp được đóng gói riêng cho Function quản trị. |
+| 2026-12-20 | G02 | npm run vitest -- tests/product-editor.test.ts | PASS | 9c0bb1f · editor.log · 23/23 | PGlite, mô phỏng phiên và kho ảnh. Kiểm tra hai lượt sửa, giá trống và 0, sai kiểu, ảnh quá cỡ, thu hồi quyền, rollback, phiên bản và POST lặp. |
+| 2026-12-20 | Hồi quy | npm run vitest | PASS | 9c0bb1f · vitest.log · 238/238 trong 15 tệp | Gồm 9 ca Sharp và mô phỏng S3, kiểm tra loại tệp thực, giới hạn, khóa mới và dọn ảnh lỗi. |
+| 2026-12-20 | Chrome | npm run test:e2e -- --workers=2 | PASS | 9c0bb1f · test-e2e.log · 77/77 | Gồm 11 ca quản lý sản phẩm với API mô phỏng, bốn chiều rộng 320/390/768/1366 px, bàn phím, đổi tab, mạng, giữ bản nháp, mất quyền và đối chiếu. |
+| 2026-12-20 | Kiểm tra bí mật và phụ thuộc | So sánh giá trị cục bộ, git diff --cached --check, npm audit --omit=dev | PASS | 156 tệp Git và 45 tệp dist | Không khớp giá trị bí mật trong phạm vi quét, không phát hiện nội dung sản phẩm trong gói tĩnh, audit production 0. |
+| 2026-12-20 | Kho ảnh thật | Ghi, đọc và dọn một cặp WebP thử trên Neon preview | PASS | 2 GET 200 rồi 2 GET 404 | Ảnh lớn và nhỏ khớp byte, private max-age=300. Khóa ghi riêng chỉ trên Deploy Previews, chưa cấu hình Production. |
+| 2026-12-20 | Quyền xem và ghi trên Preview | PR #1, Guest và phiên thật C, không giả lập | PASS | 9c0bb1f · Netlify SUCCESS | GET, POST, PATCH lần lượt trả 401 cho Guest và 403 cho Customer, chỉ có trường error và no-store. Guest giữ đích đăng nhập, C bị chặn khi vào thẳng URL, cửa hàng có 8 thẻ ở trang đầu và nút Làm mới. |
+| 2026-12-20 | Phó Admin tạo bằng giao diện | PR #1, Chrome và phiên B thật | PASS | 9c0bb1f · POST 201, đọc độc lập phiên bản 1 | Tạo một mặt hàng thử riêng. Mặc định ẩn, giá null, có ảnh. C nhận 404 khi xem trực tiếp. Hiện lại bằng PATCH 200, C làm mới thấy Hỏi báo giá và WebP 16.314 byte. |
+| 2026-12-20 | Sửa giá | Phó Admin nhập 125.000 ₫, Customer làm mới | PASS | 9c0bb1f · PATCH 200, version 3, priceVersion 2 | Khách thấy 125.000 ₫, khóa ảnh lớn và thu nhỏ đều không đổi. |
+| 2026-12-20 | Thay ảnh | Phó Admin thay ảnh, Customer làm mới | PASS | 9c0bb1f · PATCH 200, version 4, priceVersion 2 | Khách tải đúng WebP mới 20.176 byte, cả hai khóa thay đổi, giá giữ nguyên. Không triển khai lại. |
+| 2026-12-20 | Ẩn và hiện lại | Phó Admin ẩn, C làm mới, Admin chính mở lại | PASS | 9c0bb1f · hai PATCH 200, C nhận 404 | C không thấy khi tìm kiếm hoặc xem chi tiết lúc ẩn. Hai phiên quản trị cùng đọc lại bản 6, giá 125.000 ₫, đang hiện. |
+| 2026-12-20 | Hai phiên sửa cùng bản | Admin chính lưu 140.000 ₫, Phó Admin lưu 135.000 ₫ từ bản 6 | PASS | 9c0bb1f · 200 rồi 409, conflict-1366.png | Hộp thoại hiển thị cả hai giá. Sau khi chọn Xem bản mới, bản nháp vẫn là 135.000 ₫. Khách thấy giá 140.000 ₫ của lần lưu thành công. |
+| 2026-12-20 | Kết thúc ca thử | Phó Admin ẩn lại mặt hàng vừa tạo, C kiểm tra lần cuối | PASS | 9c0bb1f · PATCH 200, version 8, priceVersion 3 | Một sản phẩm thử duy nhất ở trạng thái ẩn. C nhận 404, danh sách công bố còn đúng 10 sản phẩm. Không sửa dữ liệu mẫu cũ. |
+| 2026-12-20 | Giao diện thật | Chrome trên PR #1 ở 320, 390, 768, 1366 px | PASS | 9c0bb1f · list-ready-*.png, create-1366.png, edit-390.png, edit-1366.png | Danh sách không tràn ngang, 5/5 ảnh trên trang tải thành công ở mỗi chiều rộng. Thu gọn Netlify Drawer khi chụp danh sách. |
+
+#### Vận hành quản lý sản phẩm
+
+Đã đăng xuất cả hai phiên Ban Chủ nhiệm sau khi kiểm tra (DELETE 200, hai lượt kiểm tra tiếp theo đều là Guest). C vẫn dùng hồ sơ Chrome kiểm thử riêng. Khi chạy lại, luôn đối chiếu vai trò qua phiên thực trước khi ghi, kể cả khi tên cửa sổ chỉ khác nhau ở ký hiệu A/B.
+
+- Tại menu tài khoản chọn **Quản lý sản phẩm** (`/admin/san-pham`). Dùng lại quyền `products.manage` và `productImages.manage`. Không cấp quyền sửa danh mục. Sản phẩm mới mặc định ẩn, giá trống là cần báo giá. Bấm lưu mới công bố thay đổi. Lượt lưu thứ hai từ cùng phiên bản nhận 409.
+- `PRODUCT_STORAGE_WRITE` là secret riêng cho máy chủ, cùng cấu trúc, endpoint và bucket với `CLUB_STORAGE` nhưng dùng quyền ghi riêng của đúng nhánh. Chỉ đặt trên Netlify Deploy Previews. Khi phát hành phải dùng thông tin riêng của môi trường đích. Không ghi khóa vào Git. Ảnh đầu vào tối đa 2 MiB, 25 triệu pixel và 8.192 px mỗi cạnh. Ảnh WebP tối đa 1.280 px và bản nhỏ tối đa 400 px.
+- Dọn cặp tệp mới khi chắc chắn lưu thất bại. Nếu mất phản hồi ngay khi COMMIT hoặc khi dọn tệp lỗi, kiểm tra cảnh báo và đối chiếu khóa với bảng product_images trước khi xử lý tệp dư. Không tự xóa ảnh cũ. Bản nháp biểu mẫu chỉ giữ trong bộ nhớ tab. Gửi lại cùng createId không tạo sản phẩm thứ hai.
+- Nhật ký hồi quy cục bộ ở thư mục `BTEC-Phase7-Verification` ngoài Git, cạnh thư mục mockup. Các ca Chrome mô phỏng không thay thế nghiệm thu bằng phiên A, B và C trên Preview.
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
