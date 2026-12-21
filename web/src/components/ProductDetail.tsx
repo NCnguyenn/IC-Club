@@ -46,7 +46,7 @@ export function ProductDetail({ product, error, onClose, onRetry, actions, onBuy
   }
 
   return (
-    <dialog className={enlarged ? "shop-dialog shop-zoom" : "shop-dialog"} ref={dialog}
+    <dialog className={enlarged ? "shop-dialog shop-product shop-zoom" : "shop-dialog shop-product"} ref={dialog}
       aria-label={product?.name ?? "Chi tiết sản phẩm"}
       onCancel={event => {
         event.preventDefault();
@@ -67,7 +67,8 @@ export function ProductDetail({ product, error, onClose, onRetry, actions, onBuy
       ) : !product ? <p className="shop-message" role="status">Đang tải chi tiết…</p> : (
         <div className="shop-detail">
           {image && image !== failed ? (
-            <button type="button" className="shop-photo" aria-label={enlarged ? "Thu nhỏ ảnh" : "Phóng to ảnh"}
+            <button type="button" className={product.isIllustrative ? "shop-photo sample" : "shop-photo"}
+              aria-label={enlarged ? "Thu nhỏ ảnh" : "Phóng to ảnh"}
               aria-describedby={product.isIllustrative ? description + " " + description + "-sample" : description}
               onKeyDown={event => {
                 if (!enlarged || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
@@ -83,9 +84,7 @@ export function ProductDetail({ product, error, onClose, onRetry, actions, onBuy
               </span>
               {product.isIllustrative && <span id={description + "-sample"}>Ảnh minh họa</span>}
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="10" cy="10" r="7" />
-                <path d="M15 15l6 6M7 10h6" />
-                {!enlarged && <path d="M10 7v6" />}
+                <path d={enlarged ? "M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5" : "M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"} />
               </svg>
             </button>
           ) : (
@@ -96,18 +95,21 @@ export function ProductDetail({ product, error, onClose, onRetry, actions, onBuy
           {!enlarged && (
             <div className="shop-description">
               {category && <span className="shop-category">{category}</span>}
-              <div className="buy-row">
-                <h2>{product.name}</h2>
-                <Favorite product={product} actions={actions} />
-              </div>
-              <p>{product.summary}</p>
-              <p>{product.details}</p>
+              <h2>{product.name}</h2>
+              <Favorite product={product} actions={actions} />
+              {product.price !== null && <ProductPrice {...product} />}
+              <p className="shop-copy">{product.summary} {product.details}</p>
               {product.price === null
-                ? <a className="buy-btn solid mt-5" href={"/ho-tro-ky-thuat?san-pham=" + encodeURIComponent(product.id)}>
-                  Hỏi báo giá <span aria-hidden="true">→</span>
-                </a>
+                ? <>
+                  <div className="shop-inquiry">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H10l-6 4v-4H3ZM8 10h8" /></svg>
+                    <p><strong>Chưa có giá niêm yết</strong>Gửi yêu cầu để CLB tư vấn và báo giá cho bạn.</p>
+                  </div>
+                  <a className="buy-btn solid" href={"/ho-tro-ky-thuat?san-pham=" + encodeURIComponent(product.id)}>
+                    Hỏi báo giá <span aria-hidden="true">→</span>
+                  </a>
+                </>
                 : <>
-                  <ProductPrice {...product} />
                   <div className="buy-row line">Số lượng
                     <Quantity name={product.name} value={quantity} change={setQuantity} />
                   </div>

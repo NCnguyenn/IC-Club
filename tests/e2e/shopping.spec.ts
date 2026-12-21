@@ -81,6 +81,41 @@ const checkWidth = async (page: Page) => {
     [...document.querySelectorAll("dialog[open], form")].every(node => node.scrollWidth <= node.clientWidth))).toBe(true);
 };
 
+test("Chuyển động Cửa hàng theo thao tác, tôn trọng giảm chuyển động", async ({ page, context }) => {
+  await setup(context);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/cua-hang");
+  await page.evaluate(() => document.addEventListener("animationstart", event => {
+    if (event.animationName.startsWith("shop-")) document.body.dataset.motion =
+      (document.body.dataset.motion ?? "") + " " + event.animationName;
+  }));
+  const item = card(page, esp.name);
+  const heart = item.getByRole("button", { name: /yêu thích/i });
+  await expect(page.locator(".shop-signal")).toHaveCSS("animation-name", "shop-current");
+  expect(await heart.evaluate(button => {
+    const box = button.getBoundingClientRect();
+    const icon = button.querySelector("svg")!.getBoundingClientRect();
+    return Math.abs((box.left + box.right) - (icon.left + icon.right));
+  })).toBeLessThan(2);
+  await item.hover();
+  await expect(item.locator("img")).not.toHaveCSS("transform", "none");
+  await heart.click();
+  await expect(page.locator("body")).toHaveAttribute("data-motion", /shop-heart/);
+  await item.getByRole("button", { name: "Thêm vào giỏ" }).click();
+  await expect(cart(page, 1)).toBeVisible();
+  await expect(page.locator("body")).toHaveAttribute("data-motion", /shop-bag/);
+  await openDetails(page);
+  await expect(page.locator("body")).toHaveAttribute("data-motion", /shop-open/);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Bo mạch", exact: true }).click();
+  await expect(page.locator(".shop-grid")).toHaveCSS("animation-name", "shop-fade");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await item.hover();
+  await expect(item.locator("img")).toHaveCSS("transform", "none");
+  await expect.poll(() => page.locator(".storefront").evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+});
+
 test("Yêu thích riêng, lọc và bỏ lưu cả hàng cần báo giá", async ({ page, context }) => {
   const state = await setup(context);
   await page.goto("/cua-hang");
@@ -287,7 +322,7 @@ test("Mất phản hồi khi bỏ mục cuối trang 2, Tải lại trở về t
   await page.getByRole("button", { name: /Bỏ yêu thích/ }).click();
   await page.getByRole("alert").getByRole("button", { name: "Tải lại" }).click();
   await expect(page.getByRole("article")).toHaveCount(8);
-  await expect(page.getByText("2 / 1")).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Phân trang" })).toHaveCount(0);
 });
 
 test("Dọn khóa cũ, hai Customer cùng trình duyệt, hai tab, Back, reload và phản hồi muộn", async ({ page, context }) => {

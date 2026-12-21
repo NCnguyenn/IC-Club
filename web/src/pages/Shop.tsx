@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { CartLine } from "../../../shared/shopping";
 import { useCatalog } from "../components/useCatalog";
 import { fetchProduct, fetchProducts, type AccountInfo } from "../auth/client";
+import { ShopChip } from "../components/ShopChip";
 import { ProductCard } from "../components/ProductCard";
 import { ProductDetail } from "../components/ProductDetail";
 import { CartDrawer } from "../components/CartDrawer";
@@ -19,6 +20,13 @@ function SelectedProduct({ id, onDenied, categories, ...props }: {
   const { data, error, retry } = useCatalog(id, fetchProduct, onDenied);
   return <ProductDetail product={data} error={error} onRetry={retry}
     category={categories.find(c => c.id === data?.categoryId)?.name} {...props} />;
+}
+
+function GridIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" />
+    <rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" />
+  </svg>;
 }
 
 export function Shop({ user, pickupAddress, onDenied }: {
@@ -71,6 +79,10 @@ export function Shop({ user, pickupAddress, onDenied }: {
     </div>}
   </>;
 
+  function chooseCategory(category: string) {
+    setFilters({ ...filters, category, page: 1, delay: 0 });
+  }
+
   function openCart() {
     setDrawer(true);
     void updateCart();
@@ -97,19 +109,26 @@ export function Shop({ user, pickupAddress, onDenied }: {
 
   return (
     <section className="shop storefront">
-      <div className="shop-heading">
+      <div className="shop-banner">
         <div>
           <h1>Cửa hàng<span aria-hidden="true">.</span></h1>
-          <p>Dữ liệu mẫu · Chỉ đặt hàng thử</p>
+          <p>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8.5 3h7M10 3v6l-6 9a2 2 0 0 0 1.8 3h12.4a2 2 0 0 0 1.8-3l-6-9V3M7.2 13.5h9.6" />
+            </svg>
+            Dữ liệu mẫu · Chỉ đặt hàng thử
+          </p>
         </div>
-        <i className="studio-trace" />
-        <div className="buy-pair">
-          <button className="buy-btn" aria-pressed={filters.saved} disabled={saved.busy}
+        <ShopChip />
+        <div className="shop-actions">
+          <button aria-pressed={filters.saved} disabled={saved.busy}
+            aria-label={`Yêu thích (${saved.values?.length ?? "…"})`}
             onClick={() => setFilters({ ...filters, saved: !filters.saved, page: 1, delay: 0 })}>
-            <Heart /> Yêu thích ({saved.values?.length ?? "…"})
+            <Heart /><span>Yêu thích</span><b>{saved.values?.length ?? "…"}</b>
           </button>
-          <button className="buy-btn dark" onClick={openCart} aria-haspopup="dialog">
-            <Bag /> Giỏ hàng <span>({shopping.count ?? "…"})</span>
+          <button className="shop-bag" aria-label={`Giỏ hàng (${shopping.count ?? "…"})`}
+            onClick={openCart} aria-haspopup="dialog" data-added={!!notice}>
+            <Bag /><span>Giỏ hàng</span><b>{shopping.count ?? "…"}</b>
           </button>
         </div>
       </div>
@@ -121,33 +140,45 @@ export function Shop({ user, pickupAddress, onDenied }: {
             value={filters.q} maxLength={100}
             onChange={event => setFilters({ ...filters, q: event.target.value, page: 1, delay: 250 })} />
         </label>
-        <select aria-label="Danh mục" value={filters.category}
-          onChange={event => setFilters({ ...filters, category: event.target.value, page: 1, delay: 0 })}>
-          <option value="">Tất cả danh mục</option>
-          {categories.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-        </select>
-        <select aria-label="Sắp xếp" value={filters.sort}
-          onChange={event => setFilters({ ...filters, sort: event.target.value, page: 1, delay: 0 })}>
-          <option value="default">Mặc định</option>
-          <option value="price-asc">Giá tăng dần</option>
-          <option value="price-desc">Giá giảm dần</option>
-          <option value="name">Tên A – Z</option>
-        </select>
+        <div className="shop-categories" role="group" aria-label="Danh mục">
+          {[{ id: "", name: "Tất cả" }, ...categories].map(({ id, name }) => (
+            <button key={id} aria-pressed={filters.category === id} onClick={() => chooseCategory(id)}>
+              {!id && <GridIcon />}{name}
+            </button>
+          ))}
+        </div>
+        <label className="shop-select shop-mobile-category">
+          <GridIcon />
+          <select aria-label="Danh mục" value={filters.category} onChange={event => chooseCategory(event.target.value)}>
+            <option value="">Danh mục</option>
+            {categories.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+          </select>
+        </label>
+        <label className="shop-select">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20V4M3 8l4-4 4 4M17 4v16m-4-4 4 4 4-4" /></svg>
+          <select aria-label="Sắp xếp" value={filters.sort}
+            onChange={event => setFilters({ ...filters, sort: event.target.value, page: 1, delay: 0 })}>
+            <option value="default">Mặc định</option>
+            <option value="price-asc">Giá tăng dần</option>
+            <option value="price-desc">Giá giảm dần</option>
+            <option value="name">Tên A – Z</option>
+          </select>
+        </label>
       </div>
       <div className="shop-results">
         <p role="status" tabIndex={-1} ref={count}>
           {data ? data.total + (filters.saved ? " sản phẩm đã lưu" : " sản phẩm") : !error && "Đang tải sản phẩm…"}
         </p>
-        <button disabled={!data && !error} onClick={() => { retry(); void updateCart(); void updateSaved(); }}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 8a10 10 0 1 0-1 10M22 2v6h-6" /></svg>
-          Làm mới
-        </button>
-        <button disabled={!filtered} onClick={() => {
+        <button className="shop-clear" disabled={!filtered} onClick={() => {
           setFilters({ ...initial });
           search.current?.focus();
         }}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20l-8 10v8l-4-2v-6Z" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
           Bỏ lọc
+        </button>
+        <button disabled={!data && !error} onClick={() => { retry(); void updateCart(); void updateSaved(); }}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 8a10 10 0 1 0-1 10M22 2v6h-6" /></svg>
+          Làm mới
         </button>
       </div>
       {error && (
@@ -160,7 +191,7 @@ export function Shop({ user, pickupAddress, onDenied }: {
         ? <EmptyShopping onBack={() => setFilters({ ...initial })} />
         : <p className="shop-message">Không tìm thấy sản phẩm.</p>)}
       {data && (
-        <div className={filters.saved ? "shop-grid saved-grid" : "shop-grid"}>
+        <div className="shop-grid">
           {data.products.map(product => (
             <ProductCard key={product.id} product={product} actions={actions}
               category={categories.find(item => item.id === product.categoryId)?.name ?? ""}
@@ -172,14 +203,17 @@ export function Shop({ user, pickupAddress, onDenied }: {
         </div>
       )}
       {data && (pages > 1 || data.page > 1) && (
-        <nav className="studio-pagination" aria-label="Phân trang">
-          <button disabled={data.page === 1} onClick={() => paginate(data.page - 1)}>
+        <nav className="shop-pages" aria-label="Phân trang">
+          <button aria-label="Trang trước" disabled={data.page === 1} onClick={() => paginate(data.page - 1)}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
-            Trang trước
           </button>
-          <span>{data.page} / {pages}</span>
-          <button disabled={data.page >= pages} onClick={() => paginate(data.page + 1)}>
-            Trang sau
+          {Array.from({ length: Math.min(pages, 3) }, (_, i) => {
+            const number = Math.max(1, Math.min(data.page - 1, pages - 2)) + i;
+            return <button key={number} aria-label={`Trang ${number}`}
+              aria-current={data.page === number ? "page" : undefined}
+              onClick={() => paginate(number)}>{number}</button>;
+          })}
+          <button aria-label="Trang sau" disabled={data.page >= pages} onClick={() => paginate(data.page + 1)}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
           </button>
         </nav>

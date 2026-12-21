@@ -74,8 +74,15 @@ describe("Cửa hàng", () => {
       expect(quote).not.toMatch(/₫|Giá minh họa|Ảnh minh họa/);
       const preview = render(sample);
       expect(preview).toContain("125.000 ₫");
-      expect(preview).toContain("Giá minh họa");
-      expect(preview).toContain("Ảnh minh họa");
+      if (render === detail) {
+        expect(preview).toContain("Giá minh họa");
+        expect(preview).toContain("Ảnh minh họa");
+      } else {
+        expect(preview).toContain("Ảnh và giá minh họa");
+      }
+      const imageOnly = render({ ...sample, isSample: false });
+      expect(imageOnly).toContain("Ảnh minh họa");
+      expect(imageOnly).not.toMatch(/giá minh họa/i);
       expect(preview).not.toContain("Hỏi báo giá");
       const photo = render({ ...sample, isIllustrative: false });
       expect(photo).toContain("Giá minh họa");

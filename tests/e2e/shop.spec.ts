@@ -65,7 +65,9 @@ test("Customer tìm, lọc, sắp xếp và xem ảnh lớn bằng bàn phím", 
   const cards = page.locator(".shop-card");
   await search.fill("esp32");
   await expect(cards).toHaveCount(1);
-  await page.getByRole("combobox", { name: "Danh mục" }).selectOption("boards");
+  const boards = page.getByRole("button", { name: "Bo mạch", exact: true });
+  await boards.click();
+  await expect(boards).toHaveAttribute("aria-pressed", "true");
   await search.clear();
   await expect(cards).toHaveCount(2);
   for (const [value, name] of [["price-asc", esp], ["price-desc", "Arduino Uno R3"], ["name", "Arduino Uno R3"]]) {
@@ -90,11 +92,48 @@ test("Customer tìm, lọc, sắp xếp và xem ảnh lớn bằng bàn phím", 
   await expect(cards).toHaveCount(8);
   await expect(search).toHaveValue("");
   await expect(sort).toHaveValue("default");
+  await expect(boards).toHaveAttribute("aria-pressed", "false");
+  await page.getByRole("button", { name: "Trang 2", exact: true }).click();
+  await expect(cards).toHaveCount(2);
+  await page.getByRole("button", { name: "Trang 1", exact: true }).click();
+  await expect(cards).toHaveCount(8);
   await page.getByRole("button", { name: "Trang sau" }).click();
   await expect(cards).toHaveCount(2);
   await expect(cards.first()).toContainText("Kit lắp mạch cơ bản");
   await page.getByRole("button", { name: "Trang trước" }).click();
   await expect(cards).toHaveCount(8);
+});
+
+test("Cửa hàng mới giữ bộ lọc khi đổi bố cục và hiển thị đủ thẻ ở hàng đầu", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openShop(page);
+  const cards = page.locator(".shop-card");
+  const columns = () => cards.evaluateAll(items => {
+    const tops = items.map(item => item.getBoundingClientRect().top);
+    return tops.filter(y => y === tops[0]).length;
+  });
+  await page.evaluate(() => document.fonts.ready);
+  expect(await columns()).toBe(2);
+  const longSummary = cards.nth(4).locator("p").first();
+  await expect(longSummary).toHaveText(seedProducts[4].summary);
+  expect(await longSummary.evaluate(el => el.clientHeight / parseFloat(getComputedStyle(el).lineHeight))).toBeLessThan(2.1);
+  await cards.nth(4).getByRole("img").click();
+  await expect(page.getByRole("dialog")).toContainText(seedProducts[4].summary);
+  await page.keyboard.press("Escape");
+  await page.getByRole("combobox", { name: "Danh mục" }).selectOption("boards");
+  await expect(cards).toHaveCount(2);
+  await cards.first().getByRole("img").click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("button", { name: "Mua ngay" })).toBeInViewport();
+  await expect.poll(() => dialog.evaluate(d => Math.round(d.getBoundingClientRect().bottom))).toBe(844);
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.getByRole("button", { name: "Bo mạch", pressed: true, exact: true }).waitFor();
+  await page.getByRole("button", { name: "Tất cả", exact: true }).click();
+  await page.getByRole("combobox", { name: "Sắp xếp" }).selectOption("price-asc");
+  await expect(cards.first()).toContainText("89.000 ₫");
+  expect(await columns()).toBe(4);
+  await expect(cards.nth(3).getByRole("button", { name: "Thêm vào giỏ" })).toBeInViewport({ ratio: 1 });
 });
 
 for (const width of [320, 390, 768, 1366]) {
@@ -107,13 +146,14 @@ for (const width of [320, 390, 768, 1366]) {
     const box = await cards.first().boundingBox();
     expect(box!.y).toBeLessThan(540);
     await expect(cards.filter({ hasText: "Hỏi báo giá" })).toHaveCount(6);
-    await expect(cards.filter({ hasText: "Giá minh họa" })).toHaveCount(2);
+    await expect(cards.filter({ hasText: "Ảnh và giá minh họa" })).toHaveCount(2);
     await expect(cards.first()).not.toContainText("0 ₫");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await cards.first().getByRole("img").click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toContainText(seedProducts[0].details);
     await expect(dialog).toContainText("Hỏi báo giá");
+    await expect(dialog).toContainText("Chưa có giá niêm yết");
     await expect(dialog).not.toContainText(/0 ₫|Mua ngay|Thêm vào giỏ/);
     expect(await dialog.evaluate(d => d.scrollWidth <= d.clientWidth)).toBe(true);
     const photo = dialog.locator("img");
