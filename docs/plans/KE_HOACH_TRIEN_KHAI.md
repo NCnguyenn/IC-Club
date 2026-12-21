@@ -1607,6 +1607,8 @@ Chạy typecheck, lint, build, Vitest và Playwright hồi quy. Kiểm tra Previ
 | 2026-12-21 | Trang quản trị · kiểm tra lại | Playwright lặp riêng ca đổi quyền 8 lần | PASS | `retry-admin.log` | 8/8 lần, không sửa mã hoặc kiểm thử quản trị. |
 | 2026-12-21 | Trang chủ · chạy lại toàn bộ | `npm run test:e2e` | PASS | `e2e-recheck.log` | 159/159 ca sau khi dừng ghi hình. Theo dõi thêm ca quản trị ở Phase 14. |
 | 2026-12-21 | Trang chủ · an toàn đóng gói | `git diff --cached --check` và `safety.cjs` | PASS | Kiểm tra tên tệp, mẫu bí mật và phần thay đổi | Không theo dõi .env cục bộ, không phát hiện mẫu bí mật trong diff đã chọn hay 52 tệp dist. Không có ảnh chụp thử. |
+| 2026-12-21 | Preview PR #1 · Guest | Chrome mới, GET / và GET /api/club | PASS | `9563f26`, `preview.log` | Landing công khai trả 200, không có Trang chủ nội bộ. API trả 401. |
+| 2026-12-21 | Preview PR #1 · giao diện với API mô phỏng | Chrome 320, 390, 768 và 1.366 px với 3 vai trò mẫu | PASS | `deploy.cjs`, `preview.log`, `index-DLMaZajT.js` | Hai WebP trả 200. Hero kín chiều ngang, trang không tràn. Kiểm tra tự chạy, dừng và chuyển ở 1.366 px. Chưa kiểm tra phiên đăng nhập thật trong lượt này. |
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
