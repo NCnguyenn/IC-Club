@@ -26,7 +26,7 @@
 | [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Đã kiểm thử | Chủ dự án yêu cầu chuyển sang Phase 12 (2026-12-20) |
 | [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Đã triển khai | Duyệt có điều kiện (2026-12-20) · [Kiểm tra bù tại Phase 14](#bo-sung-12) |
 | [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Đã triển khai trên Preview | Duyệt có điều kiện (2026-12-21) · [Kiểm tra bù tại Phase 14](#bo-sung-13) |
-| [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 | Đã triển khai Trang chủ nội bộ và Về CLB | Đã duyệt Trang chủ và mockup Về CLB. Chờ duyệt kết quả Về CLB |
+| [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 | Đã triển khai Trang chủ nội bộ, Về CLB và Thành tích | Đã duyệt Trang chủ, mockup Về CLB và mockup Thành tích. Chờ duyệt kết quả Thành tích |
 | [Phase 14](#phase-14) | Sao lưu, phục hồi và duyệt bản P0 trên Preview | A01–A03, A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 15](#phase-15) | Phát hành P0 và xác nhận chạy ổn định | Hồi quy P0 và vận hành | Chưa bắt đầu | Chưa duyệt |
 
@@ -1587,6 +1587,16 @@ Chủ dự án đã duyệt Trang chủ và cặp mockup Về CLB trong `BTEC-13
 - [x] Ảnh 01 và 21 qua kho riêng Preview, thêm tổng cộng 398.584 byte cho hai WebP và hai bản nhỏ. Dùng tác vụ tạm gọi `prepareImages` và `uploadImages` riêng cho hai khóa mới với điều kiện chỉ tạo mới. Không ghi đè 23 phiên bản cũ. Đã thu hồi quyền ghi tạm. CSS chính từ 155.282 lên 164.665 byte, JS chính từ 401.084 lên 405.527 byte trước nén.
 - [ ] Chờ chủ dự án duyệt trang đã triển khai. Kiểm tra lại phiên thật cho các vai trò trong lượt nghiệm thu chung. Các trang khác chờ duyệt mockup riêng.
 
+#### Thành tích sau đăng nhập · 2026-12-21
+
+Chủ dự án duyệt mockup máy tính và điện thoại trong `BTEC-13B-Thanh-tich`. Triển khai riêng `/thanh-tich` tại `6ecd76b` trên `develop`. Giữ nguyên header, khối liên hệ, cầu Cần Thơ và footer. Ảnh trước và sau, video, phép đo và nhật ký của lượt này nằm trong `BTEC-13B-Thanh-tich-Verify`, ngoài Git và `dist/`. Chỉ dùng nội bộ.
+
+- [x] Ảnh lễ vinh danh phủ phần bên phải trên máy tính, xuống dưới nội dung trên điện thoại. Cúp và tín hiệu đường mạch chạy hai nhịp rồi dừng. Hai liên kết đến bảng vinh danh và giải tập thể dùng được sau khi tải lại.
+- [x] Tính số lượt theo học kỳ từ dữ liệu hồ sơ. Gộp cùng danh hiệu của một người trên một dòng, giữ từng kỳ và liên kết về đúng hồ sơ ở Về CLB. Bố cục thích ứng khi còn một, hai hoặc ba người. Có trạng thái trống, ảnh dự phòng và thông báo số lượt khi lọc bằng bàn phím.
+- [x] Phóng nhẹ chân dung khi rê chuột hoặc chọn bằng bàn phím. Khi cuộn, đường mạch chạy đến cờ đích ở giải Ba robot và ba ảnh “Qua ống kính” xuất hiện lần lượt. Tắt chuyển động khi thiết bị yêu cầu giảm chuyển động.
+- [x] Dùng lại ảnh riêng qua API CLB, không thêm ảnh sinh viên vào tài nguyên công khai. CSS chính từ 164.665 lên 175.173 byte, JS chính từ 405.527 lên 414.409 byte trước nén. Đây là dung lượng tệp build. Lượng truyền ảnh thực tế còn phụ thuộc phiên, bộ nhớ đệm và vị trí cuộn.
+- [ ] Chờ chủ dự án duyệt trang Thành tích đã triển khai. Kiểm tra lại các phiên đăng nhập thật trong lượt nghiệm thu chung. Phase 13B còn mở.
+
 #### 4) Tiêu chí nghiệm thu
 
 Chạy typecheck, lint, build, Vitest và Playwright hồi quy. Kiểm tra Preview ở 320, 390, 768 và 1366 px cho Guest, Customer, Phó Admin và Admin chính. Đính kèm bằng chứng trước và sau, kiểm tra không tràn ngang, mất nút, mất tiêu điểm, lộ dữ liệu riêng hoặc sai nghiệp vụ, gồm ba điều kiện Mục 6.2. Chạy lại các luồng bị tác động trước khi chuyển sang nghiệm thu tổng thể.
@@ -1629,6 +1639,14 @@ Chạy typecheck, lint, build, Vitest và Playwright hồi quy. Kiểm tra Previ
 | 2026-12-21 | Về CLB · biên dịch và hồi quy | `npm run typecheck`, `lint`, `build`, `vitest`, `test:e2e` | PASS | Năm log `*-final.log` tương ứng | 353/353 Vitest, 165/165 Playwright. |
 | 2026-12-21 | Về CLB · an toàn đóng gói | `git diff --cached --check`, `safety.cjs` và đối chiếu giá trị bí mật cục bộ | PASS | `4871fce` | Không phát hiện bí mật trong thay đổi hoặc 52 tệp dist. Không thêm ảnh riêng vào gói tĩnh. |
 | 2026-12-21 | Về CLB · Preview PR #1 | Guest thật, sau đó API mô phỏng với Customer, Phó Admin, Admin chính | PASS | `preview.cjs`, `preview.log`, `index-C4jz1-tA.js` | Guest về đăng nhập trước khi tải dữ liệu CLB, API trả 401. Ba vai trò mẫu × 320, 390, 768, 1.366, 1.440 px kiểm tra ảnh, liên kết, sơ đồ, hồ sơ và liên hệ. Chưa nghiệm thu phiên thật đã đăng nhập. |
+| 2026-12-21 | Thành tích · kiểm thử trước triển khai | Vitest trang Studio và 5 ca Playwright mới | FAIL | `red-unit.log`, `red-browser.log` | Bản cũ trượt 3/9 ca Vitest và 5/5 ca trình duyệt mới. Thiếu bố cục, số lượt, liên kết và hiệu ứng theo mẫu. |
+| 2026-12-21 | Thành tích · tương tác | Playwright trang CLB lần đầu sau chỉnh | FAIL | `green-browser.log`, `debug-motion.log` | 26/27 qua. Liên kết hồ sơ phủ thẻ nhận con trỏ thay cho ảnh, khiến thao tác rê chuột vào ảnh hết hạn. |
+| 2026-12-21 | Thành tích · hiệu ứng | Rê chuột trên thẻ, đo phóng ảnh, ghi nhận lúc bắt đầu chuyển động và bật giảm chuyển động | PASS | `motion.log` | Đạt 3/3 lượt lặp. Kiểm tra cúp, tín hiệu, đổi kỳ, đường về đích và ảnh khi cuộn. |
+| 2026-12-21 | Thành tích · hồi quy Guest | `npm run test:e2e` lần đầu | FAIL | `e2e-final.log` | 169/170 qua. Vite tải thêm mô-đun SVG cúp khi mở trang công khai. Đổi sang URL tài nguyên khi dựng trang Thành tích, giữ nguyên danh sách tài nguyên Guest được phép. |
+| 2026-12-21 | Thành tích · sau sửa | Guest và 5 ca mới, sau đó typecheck, lint, build, Vitest và Playwright toàn bộ | PASS | `retry-target.log`, `typecheck-verified.log`, `lint-verified.log`, `build-verified.log`, `vitest-verified.log`, `e2e-verified.log` | 6/6 ca liên quan, 355/355 Vitest và 170/170 Playwright. `git diff --cached --check` đạt, quét thay đổi và 52 tệp build không phát hiện giá trị bí mật. |
+| 2026-12-21 | Thành tích · bố cục | Chrome với API mẫu, 18 độ rộng 320–2.560 px × 4 trạng thái lọc | PASS | `before.log`, `metrics.json`, `measure-final.log`, `Hieu-ung.mp4`, `Hieu-ung-390.mp4` | 72/72 lượt đúng số thẻ, ảnh tải được, nền phủ ngang, không tràn. Chiều cao ở 1.440 px từ 3.061 xuống 2.901 px và ở 390 px từ 2.636 xuống 2.564 px. |
+| 2026-12-21 | Thành tích · đối chiếu mockup | So RGB cùng tọa độ khi tắt chuyển động, cùng bộ ảnh, 2 ảnh toàn trang và 6 ảnh bảng lọc | PASS | `compare.json`, `compare-final.log`, `Thanh-tich-1440.png`, `Thanh-tich-390.png` | Kích thước khớp cả 8 ảnh. Tỷ lệ điểm ảnh trùng cả ba kênh trên toàn trang là 99,614% và 99,533%. Sáu ảnh theo học kỳ đạt từ 94,052%. Đo trên Chrome với dữ liệu mẫu. |
+| 2026-12-21 | Thành tích · Preview PR #1 | Guest thật, sau đó API và ảnh mô phỏng cục bộ cho ba vai trò trên bản JS/CSS đã triển khai | PASS | `preview.cjs`, `preview.log`, `index-yxdhpRPd.js`, `index-9TVayrE0.css` | Guest về đăng nhập trước khi tải dữ liệu CLB, gọi trực tiếp `/api/club` nhận 401. Customer, Phó Admin và Admin chính × 320, 390, 768, 1.366, 1.440 px × 4 bộ lọc. Kiểm tra ảnh, số thẻ, chiều ngang, nút liên hệ và tiêu điểm đúng hồ sơ sau chuyển trang. Chưa thử bằng phiên thật đã đăng nhập. |
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
