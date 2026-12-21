@@ -19,16 +19,19 @@ export function MemberCard({ member }: { member: ClubMember }) {
   const nameId = `name-${member.id}`;
   const listId = `awards-${member.id}`;
   return (
-    <article className="studio-member" id={member.id} tabIndex={-1} aria-labelledby={nameId}>
-      <Portrait member={member} />
-      <div>
-        <h3 id={nameId}>{member.fullName}</h3>
-        <p>{member.title}</p>
-        <button type="button" aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)}>
-          Thành tích <span aria-hidden="true">{open ? "−" : "+"}</span>
+    <article className={open ? "person expanded" : "person"} id={member.id} tabIndex={-1} aria-labelledby={nameId}>
+      <div className="portrait"><Portrait member={member} /></div>
+      <div className="bio">
+        <h4 id={nameId}>{member.fullName}</h4>
+        <p className="role">{member.title}</p>
+        <button className="details" type="button" aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)}>
+          Thành tích
+          <svg className="ic" viewBox="0 0 24 24" aria-hidden="true">
+            <path d={open ? "M5 12h14" : "M5 12h14M12 5v14"} />
+          </svg>
         </button>
       </div>
-      <ul id={listId} hidden={!open}>
+      <ul className="detail" id={listId} hidden={!open}>
         {member.achievements.length
           ? member.achievements.map(item => <li key={item}>{item}</li>)
           : <li>Đang cập nhật.</li>}

@@ -8,7 +8,7 @@ import { clubImageManifest, seedMembers, seedProductImages } from "./fixtures/cl
 const activities = {
   team: "08", solder: "04", track: "18", model: "10", lab: "11", loader: "12",
   knight: "09", prize: "07", group: "20", competition: "03", hands: "02",
-  mentor: "05", graduation: "19", ceremony: "06",
+  mentor: "05", graduation: "19", ceremony: "06", teamOk: "01", founders: "21",
 };
 const awardSuffixes = {
   "luong-minh-khang": "_Spring 2026_Excellent Student.png",

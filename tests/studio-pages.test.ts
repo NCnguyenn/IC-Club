@@ -62,10 +62,24 @@ describe("Studio V3 sau đăng nhập", () => {
     expect(html).not.toContain("/assets/Anh-");
   });
 
+  it("Về CLB dùng ảnh riêng và phân biệt ngày lập đề án với các cuộc thi", () => {
+    const keys = ["mentor", "teamOk", "prize", "founders", "team", "hands", "solder"];
+    const images = Object.fromEntries(keys.map(key => [key, "/private/" + key + ".webp"]));
+    const html = render("about", { ...data, images });
+    expect(html).toContain("Một mạch điện.");
+    expect(html).toContain("Nhiều góc nhìn.");
+    expect(html).toContain("30.05.2025");
+    expect(html).toContain("13.12.2026");
+    expect(html).toContain("Đề án thành lập CLB");
+    expect(html).toContain("Quyền lợi thành viên");
+    for (const src of Object.values(images)) expect(html).toContain('src="' + src + '"');
+    expect(html).not.toContain("/assets/Anh-");
+  });
+
   it("sơ đồ nối từng tên với thẻ nhận tiêu điểm, Mentor trước Ban Chủ nhiệm", () => {
     const html = render("about");
     expect(html).toContain("Sơ đồ tổ chức");
-    expect(html.match(/aria-expanded="false"/g)).toHaveLength(7);
+    expect(html.match(/aria-expanded="false" aria-controls="(?:awards-[^"]+|so-do)"/g)).toHaveLength(7);
     let last = -1;
     for (const member of members) {
       expect(html).toContain(`href="#${member.id}"`);
@@ -76,7 +90,7 @@ describe("Studio V3 sau đăng nhập", () => {
       expect(html).toContain(member.title);
       expect(html).toContain(member.imageAlt ?? member.initials);
     }
-    expect(html.match(/tabindex="-1"/gi)).toHaveLength(6);
+    expect(html.match(/<article [^>]*tabindex="-1"/gi)).toHaveLength(6);
     expect(html.match(/Đang cập nhật\./g)).toHaveLength(2);
   });
 

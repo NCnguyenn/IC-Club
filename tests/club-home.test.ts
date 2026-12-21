@@ -60,6 +60,8 @@ it.each(["CUSTOMER", "SUB_ADMIN", "ADMIN"])("đọc đúng 6 hồ sơ và ảnh 
   expect(data.members[4].initials).toBe("NPN");
   expect(Object.keys(data.members[0])).not.toContain("imageKey");
   expect(data.images.model).toBeTruthy();
+  expect(data.images.teamOk).toBeTruthy();
+  expect(data.images.founders).toBeTruthy();
   expect(data.showcase?.room.name).toBe("Phòng sạch quang khắc");
   expect(data.showcase?.loader.name).toBe("Robot xe xúc mini");
   expect(data.showcase?.figures.formats).toBe("STL / 3MF");

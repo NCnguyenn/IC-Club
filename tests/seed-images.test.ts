@@ -19,7 +19,7 @@ async function sampleAlbum() {
   const photo = await sharp({
     create: { width: 800, height: 480, channels: 3, background: "black" },
   }).withMetadata().jpeg().toBuffer();
-  for (const n of ["08", "04", "18", "10", "11", "12", "09", "07", "20", "03", "02", "05", "19", "06"]) {
+  for (const n of ["08", "04", "18", "10", "11", "12", "09", "07", "20", "03", "02", "05", "19", "06", "01", "21"]) {
     await writeFile(join(root, activityDir, `${n}-Hoat-dong-CLB-BTEC.jpg`), photo);
   }
   // Phần đỏ giả lập vùng chứa thông tin riêng trên giấy vinh danh.
@@ -46,7 +46,7 @@ it("tạo đủ WebP và ảnh nhỏ theo phiên bản, bỏ metadata và cắt 
   const portraits = seedMembers.map(({ id }) => `portrait-${id}`);
   expect(images.map(({ id }) => id).sort()).toEqual([
     "team", "solder", "track", "model", "lab", "loader", "knight", "prize", "group",
-    "competition", "hands", "mentor", "graduation", "ceremony", ...portraits, ...awards,
+    "competition", "hands", "mentor", "graduation", "ceremony", "teamOk", "founders", ...portraits, ...awards,
   ].sort());
 
   for (const { id, body, thumb, key, thumbKey } of images) {

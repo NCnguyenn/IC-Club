@@ -14,6 +14,8 @@ export const versions = {
   "mentor": "2f937918164ca40d",
   "graduation": "bc084b60bf7c6571",
   "ceremony": "2991d39800ba70dc",
+  "teamOk": "4aace500c7d9823f",
+  "founders": "f38ecf00b5b6aaae",
   "portrait-tran-van-nhuom": "de7ac7cc335e9d9e",
   "portrait-tran-trung-hieu": "141214cbff28e395",
   "portrait-phan-nguyen-phat": "35125ba3cae66b4d",

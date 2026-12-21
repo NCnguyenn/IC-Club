@@ -59,7 +59,7 @@ export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
   useEffect(() => {
     if (!ready || page !== "about") return;
     const card = document.getElementById(location.hash.slice(1));
-    if (card?.matches("article, #doi-ngu")) {
+    if (card?.matches("article, #doi-ngu, #hanh-trinh")) {
       card.focus({ preventScroll: true });
       card.scrollIntoView();
     }

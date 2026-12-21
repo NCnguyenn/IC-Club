@@ -10,7 +10,7 @@ const members = Array.from({ length: 6 }, (_, i) => ({
   phone: i === 3 || i === 4 ? "0000000000" : null,
 }));
 const images = Object.fromEntries(
-  ["team", "hands", "group", "solder", "competition", "track", "mentor", "graduation", "model", "lab", "prize"]
+  ["team", "hands", "group", "solder", "competition", "track", "mentor", "graduation", "model", "lab", "prize", "teamOk", "founders"]
     .map(key => [key, "/assets/btec-ic-logo.png?" + key]),
 );
 const data = { members, address: "Cái Răng, Cần Thơ", images, showcase };
@@ -42,6 +42,57 @@ test("Guest mở thẳng hồ sơ phải đăng nhập, không tải dữ liệu
   await page.goto("/ve-clb#hoso-4");
   await expect(page).toHaveURL(/dang-nhap\?tiep=%2Fve-clb#hoso-4$/);
   expect(reads).toHaveLength(0);
+});
+
+for (const width of [320, 390, 768, 1440]) {
+  test("Về CLB dẫn đến hành trình, đổi ảnh thực hành và mở sơ đồ ở " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await session(page);
+    await page.goto("/ve-clb");
+    const main = page.getByRole("main");
+    await expect(main.locator("h1")).toContainText("Một mạch điện.");
+    await main.getByRole("link", { name: "Xem hành trình" }).click();
+    await expect(page.locator("#hanh-trinh")).toBeInViewport();
+    const practice = main.getByRole("region", { name: /Một buổi ở CLB/ });
+    const photo = practice.getByRole("img").first();
+    await expect(photo).toHaveAttribute("src", images.hands);
+    for (const [name, src] of [["Đọc sơ đồ", images.team], ["Đo kiểm và tìm lỗi", images.solder]]) {
+      const step = practice.getByRole("button", { name });
+      await step.press("Enter");
+      await expect(step).toHaveAttribute("aria-expanded", "true");
+      await expect(practice.locator('[aria-expanded="true"]')).toHaveCount(1);
+      await expect(photo).toHaveAttribute("src", src);
+    }
+    await main.getByRole("link", { name: "Gặp gỡ đội ngũ" }).click();
+    const chart = main.getByRole("button", { name: "Sơ đồ tổ chức" });
+    await expect(chart).toBeFocused();
+    await chart.press("Space");
+    await expect(page.locator("#so-do a")).toHaveCount(6);
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    expect(await main.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+    await chart.press("Space");
+    await expect(page.locator("#so-do")).toBeHidden();
+  });
+}
+
+test("Về CLB có tín hiệu ở ảnh mở đầu trên điện thoại và tắt khi giảm chuyển động", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await session(page);
+  await page.goto("/ve-clb");
+  const cover = page.locator(".topstory");
+  expect(await cover.evaluate(el => el.getAnimations({ subtree: true }).length)).toBeGreaterThan(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(() => cover.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+});
+
+test("mở lại liên kết hành trình sau khi dữ liệu CLB tải xong", async ({ page }) => {
+  await session(page);
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.goto("/ve-clb#hanh-trinh");
+  await expect(page.locator("#hanh-trinh")).toBeInViewport();
 });
 
 test("Customer đi đến cả sáu hồ sơ và mở thành tích độc lập bằng bàn phím", async ({ page }) => {
