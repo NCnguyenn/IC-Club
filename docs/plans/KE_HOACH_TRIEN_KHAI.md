@@ -2,7 +2,7 @@
 
 **Căn cứ duy nhất về phạm vi** — [Đặc tả sản phẩm hoàn thiện · Bản 1.2 (Đã chốt)](../MO_TA_SAN_PHAM_HOAN_THIEN.md).
 
-**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chủ dự án đã duyệt mockup quản lý sản phẩm ngày 2026-12-20. Cùng ngày, chủ dự án duyệt Phase 7 và cho chuyển sang [Phase 8](#phase-8). Chủ dự án đã duyệt mockup Phase 8 trên máy tính và điện thoại ngày 2026-12-20. Chủ dự án đã duyệt [Phase 8](#phase-8) và cho chuyển sang [Phase 9](#phase-9) ngày 2026-12-20. Chủ dự án đã duyệt mockup Phase 9. Ngày 2026-12-20, chủ dự án duyệt kết quả [Phase 9](#phase-9) và cho chuyển sang [Phase 10](#phase-10). Chủ dự án đã duyệt mockup Phase 10 trên máy tính và điện thoại. Sau kiểm thử cục bộ và trên Preview, chủ dự án duyệt Phase 10 ngày 2026-12-20 và cho chuyển sang [Phase 11](#phase-11). Chủ dự án đã duyệt 7 cặp mockup Phase 11 trên máy tính và điện thoại. Đã kiểm thử Phase 11 cục bộ và trên Preview ngày 2026-12-20. Chủ dự án đã duyệt 6 cặp mockup [Phase 12](#phase-12). Đã triển khai và kiểm thử cục bộ ngày 2026-12-20. Trên Preview đã kiểm chứng Guest và chủ phiếu, còn thiếu bằng chứng với khách khác và hai vai trò quản trị. Ngày 2026-12-20, chủ dự án duyệt có điều kiện Phase 12 và gộp [các ca Preview còn thiếu](#bo-sung-12) vào Phase 14. Chủ dự án đã duyệt 6 cặp mockup [Phase 13](#phase-13) và cho phép triển khai. Đã triển khai Phase 13 trên Preview và kiểm tra Guest, Customer ngày 2026-12-20. Hai vai trò quản trị còn chờ kiểm chứng thực tế.
+**Trạng thái kế hoạch** — Đang triển khai P0 trên nhánh `develop`. **Phase 1, Phase 2 và Phase 3 đã hoàn thành và được chủ dự án duyệt (2026-12-17)**. [Deploy Preview](https://deploy-preview-1--btec-ic-club.netlify.app) của [PR #1](https://github.com/NCnguyenn/IC-Club/pull/1) đang hoạt động, chưa gộp vào `main`. Ngày 2026-12-19, chủ dự án **duyệt Phase 4** và **duyệt có điều kiện Phase 4B**. Bốn mục chưa chốt chuyển sang [kiểm tra trước Go-Live tại Phase 14](#bo-sung-4b). Ngày 2026-12-19, chủ dự án duyệt [Phase 5](#phase-5), cho triển khai [Phase 6](#phase-6) và bổ sung [Phase 13B](#phase-13b) trước nghiệm thu tổng thể. Ngày 2026-12-20, chủ dự án duyệt Phase 6 và cho chuyển sang [Phase 7](#phase-7). Chủ dự án đã duyệt mockup quản lý sản phẩm ngày 2026-12-20. Cùng ngày, chủ dự án duyệt Phase 7 và cho chuyển sang [Phase 8](#phase-8). Chủ dự án đã duyệt mockup Phase 8 trên máy tính và điện thoại ngày 2026-12-20. Chủ dự án đã duyệt [Phase 8](#phase-8) và cho chuyển sang [Phase 9](#phase-9) ngày 2026-12-20. Chủ dự án đã duyệt mockup Phase 9. Ngày 2026-12-20, chủ dự án duyệt kết quả [Phase 9](#phase-9) và cho chuyển sang [Phase 10](#phase-10). Chủ dự án đã duyệt mockup Phase 10 trên máy tính và điện thoại. Sau kiểm thử cục bộ và trên Preview, chủ dự án duyệt Phase 10 ngày 2026-12-20 và cho chuyển sang [Phase 11](#phase-11). Chủ dự án đã duyệt 7 cặp mockup Phase 11 trên máy tính và điện thoại. Đã kiểm thử Phase 11 cục bộ và trên Preview ngày 2026-12-20. Chủ dự án đã duyệt 6 cặp mockup [Phase 12](#phase-12). Đã triển khai và kiểm thử cục bộ ngày 2026-12-20. Trên Preview đã kiểm chứng Guest và chủ phiếu, còn thiếu bằng chứng với khách khác và hai vai trò quản trị. Ngày 2026-12-20, chủ dự án duyệt có điều kiện Phase 12 và gộp [các ca Preview còn thiếu](#bo-sung-12) vào Phase 14. Chủ dự án đã duyệt 6 cặp mockup [Phase 13](#phase-13) và cho phép triển khai. Đã triển khai Phase 13 trên Preview và kiểm tra Guest, Customer ngày 2026-12-20. Hai vai trò quản trị còn chờ kiểm chứng thực tế. Ngày 2026-12-21, chủ dự án duyệt có điều kiện Phase 13 và gộp [các ca quản trị chưa chạy](#bo-sung-13) vào lượt Preview Phase 14. Phase 13B bắt đầu bằng mockup giao diện Khách hàng sau đăng nhập.
 
 ## Bảng tổng hợp tiến độ các Phase
 
@@ -25,8 +25,8 @@
 | [Phase 10](#phase-10) | Tiếp nhận và xử lý đơn hàng | D04, G01 | Hoàn thành | Đã duyệt (2026-12-20) |
 | [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Đã kiểm thử | Chủ dự án yêu cầu chuyển sang Phase 12 (2026-12-20) |
 | [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Đã triển khai | Duyệt có điều kiện (2026-12-20) · [Kiểm tra bù tại Phase 14](#bo-sung-12) |
-| [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Đã triển khai trên Preview | Đã duyệt mockup, chờ nghiệm thu hai vai trò quản trị |
-| [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 | Chưa bắt đầu | Đã duyệt bổ sung vào kế hoạch (2026-12-19) |
+| [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Đã triển khai trên Preview | Duyệt có điều kiện (2026-12-21) · [Kiểm tra bù tại Phase 14](#bo-sung-13) |
+| [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 | Đã triển khai riêng Trang chủ nội bộ | Đã duyệt mockup Trang chủ. Các màn hình khác chờ duyệt |
 | [Phase 14](#phase-14) | Sao lưu, phục hồi và duyệt bản P0 trên Preview | A01–A03, A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 15](#phase-15) | Phát hành P0 và xác nhận chạy ổn định | Hồi quy P0 và vận hành | Chưa bắt đầu | Chưa duyệt |
 
@@ -1523,6 +1523,8 @@ Bằng chứng lưu ngoài Git và `dist/` trong `BTEC-Phase13-Verification`. T�
 
 **Dừng tại Phase 13** — Đã triển khai trên Preview và kiểm thử cục bộ. Chưa đủ bằng chứng với hai vai trò quản trị trên Preview. Chưa mở Phase 13B.
 
+**Quyết định ngày 2026-12-21** — Chủ dự án duyệt có điều kiện Phase 13. Giữ nguyên tổng kết và lịch sử kiểm thử phía trên. [Các ca Preview còn thiếu](#bo-sung-13) sẽ chạy cùng Phase 12 trong đợt kiểm thử Phase 14.
+
 <a id="phase-13b"></a>
 
 ### Phase 13B — Rà soát và hoàn thiện giao diện P0
@@ -1530,6 +1532,8 @@ Bằng chứng lưu ngoài Git và `dist/` trong `BTEC-Phase13-Verification`. T�
 #### 1) Mục tiêu và phạm vi
 
 Chủ dự án bổ sung ngày 19/12/2026. Thực hiện sau khi duyệt Phase 13 và trước Phase 14. Dùng Landing V2 và Studio V3 làm cơ sở để đánh giá toàn bộ hành trình P0 với dữ liệu thử. Trong Phase 6–13 vẫn sửa ngay lỗi cản trở thao tác, khả năng tiếp cận, phân quyền hoặc sử dụng trên điện thoại.
+
+**Lượt đầu ngày 2026-12-21** — Rà soát trải nghiệm Khách hàng sau khi đăng nhập. Ưu tiên ảnh hero phủ hết chiều ngang, lề và trục căn thống nhất, chữ và ảnh có giới hạn kích thước, phản hồi chuyển động nhẹ và tùy chọn giảm chuyển động. Giữ nhận diện, nội dung và chức năng đã duyệt. Gửi mockup máy tính và điện thoại cho chủ dự án duyệt trước khi sửa mã giao diện. Trang công khai, đăng nhập và quản trị nằm ngoài lượt này.
 
 #### 2) Khu vực rà soát
 
@@ -1542,6 +1546,38 @@ Trang giới thiệu công khai, đăng nhập, hồ sơ và nội dung CLB, c�
 - [ ] Tinh chỉnh chuyển động và phản hồi tương tác. Hỗ trợ bàn phím, giảm chuyển động, thiết bị cảm ứng, bàn phím ảo và màn hình hẹp.
 - [ ] Đo tải trang và chi phí tài nguyên trước và sau chỉnh sửa. Tối ưu ảnh, phông chữ và tài nguyên giao diện trong hạn mức miễn phí.
 
+#### Rà soát mockup Khách hàng ngày 2026-12-21
+
+Đo bản build hiện tại ở 1.680 và 390 px với dữ liệu mẫu. Thư mục cục bộ `BTEC-Khach-hang-13B` nằm ngoài Git và `dist/`. Chỉ dùng nội bộ vì có ảnh CLB. Không dùng tệp xem thử làm tài sản công khai.
+
+| Khu vực | Quan sát và phương án chờ duyệt |
+|---|---|
+| Trang chủ, header và liên hệ | Ở 1.680 px, logo cách trái 210 px, nền hero cách trái 72 px và tiêu đề gần 100 px. Đề xuất hero sát hai mép, chữ 62 px cùng trục logo, thanh đầu 72 px. Điện thoại 390 px dùng tiêu đề khoảng 35 px và thanh đầu 60 px. |
+| Về CLB, Sản phẩm và Thành tích | Các tiêu đề trên bản hiện tại khoảng 123, 161 và 108 px ở 1.680 px. Đề xuất cùng cỡ khoảng 52 px, ảnh nhóm sát mép phải, chia lại ảnh hoạt động và các mốc, giữ thứ tự sáu hồ sơ. |
+| Cửa hàng và mua hàng | Giảm kích thước tiêu đề và ảnh. Đặt tìm kiếm gần bộ lọc, 2 cột ở 390 px. Bao gồm yêu thích, chi tiết, báo giá, giỏ, mua ngay, giao nhận, giá thay đổi và xác nhận đơn thử. |
+| Tài khoản và phiếu | Thống nhất lề và tiêu đề. Nhóm thông tin liên hệ, hướng dẫn, đặt riêng, hỗ trợ, danh sách và trao đổi. Giữ trống, tải, lỗi và mất mạng dưới dạng màn hình minh họa. |
+
+**Kiểm tra riêng bản thiết kế** — Ảnh hiện tại trong `Hien-tai/`. Bản xem thử `Xem-thu.html`, video `Chuyen-dong.mp4` và 48 ảnh máy tính, điện thoại trong `BTEC-24-mockup.zip`. Dùng dữ liệu mẫu và liên kết mô phỏng. Không có kết nối tới API hay thao tác đặt hàng thật.
+
+| Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
+|---|---|---|---|---|---|
+| 2026-12-21 | Mockup · lần đầu | Mở Chromium mặc định | FAIL | Thiếu binary headless build 1259 | Dùng Chrome đã cài, không cài thêm package. |
+| 2026-12-21 | Mockup · bố cục lần đầu | 22 màn hình × 7 độ rộng | FAIL | Trang Sản phẩm tràn ở 320, 390, 768, 1.024, 1.366 và 1.680 px | Tỷ lệ ảnh của khối khác tác động sang robot và mô hình 3D. Đã tách quy tắc trong bản xem thử. |
+| 2026-12-21 | Mockup · sau sửa | 24 màn hình × 320, 390, 768, 1.024, 1.366, 1.680 và 2.560 px | PASS | `check.json` 168 lượt, 0 lỗi chiều ngang hoặc ảnh hỏng | Hero phủ toàn chiều ngang, trục trái tiêu đề và logo trùng nhau. Đối chiếu SHA-256 đủ 48 ảnh ZIP. |
+| 2026-12-21 | Mockup · điều hướng | Bài thử chọn nhầm liên kết trong menu duyệt ẩn | FAIL | Lệnh bấm giỏ hàng hết thời gian | Giới hạn bộ chọn trong nội dung chính. |
+| 2026-12-21 | Mockup · kiểm tra lại | Chuyển bản 390 px, đổi trang, lọc học kỳ, trở lại máy tính, mở giỏ rồi xem giao nhận | PASS | Chrome không ghi lỗi JavaScript, 8 chuyển động lúc mở và 0 khi giảm chuyển động | Kiểm tra trình diễn. Chưa nghiệm thu mã website trên Preview. |
+
+#### Trang chủ sau đăng nhập · 2026-12-21
+
+Chủ dự án chỉ duyệt cặp mockup Trang chủ nền sáng trong `BTEC-13B-Home-Studio-02` (1.440 và 390 px), bổ sung dải ảnh “Khoảnh khắc đáng nhớ” nối vòng. Bản thử 24 màn hình phía trên được giữ làm lịch sử. Giữ nguyên header, liên hệ, cầu Cần Thơ và footer của website. Các màn hình khác tiếp tục chờ duyệt riêng.
+
+- [x] Hero phủ ngang, hai lối khám phá, ảnh ghép hoạt động, bốn lĩnh vực có thể mở chi tiết, phòng sạch quang khắc, thư viện ảnh và giải Ba robot. Nút gặp gỡ đội ngũ đưa đến sơ đồ tại `/ve-clb#doi-ngu`.
+- [x] Dải năm ảnh chạy liên tục khoảng 10 giây mỗi ảnh, có dừng và phát tiếp, rê chuột, vuốt, phím mũi tên và hai nút chuyển. Tắt tự chạy khi giảm chuyển động hoặc ngoài vùng xem. Tải đủ năm ảnh khi đến thư viện, dùng lại URL có hạn từ API cho phần nối vòng.
+- [x] Hai ảnh minh họa kỹ thuật mới ở dạng WebP (143.384 và 89.474 byte). Ảnh chip cũ 359.434 byte vẫn dành cho giao diện công khai. Ảnh người, sản phẩm và giải thưởng tiếp tục qua API. CSS chính từ 149.818 lên khoảng 155.280 byte và JS chính từ 393.926 lên khoảng 401.080 byte trước nén. Các số này chỉ so sánh tệp build, chi phí truyền ảnh riêng phụ thuộc phiên và thao tác cuộn.
+- [ ] Nghiệm thu trọn Phase 13B và các vai trò thật trên Preview sau các lượt duyệt giao diện tiếp theo.
+
+Mã giao diện `618b8db` trên `develop`. Bằng chứng nội bộ đặt tại `BTEC-13B-Home-Verify`, cùng cấp thư mục mockup và nằm ngoài Git, `dist/`. Dữ liệu ảnh thực tế ghép với phiên mẫu khi kiểm tra bản build cục bộ. Không xuất bản video hay ảnh chụp nội bộ.
+
 #### 4) Tiêu chí nghiệm thu
 
 Chạy typecheck, lint, build, Vitest và Playwright hồi quy. Kiểm tra Preview ở 320, 390, 768 và 1366 px cho Guest, Customer, Phó Admin và Admin chính. Đính kèm bằng chứng trước và sau, kiểm tra không tràn ngang, mất nút, mất tiêu điểm, lộ dữ liệu riêng hoặc sai nghiệp vụ, gồm ba điều kiện Mục 6.2. Chạy lại các luồng bị tác động trước khi chuyển sang nghiệm thu tổng thể.
@@ -1550,7 +1586,27 @@ Chạy typecheck, lint, build, Vitest và Playwright hồi quy. Kiểm tra Previ
 
 | Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
+| 2026-12-21 | Trang chủ · RED | `npm run vitest -- tests/studio-pages.test.ts` | FAIL | `red-vitest.log` | Thiếu tiêu đề mới và dải ảnh, 2 ca lỗi. |
+| 2026-12-21 | Trang chủ · RED trình duyệt | Playwright kiểm tra hero và dải ảnh | FAIL | `red-browser.log` | Cả 2 ca bắt được giao diện cũ. |
+| 2026-12-21 | Trang chủ · nội dung và bố cục chung | `npm run vitest -- tests/studio-pages.test.ts tests/studio-layout.test.ts` | PASS | `green-unit.log` | 13/13 ca. |
+| 2026-12-21 | Trang chủ · điểm đến và chuyển ảnh | Playwright hai ca mới | PASS | `green-e2e.log` | Đến đúng sơ đồ, lùi và tiến qua điểm nối, tắt chuyển động tự động. |
+| 2026-12-21 | Trang chủ · chụp bản build lần đầu | Chrome với dữ liệu giả lập | FAIL | `check.cjs` | Bộ dữ liệu chụp cũ thiếu các bước xử lý wafer. Bổ sung dữ liệu đúng hợp đồng API. |
+| 2026-12-21 | Trang chủ · chú thích trên điện thoại | Playwright ở 390 px | FAIL | `red-caption.log` | Ảnh kế bên chỉ lộ một phần vẫn hiện chữ bị cắt. |
+| 2026-12-21 | Trang chủ · sau sửa chú thích | Playwright ba ca Trang chủ | PASS | `green-caption.log` | Ẩn chú thích thiếu chỗ, chuyển ảnh qua cảm ứng và bàn phím. |
+| 2026-12-21 | Trang chủ · ghi hình lần đầu | Đợi giải mã toàn bộ ảnh kể cả ảnh ngoài màn hình | FAIL | `video.cjs` | Dừng lần chờ ảnh tải lười. Đổi cách đo sang quan sát trực tiếp từng khung. |
+| 2026-12-21 | Trang chủ · vòng tự chạy cũ | Chrome ở 1.366 px | FAIL | `loop-fail.json` | 2 khung hình có ảnh chưa tải, bao gồm thời điểm ảnh đi vào vùng xem. |
+| 2026-12-21 | Trang chủ · kiểm thử tải ảnh | Playwright kiểm tra ảnh khi cuộn tới thư viện | FAIL | `red-reel-load.log` | Ảnh cuối vẫn chưa tải sau 2 giây. |
+| 2026-12-21 | Trang chủ · tải khi tới thư viện | Playwright hai ca Khoảnh khắc | PASS | `green-reel.log` | Đủ năm ảnh và phần nối, vuốt và giảm chuyển động. |
+| 2026-12-21 | Trang chủ · vòng tự chạy sau sửa | Chrome 1.366 px, khoảng 55 giây | PASS | `loop.json`, `Khoanh-khac.mp4` | 12.782 lần đo, 0 khung thiếu ảnh, chênh vị trí qua điểm nối 0,16 px. Video trích 12 giây ở tốc độ thật. |
+| 2026-12-21 | Trang chủ · biên dịch kiểu | `npm run typecheck` | PASS | `typecheck-final.log` | Không lỗi TypeScript. |
+| 2026-12-21 | Trang chủ · quy tắc mã | `npm run lint` | PASS | `lint-final.log` | Không lỗi ESLint. |
+| 2026-12-21 | Trang chủ · đóng gói | `npm run build` | PASS | `build-final.log` | Đã tạo bản Vite và hai ảnh WebP. |
+| 2026-12-21 | Trang chủ · hồi quy | `npm run vitest` | PASS | `vitest-final.log` | 352/352 ca, 23 tệp. |
+| 2026-12-21 | Trang chủ · bố cục | Chrome từ 320 đến 2.560 px | PASS | `measurements.json`, `Home-1440.png`, `Home-390.png` | 11 độ rộng, hero sát hai mép, không tràn ngang, không ảnh lỗi. Giữ component header và footer. Chiều cao toàn trang máy tính khớp 3.628 px, điện thoại dài hơn mẫu 4 px. |
+| 2026-12-21 | Trang chủ · hồi quy trình duyệt sau sửa tải ảnh | `npm run test:e2e` | FAIL | `e2e-final.log` | 158/159 ca. `admin-products.spec.ts` chờ đóng biểu mẫu khi đổi quyền trong lúc ghi hình. Chưa xác định nguyên nhân. |
+| 2026-12-21 | Trang quản trị · kiểm tra lại | Playwright lặp riêng ca đổi quyền 8 lần | PASS | `retry-admin.log` | 8/8 lần, không sửa mã hoặc kiểm thử quản trị. |
+| 2026-12-21 | Trang chủ · chạy lại toàn bộ | `npm run test:e2e` | PASS | `e2e-recheck.log` | 159/159 ca sau khi dừng ghi hình. Theo dõi thêm ca quản trị ở Phase 14. |
+| 2026-12-21 | Trang chủ · an toàn đóng gói | `git diff --cached --check` và `safety.cjs` | PASS | Kiểm tra tên tệp, mẫu bí mật và phần thay đổi | Không theo dõi .env cục bộ, không phát hiện mẫu bí mật trong diff đã chọn hay 52 tệp dist. Không có ảnh chụp thử. |
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
@@ -1565,6 +1621,16 @@ Các ca bắt buộc phải đạt và có bằng chứng. Dừng, báo cáo và
 **Liên kết** — A01–A03, A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 · Mục 6.2–6.5.
 
 Chốt phiên bản P0 để kiểm thử cùng bằng chứng trước phát hành. Phase này dừng ở bản xem trước và chưa gộp nhánh.
+
+<a id="bo-sung-13"></a>
+
+#### Kiểm tra Preview bổ sung từ Phase 13 · G04
+
+Theo phê duyệt có điều kiện ngày 2026-12-21, dùng cùng phiên A, B, C và dữ liệu thử với [lượt kiểm tra Phase 12](#bo-sung-12). Chạy trước thao tác thu hồi quyền B. Không cần mở thêm đợt đăng nhập riêng.
+
+- [ ] **A là Admin chính.** Giữ tab quản trị hiển thị, để C gửi đơn và phiếu thử. Đo thời gian tới lượt cập nhật tự động đầu tiên, đối chiếu từng thay đổi và kiểm tra không báo trùng.
+- [ ] **B là Phó Admin.** Giữ bộ lọc khi bấm Làm mới. Thử riêng ẩn tab thật và mất mạng trong hai chu kỳ mỗi trường hợp. Kiểm tra không có truy vấn khi dừng, mỗi lần quay lại chỉ bù một lượt, không bỏ sót hay lặp tin.
+- [ ] **Thông báo thật.** Kiểm tra cấp và từ chối trên trình duyệt của người trực. Xác nhận thông báo hệ thống chỉ hiển thị nội dung chung, khi bị chặn vẫn báo trong trang. Ghi bằng chứng đã che dữ liệu vào bảng Phase 14.
 
 <a id="bo-sung-12"></a>
 
