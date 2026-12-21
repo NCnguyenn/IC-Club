@@ -20,6 +20,12 @@ type StudioProps = {
   onDenied: () => void;
 };
 
+const anchorsByPage: Partial<Record<StudioProps["page"], string>> = {
+  about: "article, #doi-ngu, #hanh-trinh",
+  achievements: "#bang-vinh-danh, #giai-tap-the",
+  products: "#ban-dan",
+};
+
 export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
   const managingShop = page === "adminProducts" || page === "adminOrders";
   const personal = page === "customers" || managingShop || page === "account" || page === "blocked"
@@ -57,9 +63,10 @@ export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
   }, [personal, failed, page]);
 
   useEffect(() => {
-    if (!ready || (page !== "about" && page !== "achievements")) return;
+    if (!ready) return;
+    const anchors = anchorsByPage[page];
+    if (!anchors) return;
     const target = document.getElementById(location.hash.slice(1));
-    const anchors = page === "about" ? "article, #doi-ngu, #hanh-trinh" : "#bang-vinh-danh, #giai-tap-the";
     if (target?.matches(anchors)) {
       target.focus({ preventScroll: true });
       target.scrollIntoView();

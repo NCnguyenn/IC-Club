@@ -155,5 +155,5 @@ export function Home({ page, data }: {
   if (page === "home") return <Overview {...data} />;
   if (page === "about") return <About {...data} />;
   if (page === "achievements") return <Achievements {...data} />;
-  return <div className="studio-page"><Products {...data} /></div>;
+  return <Products {...data} />;
 }

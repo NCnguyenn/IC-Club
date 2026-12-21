@@ -15,7 +15,7 @@ const members = Array.from({ length: 6 }, (_, i) => ({
   phone: i === 3 || i === 4 ? "0000000000" : null,
 }));
 const images = Object.fromEntries(
-  ["team", "hands", "group", "solder", "competition", "track", "mentor", "graduation", "model", "lab", "prize", "teamOk", "founders", "ceremony", "hoso-5"]
+  ["team", "hands", "group", "solder", "competition", "track", "mentor", "graduation", "model", "lab", "loader", "knight", "prize", "teamOk", "founders", "ceremony", "hoso-5"]
     .map(key => [key, "/assets/btec-ic-logo.png?" + key]),
 );
 const data = { members, address: "Cái Răng, Cần Thơ", images, showcase };
@@ -203,6 +203,91 @@ for (const width of [320, 390, 768, 1440]) {
     await expect(page.locator("#hoso-5")).toBeFocused();
   });
 }
+
+for (const width of [320, 390, 768, 1440]) {
+  test("Sản phẩm mở ảnh, chuyển góc nhìn và chọn bộ phận của xe ở " + width, async ({ page }) => {
+    await session(page);
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/san-pham");
+    const main = page.getByRole("main");
+    await expect(main.locator("h1")).toContainText("Từ bản vẽ");
+    await main.getByRole("link", { name: "Khám phá 3 mô hình" }).click();
+    const room = main.locator("#ban-dan");
+    await expect(room).toBeInViewport();
+    await page.reload();
+    await expect(room).toBeInViewport();
+    await room.getByRole("button", { name: "Ảnh tiếp theo" }).click();
+    await expect(room.getByAltText(showcase.room.detailAlt)).toBeVisible();
+    const expand = room.getByRole("button", { name: /Phóng to/ });
+    await expand.click();
+    const viewer = page.getByRole("dialog");
+    await expect(viewer).toContainText("02 / 02");
+    await expect(viewer.getByAltText(showcase.room.detailAlt)).toBeVisible();
+    await page.keyboard.press("ArrowLeft");
+    await expect(viewer.getByAltText(showcase.room.alt)).toBeVisible();
+    await viewer.getByRole("button", { name: "Ảnh trước" }).click();
+    await expect(viewer).toContainText("02 / 02");
+    await page.keyboard.press("Escape");
+    await expect(expand).toBeFocused();
+    await expect(viewer).toHaveCount(0);
+    const pin = main.getByRole("button", { name: "Khung xe bốn bánh" });
+    await pin.click();
+    await expect(pin).toHaveAttribute("aria-pressed", "true");
+    const other = main.getByRole("button", { name: "Gầu xúc và tay nâng" });
+    await other.press("Enter");
+    await expect(other).toHaveAttribute("aria-pressed", "true");
+    await expect(pin).toHaveAttribute("aria-pressed", "false");
+    for (const key of ["loader", "figures"] as const) {
+      await main.getByRole("button", { name: new RegExp("Phóng to.*" + showcase[key].name) }).click();
+      await expect(viewer.getByAltText(showcase[key].alt)).toBeVisible();
+      await expect(viewer.getByRole("button")).toHaveCount(1);
+      await viewer.getByRole("button", { name: "Đóng ảnh" }).click();
+    }
+    await expect(main.getByText("STL / 3MF")).toBeVisible();
+    expect(await main.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}
+
+test("Sản phẩm hỗ trợ vuốt, ảnh lỗi và đóng ảnh riêng khi mất phiên", async ({ page }) => {
+  await session(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/assets/btec-ic-logo.png?loader", r => r.fulfill({ status: 404 }));
+  await page.goto("/san-pham");
+  const room = page.locator("#ban-dan");
+  const photo = room.getByAltText(showcase.room.alt);
+  await photo.scrollIntoViewIfNeeded();
+  await photo.dispatchEvent("touchstart", { touches: [{ identifier: 1, clientX: 300, clientY: 200 }] });
+  await photo.dispatchEvent("touchend", { changedTouches: [{ identifier: 1, clientX: 50, clientY: 203 }] });
+  await expect(room.getByAltText(showcase.room.detailAlt)).toBeVisible();
+  await expect(page.getByText("Ảnh đang cập nhật")).toHaveCount(1);
+  await room.getByRole("button", { name: /Phóng to/ }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.evaluate(() => new BroadcastChannel("btec-auth").postMessage("logout"));
+  await expect(page.locator("dialog, #ban-dan")).toHaveCount(0);
+});
+
+test("Sản phẩm chạy nét vẽ, từng bước xử lý và quy trình in khi cuộn", async ({ page }) => {
+  await session(page);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    document.addEventListener("animationstart", event => {
+      if (event.animationName.startsWith("exhibit-")) {
+        document.documentElement.setAttribute("data-" + event.animationName, "yes");
+      }
+    });
+  });
+  await page.goto("/san-pham");
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("data-exhibit-draw", "yes");
+  await page.getByText("Phơi UV").scrollIntoViewIfNeeded();
+  await expect(root).toHaveAttribute("data-exhibit-wafer", "yes");
+  await page.getByRole("button", { name: "Khung xe bốn bánh" }).scrollIntoViewIfNeeded();
+  await expect(root).toHaveAttribute("data-exhibit-pulse", "yes");
+  await page.getByText("STL / 3MF").scrollIntoViewIfNeeded();
+  await expect(root).toHaveAttribute("data-exhibit-print", "yes");
+});
 
 test("Thành tích chạy hiệu ứng khi cuộn, đổi kỳ và rê chuột", async ({ page }) => {
   await session(page);

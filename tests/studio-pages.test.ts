@@ -101,7 +101,30 @@ describe("Studio V3 sau đăng nhập", () => {
     expect(html).toContain("Robot xe xúc mini");
     expect(html.replace(/<[^>]+>/g, "")).toContain("Hiệp sĩ BTEC &amp; Koala");
     expect(html).toContain('src="/private/model.webp"');
-    expect(html).not.toMatch(/<button|<form|giỏ hàng|đặt mua|₫/i);
+    expect(html).not.toMatch(/<form|giỏ hàng|đặt mua|mua ngay|báo giá|₫|href="\/cua-hang/i);
+  });
+
+  it("Sản phẩm dùng ảnh riêng, giải thích các bước xử lý wafer, cấu tạo xe và tệp in", () => {
+    const html = render("products", {
+      ...data, images: { ...data.images, loader: "/private/xe.webp", knight: "/private/in.webp" },
+    });
+    expect(html).toContain("Từ bản vẽ");
+    expect(html).toContain("đến mô hình.");
+    expect(html).toContain('href="#ban-dan"');
+    expect(html).toContain('id="ban-dan"');
+    for (const step of showcase.room.steps) expect(html).toContain(step);
+    expect(html).toContain("Gầu xúc và tay nâng");
+    expect(html).toContain("Khung xe bốn bánh");
+    expect(html).toContain(showcase.figures.formats);
+    for (const key of ["model", "xe", "in"]) expect(html).toContain('src="/private/' + key + '.webp"');
+    expect(html).not.toContain("/assets/Anh-");
+  });
+
+  it("Sản phẩm không mở trình xem ảnh nếu thiếu ảnh riêng", () => {
+    const html = render("products", { ...data, images: {} });
+    expect(html.match(/Ảnh đang cập nhật/g)).toHaveLength(3);
+    expect(html).not.toContain("Phóng to");
+    expect(html).toContain(showcase.loader.name);
   });
 
   it("Thành tích tách giải đội khỏi bảng cá nhân, dùng ảnh riêng đúng từng mục", () => {

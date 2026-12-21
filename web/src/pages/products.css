@@ -1,0 +1,401 @@
+.expo { background: var(--color-surface); color: var(--color-ink); letter-spacing: -.02em; line-height: 1.5; }
+.expo svg { flex: none; }
+.expo .sm {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.expo .shell { width: var(--studio-width); margin: auto; display: grid; align-items: center; }
+
+/* Bản vẽ xe xúc */
+.expo .open {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(111deg, #fcf8f2 12%, #fff5e8 63%, #ffe4c5);
+}
+.expo .open::before, .expo .mech::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #e6a26646 1px, transparent 1px), linear-gradient(90deg, #e6a26646 1px, transparent 1px);
+  background-size: 31px 31px;
+  mask-image: linear-gradient(100deg, transparent 15%, #000b 77%);
+  z-index: -2;
+}
+.expo .open .shell { grid-template-columns: 43% 57%; min-height: clamp(464px, 37vw, 580px); }
+.expo .open .intro { padding-block: 42px; z-index: 1; }
+.expo .draw { position: relative; width: 104%; margin: 2% 0 0 -2%; }
+.expo .draw img { width: 100%; height: auto; display: block; }
+.expo .draw .measure { color: #8c420e; stroke: #9a4b14; position: absolute; inset: 0; width: 100%; height: 100%; }
+.expo .draw .label {
+  font-size: clamp(12px, 1vw, 15px);
+  color: #6f3817;
+  background: #fffcf6d9;
+  padding: .22em .76em;
+  border: 1px solid #efb57c;
+  border-radius: 7px;
+  position: absolute;
+  font-weight: 650;
+}
+.expo .bucket { left: 3.4%; bottom: 74.2%; }
+.expo .wheel { right: 5.4%; top: 70.4%; }
+.expo .mast, .expo .print-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #a54204;
+  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: .1em;
+}
+.expo .mast { margin-bottom: 19px; }
+.expo h1, .expo h2, .expo h3 { font-weight: 800; line-height: 1.12; letter-spacing: -.048em; }
+.expo h1 { font-size: clamp(48px, 4.7vw, 72px); letter-spacing: -.058em; line-height: 1.09; }
+.expo h1 span { color: #e96100; }
+.expo h2 { font-size: clamp(37px, 3.12vw, 46px); margin-top: 16px; }
+.expo h2 span { color: var(--color-accent); }
+.expo p {
+  font-weight: 400;
+  color: #564c42;
+  line-height: 1.64;
+  font-size: 17px;
+  letter-spacing: -.012em;
+  margin-top: 19px;
+  text-wrap: pretty;
+}
+.expo .intro p { max-width: 411px; color: #463e37; margin-top: 21px; }
+.expo .intro a {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  background: var(--color-accent);
+  padding: 0 24px;
+  min-height: 51px;
+  border-radius: 40px;
+  font-size: 15px;
+  width: max-content;
+  font-weight: 700;
+  margin-top: 28px;
+}
+.expo .print-label b { font-size: 15px; font-weight: 800; letter-spacing: 0; color: #af4500; }
+.expo .print-label i { width: 39px; height: 2px; background: var(--color-accent); position: relative; }
+.expo .print-label i::after {
+  position: absolute;
+  content: "";
+  right: 0;
+  top: -2.5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 100%;
+  border: 2px solid var(--color-accent);
+  background: #fffdfa;
+}
+
+/* Ba mô hình */
+.expo .room h2, .expo .character h2 { max-width: 6.2em; }
+.expo .part { padding-block: clamp(56px, 5vw, 74px); }
+.expo .part .shell { grid-template-columns: 49% 44%; justify-content: space-between; }
+.expo .enlarge { display: block; width: 100%; height: 100%; cursor: zoom-in; }
+.expo .enlarge:focus-visible { outline-offset: -5px; }
+.expo .unavailable { display: grid; place-items: center; min-height: 180px; height: 100%; color: #564c42; }
+.expo .part .photo {
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  border-radius: 19px;
+  touch-action: pan-y pinch-zoom;
+  aspect-ratio: 1.24;
+  background: #ece8e3;
+}
+.expo .photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 68%; }
+.expo .ex, .expo .photoset .round {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  width: 40px;
+  height: 40px;
+  background: #fffcf8f5;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow: 0 3px 10px #2611000f;
+}
+.expo .photoset {
+  position: absolute;
+  pointer-events: none;
+  bottom: 18px;
+  left: 18px;
+  right: 18px;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.expo .photoset span {
+  background: #1c1814b8;
+  border-radius: 30px;
+  color: white;
+  padding: 7px 14px;
+  display: flex;
+  gap: 5px;
+  margin-right: auto;
+  font-size: 13px;
+  letter-spacing: .03em;
+}
+.expo .photoset .round { position: static; pointer-events: auto; border: none; }
+.expo .photoset .round:last-child { background: var(--color-accent); }
+.expo .part .copy { max-width: 516px; }
+.expo .part .sub { font-size: 17px; font-weight: 700; line-height: 1.5; margin-top: 27px; letter-spacing: -.025em; }
+
+/* Quy trình xử lý wafer và dựng hình */
+.expo .series {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 15px;
+  width: 100%;
+}
+.expo .series > div { display: flex; align-items: center; flex-direction: column; gap: 8px; }
+.expo .series svg { width: 64px; }
+.expo .series b { font-size: 14px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.expo .series i {
+  height: 1px;
+  background: repeating-linear-gradient(90deg, #f3943e 0px 5px, transparent 5px 8px);
+  flex: 1;
+  max-width: 51px;
+  position: relative;
+  top: -14px;
+}
+.expo .series i::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid #ee7a14;
+  border-width: 1.5px 1.5px 0 0;
+  position: absolute;
+  transform: rotate(45deg);
+  top: -3px;
+  right: 0;
+}
+
+/* Chú thích trên ảnh xe */
+.expo .mech { background: linear-gradient(105deg, #fff3e5, #ffedd9); position: relative; isolation: isolate; }
+.expo .mech::before {
+  background: radial-gradient(#eabd88 1px, transparent 1.4px) 0 0/16px 16px;
+  mask-image: linear-gradient(95deg, transparent 15%, #000a);
+}
+.expo .mech .shell { grid-template-columns: 44% 49%; }
+.expo .room .photo img[data-angle="1"] { object-position: 50% 67%; }
+.expo .mech .photo img { object-position: 50% 66%; }
+.expo .pin b, .expo .points b {
+  display: grid;
+  place-items: center;
+  background: var(--color-accent);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-weight: 800;
+  flex: none;
+}
+.expo .pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.expo .pin b {
+  box-shadow: 0 0 0 2px #fffdfa, 0 0 0 9px #ffffff63, 0 2px 12px #31150036;
+}
+.expo .tip1 { left: 22%; top: 55%; }
+.expo .tip2 { left: 59%; top: 70%; }
+.expo .points { margin-top: 25px; }
+.expo .points > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 17px;
+  padding-block: 21px;
+  border-top: 1px solid #e6cbb2;
+}
+.expo .points > div:last-child { padding-bottom: 0; }
+.expo .points h3 { font-size: 20px; font-weight: 700; letter-spacing: -.035em; }
+.expo .points p { font-size: 15px; margin-top: 7px; }
+.expo .points .active h3,
+.expo .mech:has(.tip1:is(:hover, :focus-visible)) .points > div:first-child h3,
+.expo .mech:has(.tip2:is(:hover, :focus-visible)) .points > div:last-child h3 {
+  color: var(--color-burnt);
+}
+.expo .pin:is(:hover, :focus-visible, [aria-pressed=true]) b, .expo .points .active b {
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+.expo .round::after { content: ""; position: absolute; width: 44px; height: 44px; }
+.expo .intro a:hover, .expo .round:hover, .expo .enlarge:hover .ex { background: var(--color-accent-hover); }
+.expo .character .series { max-width: 392px; }
+.expo .character .photo { background: #e8e8e8; }
+.expo .character .photo img { object-position: 50% 24%; }
+
+@media (max-width: 1060px) {
+  .expo .open .shell { grid-template-columns: 44% 56%; }
+  .expo h1 { font-size: 4.95vw; }
+  .expo .part .shell { grid-template-columns: 47% 48%; }
+  .expo .mech .shell { grid-template-columns: 48% 47%; }
+  .expo .part .photo { aspect-ratio: 1.06; }
+  .expo .series b { font-size: 12px; }
+  .expo .series svg { width: 48px; }
+  .expo .mast, .expo .print-label { font-size: 11px; }
+  .expo h2 { font-size: 3.7vw; }
+  .expo p { font-size: 15px; }
+  .expo .draw .label { font-size: 11px; }
+  .expo .open .shell { min-height: 393px; }
+}
+
+@media (max-width: 740px) {
+  .expo .shell { width: 89%; }
+  .expo .part .shell, .expo .open .shell { grid-template-columns: 100%; gap: 0; }
+  .expo .open::before { mask-image: linear-gradient(177deg, transparent 17%, #000b 90%); background-size: 22px 22px; }
+
+  .expo .open .intro { padding: 32px 0 0; }
+  .expo .mast, .expo .print-label { gap: 9px; font-size: 11px; }
+  .expo .mast { margin-bottom: 12px; }
+  .expo .mast svg { width: 45px; }
+  .expo h1 { font-size: clamp(37px, 10.8vw, 53px); }
+  .expo .intro p { margin-top: 14px; font-size: 15px; line-height: 1.56; max-width: 390px; }
+  .expo .intro a { min-height: 43px; gap: 11px; font-size: 13px; margin-top: 18px; padding: 0 18px; }
+  .expo .sm { width: 18px; height: 18px; }
+  .expo .draw { width: 108%; margin: 6px 0 -2px; max-width: 520px; justify-self: center; }
+  .expo .draw .label { font-size: 10px; padding: 2px 6px; border-radius: 4px; }
+  .expo .part { padding: 36px 0 39px; }
+  .expo .part .copy { display: contents; }
+  .expo .print-label { order: 1; font-size: 11.5px; }
+  .expo .print-label b { font-size: 13px; }
+  .expo h2 { order: 2; font-size: clamp(26px, 7.4vw, 36px); margin: 10px 0 18px; }
+  .expo .part h2 { max-width: none; }
+  .expo .part .photo { order: 3; border-radius: 13px; aspect-ratio: 1.22; }
+  .expo .copy > p { order: 4; font-size: 15px; line-height: 1.59; margin-top: 16px; }
+  .expo .part .copy .sub { order: 5; font-size: 16px; margin-top: 19px; }
+  .expo .series { order: 6; margin-top: 11px; gap: 3px; }
+  .expo .series svg { width: 46px; }
+  .expo .series b { font-size: clamp(10px, 3.18vw, 14px); }
+  .expo .series i { max-width: 45px; margin-inline: 1.3vw; }
+  .expo .points { order: 5; margin-top: 17px; }
+  .expo .points > div { gap: 12px; padding-block: 15px; }
+  .expo .points h3 { font-size: 16px; }
+  .expo .points p { font-size: 14px; line-height: 1.5; margin-top: 4px; }
+  .expo .pin b, .expo .points b { width: 26px; height: 26px; font-size: 13px; }
+  .expo .pin b { box-shadow: 0 0 0 1.5px #fffdfa, 0 0 0 6px #ffffff63; }
+  .expo .ex, .expo .photoset .round { width: 38px; height: 38px; right: 12px; top: 12px; }
+  .expo .photoset { inset: auto 12px 12px; }
+  .expo .photoset span { font-size: 11px; padding: 6px 11px; }
+  .expo .character .series { max-width: 305px; }
+
+  .expo .bucket { left: 2.5%; }
+  .expo .wheel { right: 3%; }
+}
+
+@media (max-width: 353px) {
+  .expo h2 { font-size: 7.4vw; }
+  .expo .series i { margin-inline: 2px; }
+  .expo .series svg { width: 42px; }
+  .expo .print-label, .expo .mast { font-size: 10px; }
+}
+
+/* Xem ảnh lớn */
+html:has(.expo .viewer[open]) { overflow: hidden; }
+.expo .viewer {
+  margin: auto;
+  width: min(94%, calc(75dvh - 130px));
+  max-height: 96dvh;
+  max-width: none;
+  box-shadow: 0 12px 70px #1b0e092e;
+  background: transparent;
+  color: var(--color-ink);
+  border: 0;
+  border-radius: 19px;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+}
+.expo .viewer::backdrop { background: #261b10a6; backdrop-filter: blur(5px); }
+.expo .focus { background: #fffdf9; border-radius: 19px; padding: 0 14px; color: #241d17; }
+.expo .focushead, .expo .focusbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 6px;
+}
+.expo .focushead h3 { font-size: clamp(17px, 4vw, 24px); letter-spacing: -.04em; }
+.expo .focushead h3 span { color: #f2770a; }
+.expo .focusbar div { text-align: center; margin: auto; }
+.expo .focusbar strong { font-size: 15px; display: block; }
+.expo .focusbar span { display: block; color: #6d5e53; font-size: 13px; letter-spacing: .03em; margin-top: 2px; }
+.expo .round {
+  border-radius: 50%;
+  border: 1px solid #daccbc;
+  height: 39px;
+  width: 39px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.expo .focusbar .round:last-child { background: #ff8726; border-color: #ff8726; }
+.expo .focus img { width: 100%; border-radius: 11px; object-fit: contain; max-height: calc(96dvh - 156px); }
+.expo .character .viewer { width: min(94%, 72dvh); }
+
+@media (max-height: 540px) {
+  .expo .viewer, .expo .character .viewer { width: min(92%, 75dvh); min-width: min(92%, 350px); }
+  .expo .focus img { max-height: 55dvh; }
+}
+
+@media (max-width: 550px) {
+  .expo .viewer { width: min(92%, calc(75dvh - 75px)); }
+  .expo .focus { padding: 0 10px; }
+  .expo .focushead, .expo .focusbar { padding: 12px 2px; }
+  .expo .focusbar strong { font-size: 13px; }
+  .expo .focusbar span { font-size: 11px; }
+  .expo .round { width: 36px; height: 36px; }
+  .expo .focushead h3 { font-size: 18px; }
+}
+
+.expo .sketch { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .expo .sketch { animation: exhibit-sketch 1.5s both; }
+  .expo .sketch > *, .expo .leader {
+    stroke-dasharray: 1;
+    animation: exhibit-draw 1s ease-out backwards;
+  }
+  .expo .draw img { animation: exhibit-show .7s .72s backwards; }
+  .expo .leader { animation-delay: 1.15s; animation-duration: .7s; }
+  .expo .draw circle, .expo .draw .label { animation: exhibit-show .4s 1.55s backwards; }
+  .expo .series.in-view.wafer svg { animation: exhibit-wafer .8s both; }
+  .expo .series.in-view.print svg { animation: exhibit-print .65s ease-out backwards; }
+  .expo .series.in-view div:nth-of-type(2) svg { animation-delay: .25s; }
+  .expo .series.in-view div:nth-of-type(3) svg { animation-delay: .5s; }
+  .expo .series.in-view div:nth-of-type(4) svg { animation-delay: .75s; }
+  .expo .room .photo img, .expo .viewer[open] img { animation: exhibit-show .28s; }
+  .expo .mech .in-view .pin b { animation: exhibit-pulse 1.55s 2; }
+  .expo .pin b, .expo .round, .expo .ex, .expo .points h3 { transition: color .2s, background-color .2s; }
+}
+
+@keyframes exhibit-sketch {
+  0%, 65% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes exhibit-draw { from { stroke-dashoffset: 1; } }
+@keyframes exhibit-show { from { opacity: 0; } }
+@keyframes exhibit-wafer {
+  45% { filter: drop-shadow(0 0 7px #ff9226b3); translate: 0 -4px; }
+}
+@keyframes exhibit-print {
+  from { opacity: .25; clip-path: inset(90% 0 0); }
+  to { opacity: 1; clip-path: inset(0); }
+}
+@keyframes exhibit-pulse { 50% { outline: 5px solid #ffbe7580; } }
