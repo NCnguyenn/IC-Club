@@ -39,9 +39,27 @@ describe("Studio V3 sau đăng nhập", () => {
   it("trang chủ dùng ảnh hoạt động từ API và dẫn đến các mục nội bộ", () => {
     const html = render("home");
     expect(html).toContain('src="/private/team.webp"');
-    for (const url of ["/ve-clb", "/san-pham", "/thanh-tich", "#lien-he"]) {
+    for (const url of ["/ve-clb", "/san-pham", "/thanh-tich"]) {
       expect(html).toContain(`href="${url}"`);
     }
+    expect(html).toContain("Từ ý tưởng nhỏ.");
+    expect(html).toContain("Đến những mạch lớn.");
+    expect(html).toContain("Gặp gỡ đội ngũ");
+    expect(html).toContain("Khám phá mô hình");
+    expect(html.match(/<h2\b/g)).toHaveLength(5);
+    expect(html).toContain("Thiết kế vi mạch");
+    for (const step of showcase.room.steps) expect(html).toContain(step);
+  });
+
+  it("dải ảnh chỉ đọc ảnh hoạt động do máy chủ cung cấp", () => {
+    const html = render("home", { ...data, images: {
+      solder: "/private/solder.webp", competition: "/private/competition.webp",
+      track: "/private/track.webp", mentor: "/private/mentor.webp", graduation: "/private/graduation.webp",
+    } });
+    expect(html).toContain("Khoảnh khắc đáng nhớ");
+    expect(html).toContain('src="/private/solder.webp"');
+    expect(html).toContain('src="/private/graduation.webp"');
+    expect(html).not.toContain("/assets/Anh-");
   });
 
   it("sơ đồ nối từng tên với thẻ nhận tiêu điểm, Mentor trước Ban Chủ nhiệm", () => {

@@ -28,7 +28,6 @@
   font-weight: 700;
 }
 .studio-label::before,
-.studio-practice h2::after, .studio-solder h2::after, .studio-fields h2::before,
 .studio-skills h2::after, .studio-model:not(.studio-room) h2::after, .studio-moments h2::before {
   content: "";
   display: block;
@@ -43,183 +42,23 @@
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 52' fill='none' stroke='black' stroke-width='2.5'%3E%3Cpath d='M12 38h184l30-30h160M194 49h26l23-23h45'/%3E%3Ccircle cx='7' cy='38' r='5'/%3E%3Ccircle cx='393' cy='8' r='6'/%3E%3Ccircle cx='293' cy='26' r='5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-/* Trang chủ */
-.studio-hero, .studio-fields, .studio-solder { position: relative; }
-.studio-hero {
-  isolation: isolate;
-  padding: 6cqw 5cqw;
-  font-size: max(1.82cqw, .94rem);
-  letter-spacing: -.025em;
-}
-.studio-hero > div:first-child {
-  position: absolute;
-  inset: 0 0 0 23%;
-  z-index: -1;
-}
-.studio-hero img {
-  height: 100%;
-  object-position: center 12%;
-  mask-image: linear-gradient(to right, transparent, #0004 18%, black 45%);
-}
-.studio-hero > div:first-child span {
-  position: absolute;
-  left: 76%;
-  top: 21%;
-  padding: .2em .7em;
-  background: #1c1814df;
-  border: 1px solid #fffdfa80;
-  color: white;
-  border-radius: .5em;
-  font-size: 1.45cqw;
-  font-weight: 600;
-}
-.studio-hero > div:first-child span:first-of-type::before {
-  content: "";
-  position: absolute;
-  width: 6.5em;
-  height: 5em;
-  right: 99%;
-  top: 44%;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 100'%3E%3Cg stroke='white' stroke-width='2' fill='none'%3E%3Cpath d='M26 63L87 2h43'/%3E%3Ccircle cx='17' cy='73' r='14'/%3E%3C/g%3E%3Ccircle cx='17' cy='73' r='9' fill='%23ff8726'/%3E%3C/svg%3E") right top / contain no-repeat;
-}
-.studio-hero > div:first-child span:last-child { left: 82%; top: 73%; }
-.studio-hero .studio-label, .studio-graduation .studio-label {
+.studio-graduation .studio-label {
   color: var(--color-accent);
   text-transform: uppercase;
   font-size: 1.6cqw;
 }
-.studio-hero h1 { margin: 2.2cqw 0 1.1cqw; font-size: 6.5cqw; letter-spacing: -.026em; }
-.studio-hero h1 span, .studio-practice h2 span, .studio-solder h2 span { display: block; }
-.studio-hero > div:last-child { display: flex; gap: 3.6cqw; margin-top: 2.1cqw; }
-.studio-hero a, .studio-highlights a {
-  display: inline-flex;
-  align-items: center;
-  gap: .45em;
-  font-weight: 700;
-  min-height: 2.75rem;
-}
-.studio-hero a:first-child {
-  border-radius: 3em;
-  background: var(--color-accent);
-  color: var(--color-ink);
-  padding: .73em 1.45em;
-}
-.studio-hero a:first-child:hover { background: var(--color-accent-hover); text-decoration: none; }
-.studio-hero a:last-child svg { transform: rotate(90deg); }
-.studio-practice, .studio-solder, .studio-fields, .studio-highlights {
-  display: grid;
-  grid-template-columns: 30.5cqw 1fr;
-  gap: 2cqw;
-  padding: 3.7cqw 3.2cqw 3.7cqw 4cqw;
-}
-.studio-practice img, .studio-solder img, .studio-skills img, .studio-prize img, .studio-model img {
+.studio-skills img, .studio-prize img, .studio-model img {
   height: 100%;
   min-height: 0;
   contain: size;
 }
-.studio-practice { min-height: 51.6cqw; }
-.studio-practice > div { display: flex; flex-direction: column; justify-content: space-between; gap: 1.15cqw; }
-.studio-practice .studio-trace:first-child { width: 68%; transform: scaleY(-1); }
-.studio-practice h2 { font-size: 5.92cqw; }
-.studio-practice h2 span { font-size: .85em; margin-top: .12em; }
-.studio-practice h2::after { margin-top: 2cqw; }
-.studio-practice p { font-size: max(1.83cqw, .94rem); letter-spacing: -.026em; }
-.studio-solder {
-  grid-template-columns: 25cqw 1fr;
-  min-height: 50.5cqw;
-  border-top: 1px solid var(--color-line);
-  padding-block: 2.9cqw;
-}
-.studio-solder img:last-child, .studio-solder .studio-trace { display: none; }
-.studio-solder h2 { margin-top: 3cqw; font-size: 6cqw; }
-.studio-solder h2 span { font-size: .73em; color: inherit; margin-top: .15em; }
-.studio-solder h2::after { margin-top: 3.7cqw; }
-.studio-steps { counter-reset: step; }
-.studio-steps li {
-  counter-increment: step;
-  display: flex;
-  align-items: center;
-  gap: 2.5cqw;
-  border-bottom: var(--studio-rule);
-}
-.studio-steps li::before {
-  content: counter(step, decimal-leading-zero);
-  font-size: 1.3em;
-  font-weight: 900;
-  color: var(--studio-orange);
-}
-.studio-solder .studio-steps { width: 90%; margin-top: 1.4cqw; }
-.studio-solder li { padding-block: 1.65cqw; font-size: 2.34cqw; font-weight: 700; letter-spacing: -.03em; }
-.studio-fields {
-  grid-template-columns: 1fr 1fr;
-  gap: 3cqw;
-  padding: 3cqw 5.2cqw;
-}
-.studio-fields h2 { font-size: 6.72cqw; letter-spacing: -.03em; line-height: .98; }
-.studio-fields h2::before { height: .7cqw; width: 4.8cqw; margin: .8cqw 0 1.35cqw; }
-.studio-fields .studio-trace { position: absolute; left: -1cqw; bottom: 2.2cqw; width: 44cqw; }
-.studio-fields ol { padding-left: 4.7cqw; border-left: 1px solid #fffdfaa6; }
-.studio-fields li {
-  border-color: #fffdfaa6;
-  font-size: 2.45cqw;
-  line-height: 1.15;
-  padding-block: .97cqw;
-  gap: 4cqw;
-  letter-spacing: -.03em;
-}
-.studio-fields li:first-child { padding-top: .2cqw; }
-.studio-fields li:last-child { padding-bottom: .2cqw; border: 0; }
-.studio-highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 2.8cqw 4.2cqw 1.6cqw; }
-.studio-highlights img { aspect-ratio: 1.26; }
-.studio-highlights section:first-child img { object-position: center 72%; }
-.studio-highlights h2 { font-size: 2.84cqw; margin: 1.5cqw 0 .6cqw; letter-spacing: -.035em; }
-.studio-highlights a { color: var(--color-burnt); font-size: max(1.78cqw, .95rem); }
-.studio-highlights section { position: relative; }
-.studio-highlights a::after { content: ""; position: absolute; inset: 0; }
 @media (width < 44rem) {
-  .studio-label::before, .studio-practice h2::after, .studio-solder h2::after, .studio-fields h2::before,
+  .studio-label::before,
   .studio-skills h2::after, .studio-model:not(.studio-room) h2::after, .studio-moments h2::before {
     width: 9cqw;
     height: 1cqw;
   }
-  .studio-hero { padding: 51cqw 3.4cqw 4cqw 6cqw; font-size: 3.9cqw; }
-  .studio-hero > div:first-child { inset: 0 0 auto; height: 77cqw; }
-  .studio-hero img {
-    object-position: right bottom;
-    filter: saturate(1.25);
-    mask-image: linear-gradient(to bottom, black 55%, #000b 66%, transparent 96%);
-  }
-  .studio-hero > div:first-child span { font-size: 3.35cqw; top: 13.5%; left: 73%; }
-  .studio-hero > div:first-child span:first-of-type::before { font-size: .78em; }
-  .studio-hero > div:first-child span:last-child { top: 60%; left: 75%; }
-  .studio-hero .studio-label { font-size: 3.55cqw; gap: .6em; }
-  .studio-hero h1 { font-size: 12cqw; line-height: 1.02; margin-block: 1.6cqw 1.5cqw; }
-  .studio-hero > div:last-child { font-size: 4.3cqw; gap: 7.5cqw; margin-top: 2.45cqw; }
-  .studio-hero a:first-child { padding: .46em 1.5em; }
-  .studio-hero a:last-child svg { transform: rotate(135deg); }
-  .studio-practice, .studio-solder, .studio-fields, .studio-highlights { display: block; padding: 3cqw 4.4cqw; }
-  .studio-practice img, .studio-solder img, .studio-prize img, .studio-model img { height: auto; contain: none; }
-  .studio-practice p, .studio-practice .studio-trace:last-child, .studio-solder .studio-steps { display: none; }
-  .studio-practice .studio-trace:first-child { width: 100%; aspect-ratio: 13; }
-  .studio-practice { padding-right: 3.95cqw; }
-  .studio-practice h2 { font-size: 9.8cqw; line-height: .94; letter-spacing: -.04em; margin: .3cqw .8cqw 2.42cqw; }
-  .studio-practice h2 span { font-size: 1em; color: var(--color-accent); letter-spacing: -.01em; }
-  .studio-practice img { aspect-ratio: 1.5; }
-  .studio-solder .studio-trace { display: block; position: absolute; top: 3cqw; right: 5cqw; width: 43%; }
-  .studio-solder h2 { margin: 5.5cqw 1cqw 2cqw; font-size: 10.12cqw; line-height: .97; }
-  .studio-solder h2 span { font-size: inherit; }
-  .studio-solder h2::after { margin-top: 2cqw; }
-  .studio-solder img { aspect-ratio: 1.68; object-position: center top; }
-  .studio-solder img:last-child { display: block; margin-top: 2cqw; aspect-ratio: 1.9; }
-  .studio-fields { padding: 3cqw 7cqw 7cqw; }
-  .studio-fields h2 { font-size: 9cqw; }
-  .studio-fields .studio-trace { width: 40cqw; inset: 5cqw 0 auto auto; }
-  .studio-fields ol { padding: 0; margin-top: 3.5cqw; border: 0; }
-  .studio-fields li { font-size: 4.6cqw; padding-block: .8cqw; gap: 7cqw; }
-  .studio-fields li:last-child { padding-bottom: .8cqw; border-bottom: 1px solid #fffdfaa6; }
-  .studio-highlights img { aspect-ratio: 1.83; }
-  .studio-highlights h2 { font-size: 5.55cqw; margin: 1.6cqw 0 0; }
-  .studio-highlights a { font-size: 4.2cqw; }
+  .studio-prize img, .studio-model img { height: auto; contain: none; }
 }
 
 /* Về CLB */
@@ -669,13 +508,6 @@
 }
 
 @media (width > 48rem) {
-  .studio-hero { padding-bottom: 5.78cqw; }
-  .studio-practice { grid-template-columns: 30.4cqw 1fr; }
-  .studio-fields { min-height: 33.3cqw; }
-  .studio-highlights { grid-template-columns: 44.12cqw 1fr; gap: 2.2cqw; padding: 2.75cqw 4cqw 2.08cqw 4.3cqw; }
-  .studio-highlights img { height: 35.6cqw; }
-  .studio-highlights section:first-child img { object-position: center 67.5%; }
-
   .studio-about { margin-top: 1.7cqw; margin-right: 2.35cqw; column-gap: 2.7cqw; }
   .studio-about img { object-position: center 85%; }
   .studio-history ol { grid-template-columns: repeat(2, minmax(0, 1fr)) 21.2cqw; }

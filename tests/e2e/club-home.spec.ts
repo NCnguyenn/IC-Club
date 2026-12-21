@@ -9,7 +9,11 @@ const members = Array.from({ length: 6 }, (_, i) => ({
   achievements: [i < 2 ? "Đang cập nhật." : i === 5 ? "Knight · Summer 2026" : "Knight · Fall 2025"],
   phone: i === 3 || i === 4 ? "0000000000" : null,
 }));
-const data = { members, address: "Cái Răng, Cần Thơ", images: {}, showcase };
+const images = Object.fromEntries(
+  ["team", "hands", "group", "solder", "competition", "track", "mentor", "graduation", "model", "lab", "prize"]
+    .map(key => [key, "/assets/btec-ic-logo.png?" + key]),
+);
+const data = { members, address: "Cái Răng, Cần Thơ", images, showcase };
 
 async function session(page: Page, role = "CUSTOMER") {
   const user = { role, id: "qa", email: "test@example.test", fullName: "Khách thử", emailVerified: true };
@@ -105,6 +109,89 @@ for (const width of [320, 390, 768, 1366]) {
     await expect(page.locator("#hoso-5")).toBeFocused();
   });
 }
+
+test("Trang chủ có hero sát hai mép, bốn lĩnh vực và liên kết nội bộ", async ({ page }) => {
+  await session(page);
+  await page.goto("/");
+  const main = page.getByRole("main");
+  const hero = main.locator("section").first();
+  await expect(hero).toContainText("Từ ý tưởng nhỏ.");
+  for (const width of [320, 390, 768, 1366, 1680, 2560]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(await hero.boundingBox()).toMatchObject({ x: 0, width });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  await expect(page.locator('header a[href="#lien-he"]')).toBeVisible();
+  await expect(main.getByRole("link", { name: "Xem sản phẩm" })).toHaveAttribute("href", "/san-pham");
+  await expect(main.getByRole("link", { name: "Gặp gỡ đội ngũ" })).toHaveAttribute("href", "/ve-clb#doi-ngu");
+  const fields = main.getByRole("region", { name: "Chúng tôi làm gì?" });
+  await expect(fields.getByRole("button")).toHaveCount(4);
+  const detail = fields.getByRole("button", { name: "Điện tử ứng dụng" });
+  await detail.press("Enter");
+  await expect(detail).toHaveAttribute("aria-expanded", "true");
+  await detail.press("Space");
+  await expect(detail).toHaveAttribute("aria-expanded", "false");
+  await main.getByRole("link", { name: "Gặp gỡ đội ngũ" }).click();
+  await expect(page.locator("#doi-ngu")).toBeInViewport();
+});
+
+test("Khoảnh khắc tự chạy, tạm dừng, chuyển nối vòng hai chiều rồi chạy tiếp", async ({ page }) => {
+  await session(page);
+  await page.goto("/");
+  const reel = page.getByRole("region", { name: /Khoảnh khắc đáng nhớ/ });
+  await reel.scrollIntoViewIfNeeded();
+  const first = reel.locator("figure").first();
+  const offset = () => first.evaluate(el => el.getBoundingClientRect().left);
+  const start = await offset();
+  await expect.poll(offset).toBeLessThan(start - 4);
+  await expect.poll(() => reel.locator("img").evaluateAll(items =>
+    items.every(item => (item as HTMLImageElement).naturalWidth > 0)), { timeout: 2000 }).toBe(true);
+  await reel.getByRole("button", { name: "Tạm dừng" }).click();
+  const paused = await offset();
+  await page.waitForTimeout(180);
+  expect(await offset()).toBeCloseTo(paused, 1);
+  const prev = reel.getByRole("button", { name: "Ảnh trước" });
+  const next = reel.getByRole("button", { name: "Ảnh sau" });
+  const left = await reel.locator("h2").evaluate(el => el.getBoundingClientRect().left);
+  const position = (text: string) => reel.getByText(text, { exact: true }).first()
+    .evaluate(el => el.getBoundingClientRect().left);
+  await prev.press("Enter");
+  await expect.poll(() => position("Ngày tốt nghiệp tại BTEC")).toBeCloseTo(left, 0);
+  await next.press("Enter");
+  await expect.poll(offset).toBeCloseTo(left, 0);
+  await reel.getByRole("button", { name: "Tiếp tục" }).click();
+  await expect.poll(offset).toBeLessThan(left - 4);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(reel.getByRole("button")).toHaveCount(2);
+  const still = await offset();
+  await page.waitForTimeout(200);
+  expect(await offset()).toBeCloseTo(still, 1);
+  await next.click();
+  await expect.poll(() => position("Thiết kế mạch ứng dụng cơ bản")).toBeCloseTo(left, 0);
+});
+
+test("Khoảnh khắc trên điện thoại chỉ hiện chú thích đủ chỗ và nhận thao tác vuốt", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await session(page);
+  await page.goto("/");
+  const reel = page.getByRole("region", { name: /Khoảnh khắc đáng nhớ/ });
+  await reel.scrollIntoViewIfNeeded();
+  const captions = reel.locator("figcaption");
+  await expect(captions.nth(0)).toHaveCSS("opacity", "1");
+  await expect(captions.nth(1)).toHaveCSS("opacity", "0");
+  const rect = await reel.locator("img").first().boundingBox();
+  if (!rect) throw new Error("Thiếu ảnh hoạt động");
+  const client = await page.context().newCDPSession(page);
+  const touch = (x: number) => [{ x, y: rect.y + rect.height / 2 }];
+  await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: touch(260) });
+  await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: touch(100) });
+  await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await expect(captions.nth(1)).toHaveCSS("opacity", "1");
+  await expect(captions.nth(0)).toHaveCSS("opacity", "0");
+  await reel.getByRole("button", { name: "Ảnh trước" }).press("ArrowLeft");
+  await expect(captions.nth(0)).toHaveCSS("opacity", "1");
+});
 
 test("tuyết ghi nhớ lựa chọn, ưu tiên giảm chuyển động", async ({ page }) => {
   await session(page);

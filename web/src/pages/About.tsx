@@ -13,7 +13,7 @@ function Organization({ members }: Pick<ClubData, "members">) {
   return (
     <>
       <div className="studio-chart">
-        <button type="button" aria-expanded={open} aria-controls="so-do" onClick={() => setOpen(!open)}>
+        <button id="doi-ngu" type="button" aria-expanded={open} aria-controls="so-do" onClick={() => setOpen(!open)}>
           <svg aria-hidden="true" viewBox="0 0 40 40">
             <path d="M20 10v5L8 29m12-14 12 14" />
             <circle cx="20" cy="6" r="4" /><circle cx="7" cy="33" r="4" /><circle cx="33" cy="33" r="4" />
