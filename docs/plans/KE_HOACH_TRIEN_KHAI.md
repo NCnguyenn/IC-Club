@@ -26,7 +26,7 @@
 | [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Đã kiểm thử | Chủ dự án yêu cầu chuyển sang Phase 12 (2026-12-20) |
 | [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Đã triển khai | Duyệt có điều kiện (2026-12-20) · [Kiểm tra bù tại Phase 14](#bo-sung-12) |
 | [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Đã triển khai trên Preview | Duyệt có điều kiện (2026-12-21) · [Kiểm tra bù tại Phase 14](#bo-sung-13) |
-| [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 | Đã triển khai Trang chủ nội bộ, Về CLB và Thành tích | Đã duyệt Trang chủ, mockup Về CLB và mockup Thành tích. Chờ duyệt kết quả Thành tích |
+| [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 | Đã triển khai Trang chủ nội bộ, Về CLB, Thành tích và Sản phẩm | Đã duyệt Trang chủ, Thành tích và các mockup Về CLB, Sản phẩm. Chờ duyệt kết quả Sản phẩm |
 | [Phase 14](#phase-14) | Sao lưu, phục hồi và duyệt bản P0 trên Preview | A01–A03, A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 15](#phase-15) | Phát hành P0 và xác nhận chạy ổn định | Hồi quy P0 và vận hành | Chưa bắt đầu | Chưa duyệt |
 
@@ -1595,7 +1595,16 @@ Chủ dự án duyệt mockup máy tính và điện thoại trong `BTEC-13B-Tha
 - [x] Tính số lượt theo học kỳ từ dữ liệu hồ sơ. Gộp cùng danh hiệu của một người trên một dòng, giữ từng kỳ và liên kết về đúng hồ sơ ở Về CLB. Bố cục thích ứng khi còn một, hai hoặc ba người. Có trạng thái trống, ảnh dự phòng và thông báo số lượt khi lọc bằng bàn phím.
 - [x] Phóng nhẹ chân dung khi rê chuột hoặc chọn bằng bàn phím. Khi cuộn, đường mạch chạy đến cờ đích ở giải Ba robot và ba ảnh “Qua ống kính” xuất hiện lần lượt. Tắt chuyển động khi thiết bị yêu cầu giảm chuyển động.
 - [x] Dùng lại ảnh riêng qua API CLB, không thêm ảnh sinh viên vào tài nguyên công khai. CSS chính từ 164.665 lên 175.173 byte, JS chính từ 405.527 lên 414.409 byte trước nén. Đây là dung lượng tệp build. Lượng truyền ảnh thực tế còn phụ thuộc phiên, bộ nhớ đệm và vị trí cuộn.
-- [ ] Chờ chủ dự án duyệt trang Thành tích đã triển khai. Kiểm tra lại các phiên đăng nhập thật trong lượt nghiệm thu chung. Phase 13B còn mở.
+- [x] Chủ dự án duyệt trang Thành tích và chuyển sang Sản phẩm. Các phiên thật sau đăng nhập vẫn chờ kiểm tra chung.
+
+#### Sản phẩm CLB sau đăng nhập · 2026-12-21
+
+Chủ dự án đã duyệt trang Thành tích và chọn lại mockup “Từ bản vẽ đến mô hình” trong `BTEC-13B-San-pham`. Bản thẻ dừng ở bước thử bố cục. Mã `b32f5c6` trên `develop` chỉ làm mới phần trưng bày ở `/san-pham`. Giữ nguyên header, liên hệ, cầu Cần Thơ, footer và Cửa hàng. Ảnh, video và nhật ký kiểm tra đặt trong `BTEC-13B-San-pham-Verify` ngoài Git và `dist/`, chỉ dùng nội bộ.
+
+- [x] Hình minh họa xe xúc hiện từ nét vẽ đến màu và chú thích. Liên kết `#ban-dan` đưa đến mô hình đầu tiên kể cả sau tải lại. Bốn công đoạn xử lý wafer, hai điểm chú thích trên xe và ba bước từ ảnh đến tệp in xuất hiện theo cuộn. Tôn trọng giảm chuyển động.
+- [x] Đổi góc nhìn phòng sạch bằng nút, phím mũi tên hoặc vuốt. Phóng to cả ba mô hình, đóng bằng nút hoặc Esc và trả tiêu điểm. Ảnh lỗi có nội dung thay thế. Gỡ cả hộp thoại khi đăng xuất từ tab khác.
+- [x] Dùng lại bốn ảnh qua API CLB với URL có hạn. Bản vẽ xe là SVG riêng 52.074 byte. CSS chính từ 175.173 lên 181.650 byte, JS chính từ 414.409 lên 424.156 byte trước nén. Dung lượng tệp build chưa phản ánh lưu lượng ảnh theo phiên.
+- [ ] Chờ chủ dự án duyệt kết quả trang Sản phẩm. Các phiên thật sau đăng nhập chờ lượt nghiệm thu chung. Phase 13B còn mở.
 
 #### 4) Tiêu chí nghiệm thu
 
@@ -1647,6 +1656,14 @@ Chạy typecheck, lint, build, Vitest và Playwright hồi quy. Kiểm tra Previ
 | 2026-12-21 | Thành tích · bố cục | Chrome với API mẫu, 18 độ rộng 320–2.560 px × 4 trạng thái lọc | PASS | `before.log`, `metrics.json`, `measure-final.log`, `Hieu-ung.mp4`, `Hieu-ung-390.mp4` | 72/72 lượt đúng số thẻ, ảnh tải được, nền phủ ngang, không tràn. Chiều cao ở 1.440 px từ 3.061 xuống 2.901 px và ở 390 px từ 2.636 xuống 2.564 px. |
 | 2026-12-21 | Thành tích · đối chiếu mockup | So RGB cùng tọa độ khi tắt chuyển động, cùng bộ ảnh, 2 ảnh toàn trang và 6 ảnh bảng lọc | PASS | `compare.json`, `compare-final.log`, `Thanh-tich-1440.png`, `Thanh-tich-390.png` | Kích thước khớp cả 8 ảnh. Tỷ lệ điểm ảnh trùng cả ba kênh trên toàn trang là 99,614% và 99,533%. Sáu ảnh theo học kỳ đạt từ 94,052%. Đo trên Chrome với dữ liệu mẫu. |
 | 2026-12-21 | Thành tích · Preview PR #1 | Guest thật, sau đó API và ảnh mô phỏng cục bộ cho ba vai trò trên bản JS/CSS đã triển khai | PASS | `preview.cjs`, `preview.log`, `index-yxdhpRPd.js`, `index-9TVayrE0.css` | Guest về đăng nhập trước khi tải dữ liệu CLB, gọi trực tiếp `/api/club` nhận 401. Customer, Phó Admin và Admin chính × 320, 390, 768, 1.366, 1.440 px × 4 bộ lọc. Kiểm tra ảnh, số thẻ, chiều ngang, nút liên hệ và tiêu điểm đúng hồ sơ sau chuyển trang. Chưa thử bằng phiên thật đã đăng nhập. |
+| 2026-12-21 | Sản phẩm · trước triển khai | Vitest Studio và 6 ca Playwright mới | FAIL | `red-unit.log`, `red-browser.log` | Trang cũ trượt 2/11 ca đơn vị và 6/6 ca trình duyệt mới. Thiếu phần đầu, xem ảnh, thao tác và chuyển động theo mẫu. |
+| 2026-12-21 | Sản phẩm · trả tiêu điểm | Đóng bằng Esc ở 320, 390, 768, 1.440 px | FAIL | `green-browser.log` | 4/6 ca thất bại. Hộp thoại bị gỡ trước khi trả tiêu điểm. Đóng hộp thoại và đưa tiêu điểm về nút mở trước khi gỡ. |
+| 2026-12-21 | Sản phẩm · đo lần đầu | 20 độ rộng × 5 trạng thái | FAIL | `layout1.log`, `compare.log` | Hai vùng chạm dùng phần tử giả rộng hơn nút ở 100/100 phép đo. Trang không tràn ngang nhưng bản 390 px ngắn hơn mẫu 12 px, tiêu đề mô hình 3D ngắt dòng sai trên máy tính. Đổi sang nút 44 px, chỉnh chiều cao dòng, độ rộng tiêu đề và khung ảnh lớn. |
+| 2026-12-21 | Sản phẩm · sau sửa | Typecheck, lint, build, Vitest và Playwright | PASS | `typecheck-final.log`, `lint-final.log`, `build-final.log`, `vitest-final.log`, `focus-final.log`, `e2e-final.log` | 357/357 Vitest, 6/6 ca mới và 176/176 Playwright toàn bộ. `git diff --cached --check` đạt. Quét thay đổi và 53 tệp build không phát hiện giá trị bí mật. |
+| 2026-12-21 | Sản phẩm · hành vi | Chrome mô phỏng cảm ứng 390 px và kiểm tra chuyển động | PASS | `touch.log`, `focus-final.log`, `Hieu-ung.mp4`, `Hieu-ung-390.mp4` | Vuốt tại trang và trong ảnh lớn, chạm thay đổi điểm chú thích, kiểm tra hiệu ứng theo cuộn và tắt khi giảm chuyển động. |
+| 2026-12-21 | Sản phẩm · responsive | 320–2.560 px, hai góc nhìn và ba hộp thoại | PASS | `before.log`, `metrics.json`, `measure-final.log` | 100/100 lượt không tràn ngang, ảnh tải được và hộp thoại vừa vùng xem. Chiều cao trang ở 1.440 px từ 3.462 xuống 2.932 px, ở 390 px từ 1.918 lên 2.862 px. |
+| 2026-12-21 | Sản phẩm · đối chiếu mockup | So tám ảnh cùng kích thước, vị trí, dữ liệu mẫu và tắt chuyển động trên Chrome | PASS | `compare-final.log`, `compare.json`, `San-pham-1440.png`, `San-pham-390.png` | Toàn trang trùng RGB tuyệt đối 96,753% và 97,835%. Ảnh phóng to trên điện thoại trùng tuyệt đối 86,717%, đạt 99,559% nếu mỗi kênh lệch tối đa 1/255. |
+| 2026-12-21 | Sản phẩm · Preview PR #1 | Guest thật và ba vai trò dùng API mẫu trên bản đã triển khai | PASS | `preview.cjs`, `preview.log`, `index-C61rWdfM.js`, `index-Bsuu_r_e.css` | Guest về đăng nhập trước khi tải dữ liệu riêng, gọi trực tiếp `/api/club` trả 401. Customer, Phó Admin và Admin chính × 320, 390, 768, 1.366, 1.440 px kiểm tra ảnh, hộp thoại, bàn phím, điểm chú thích, quy trình và liên hệ. Chưa thử với phiên thật đã đăng nhập. |
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
