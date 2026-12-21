@@ -26,7 +26,7 @@
 | [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Đã kiểm thử | Chủ dự án yêu cầu chuyển sang Phase 12 (2026-12-20) |
 | [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Đã triển khai | Duyệt có điều kiện (2026-12-20) · [Kiểm tra bù tại Phase 14](#bo-sung-12) |
 | [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Đã triển khai trên Preview | Duyệt có điều kiện (2026-12-21) · [Kiểm tra bù tại Phase 14](#bo-sung-13) |
-| [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 | Đã triển khai Trang chủ nội bộ, Về CLB, Thành tích và Sản phẩm | Đã duyệt Trang chủ, Thành tích và các mockup Về CLB, Sản phẩm. Chờ duyệt kết quả Sản phẩm |
+| [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 | Đã triển khai Trang chủ nội bộ, Về CLB, Thành tích, Sản phẩm và Cửa hàng | Đã duyệt Trang chủ, Thành tích, Sản phẩm và các mockup Về CLB, Cửa hàng. Chờ duyệt kết quả Cửa hàng |
 | [Phase 14](#phase-14) | Sao lưu, phục hồi và duyệt bản P0 trên Preview | A01–A03, A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 15](#phase-15) | Phát hành P0 và xác nhận chạy ổn định | Hồi quy P0 và vận hành | Chưa bắt đầu | Chưa duyệt |
 
@@ -1604,7 +1604,16 @@ Chủ dự án đã duyệt trang Thành tích và chọn lại mockup “Từ b
 - [x] Hình minh họa xe xúc hiện từ nét vẽ đến màu và chú thích. Liên kết `#ban-dan` đưa đến mô hình đầu tiên kể cả sau tải lại. Bốn công đoạn xử lý wafer, hai điểm chú thích trên xe và ba bước từ ảnh đến tệp in xuất hiện theo cuộn. Tôn trọng giảm chuyển động.
 - [x] Đổi góc nhìn phòng sạch bằng nút, phím mũi tên hoặc vuốt. Phóng to cả ba mô hình, đóng bằng nút hoặc Esc và trả tiêu điểm. Ảnh lỗi có nội dung thay thế. Gỡ cả hộp thoại khi đăng xuất từ tab khác.
 - [x] Dùng lại bốn ảnh qua API CLB với URL có hạn. Bản vẽ xe là SVG riêng 52.074 byte. CSS chính từ 175.173 lên 181.650 byte, JS chính từ 414.409 lên 424.156 byte trước nén. Dung lượng tệp build chưa phản ánh lưu lượng ảnh theo phiên.
-- [ ] Chờ chủ dự án duyệt kết quả trang Sản phẩm. Các phiên thật sau đăng nhập chờ lượt nghiệm thu chung. Phase 13B còn mở.
+- [x] Chủ dự án đã duyệt trang Sản phẩm CLB ngày 2026-12-21.
+
+#### Cửa hàng sau đăng nhập · 2026-12-21
+
+Chủ dự án duyệt mockup máy tính và điện thoại trong `BTEC-13B-Cua-hang`. Lượt này chỉ làm mới danh mục, bộ lọc yêu thích và chi tiết tại `/cua-hang` trên `develop` (`48dcb67`, `51fee32`). Bằng chứng lưu ngoài Git và `dist/` trong `BTEC-13B-Cua-hang-Verify`.
+
+- [x] Giữ thứ tự mặc định từ API. Chọn “Giá tăng dần” để xem hàng có giá trước như ảnh minh họa. Bốn cột trên máy tính, hai cột trên điện thoại. Bộ lọc danh mục giữ lựa chọn khi thay đổi kích thước. Thẻ hiện tối đa hai dòng mô tả và phân biệt hàng có giá, ảnh hoặc giá minh họa và hàng cần báo giá.
+- [x] Chi tiết mở giữa màn hình máy tính và trượt lên từ cạnh dưới điện thoại. Xem trọn ảnh, mô tả đầy đủ, chọn số lượng, thêm giỏ, mua ngay hoặc gửi phiếu hỏi báo giá. Giữ nguyên xử lý giỏ hàng, nhận hàng, phân quyền, API và dữ liệu.
+- [x] Tín hiệu trên mạch ở màn hình rộng, nâng thẻ và phóng nhẹ ảnh khi rê chuột, phản hồi tim và túi hàng, chuyển động khi lọc và mở chi tiết. Tôn trọng tùy chọn giảm chuyển động. Giữ nguyên header, liên hệ, cầu Cần Thơ và footer.
+- [ ] Chờ chủ dự án duyệt kết quả Cửa hàng. Các phiên thật sau đăng nhập chờ lượt nghiệm thu chung. Phase 13B còn mở.
 
 #### 4) Tiêu chí nghiệm thu
 
@@ -1664,6 +1673,16 @@ Chạy typecheck, lint, build, Vitest và Playwright hồi quy. Kiểm tra Previ
 | 2026-12-21 | Sản phẩm · responsive | 320–2.560 px, hai góc nhìn và ba hộp thoại | PASS | `before.log`, `metrics.json`, `measure-final.log` | 100/100 lượt không tràn ngang, ảnh tải được và hộp thoại vừa vùng xem. Chiều cao trang ở 1.440 px từ 3.462 xuống 2.932 px, ở 390 px từ 1.918 lên 2.862 px. |
 | 2026-12-21 | Sản phẩm · đối chiếu mockup | So tám ảnh cùng kích thước, vị trí, dữ liệu mẫu và tắt chuyển động trên Chrome | PASS | `compare-final.log`, `compare.json`, `San-pham-1440.png`, `San-pham-390.png` | Toàn trang trùng RGB tuyệt đối 96,753% và 97,835%. Ảnh phóng to trên điện thoại trùng tuyệt đối 86,717%, đạt 99,559% nếu mỗi kênh lệch tối đa 1/255. |
 | 2026-12-21 | Sản phẩm · Preview PR #1 | Guest thật và ba vai trò dùng API mẫu trên bản đã triển khai | PASS | `preview.cjs`, `preview.log`, `index-C61rWdfM.js`, `index-Bsuu_r_e.css` | Guest về đăng nhập trước khi tải dữ liệu riêng, gọi trực tiếp `/api/club` trả 401. Customer, Phó Admin và Admin chính × 320, 390, 768, 1.366, 1.440 px kiểm tra ảnh, hộp thoại, bàn phím, điểm chú thích, quy trình và liên hệ. Chưa thử với phiên thật đã đăng nhập. |
+| 2026-12-21 | Cửa hàng · RED | Playwright, bốn ca trước sửa | FAIL | `red.log` | Thiếu nút danh mục, chỉ một cột ở 390 px, thiếu hướng dẫn báo giá và hiệu ứng ảnh. |
+| 2026-12-21 | Cửa hàng · lần chạy đầu | Hai bộ Playwright Cửa hàng và mua hàng | FAIL | `shop-green.log`, 28/29 đạt | Đo đáy hộp thoại ở 857 px trong lúc trượt. Đợi vị trí cuối đúng 844 px. |
+| 2026-12-21 | Cửa hàng · căn biểu tượng | Kiểm tra tâm tim và nút lưu | FAIL | `red-heart.log` | Lệch 10 px do kiểu flex dùng chung. Đã tách nút lưu khỏi nhóm này. |
+| 2026-12-21 | Cửa hàng · mô tả | Kiểm tra hàng dài trên điện thoại | FAIL | `red-summary.log` | Ba dòng làm tăng chiều cao thẻ. Giới hạn hai dòng trên thẻ và kiểm tra mô tả đầy đủ trong hộp thoại. |
+| 2026-12-21 | Cửa hàng · bản đầu | Toàn bộ kiểm thử và Deploy Preview | PASS | `48dcb67`, `e2e-final.log`, `final-vitest.log`, `preview-48dcb67.log` | 357/357 Vitest, 178/178 Playwright. Guest thật và 15 bố cục với API mẫu. |
+| 2026-12-21 | Cửa hàng · ảnh ngang | Thẻ ảnh 4:3 trên điện thoại | FAIL | `red-photo.log` | Ảnh còn khoảng trống. Ảnh ngang tỷ lệ 6:5 đến 4:3 nay lấp đầy thẻ, ảnh rộng hơn và ảnh chi tiết vẫn hiển thị trọn vẹn. |
+| 2026-12-21 | Cửa hàng · hồi quy cuối | Typecheck, lint, build, Vitest, Playwright Chrome | PASS | `photo-typecheck.log`, `photo-lint.log`, `final-build.log`, `photo-vitest.log`, `e2e-photo.log` | 357/357 Vitest, 179/179 Playwright. CSS chính 188.775 byte và JS chính 429.162 byte trước nén. |
+| 2026-12-21 | Cửa hàng · bố cục và chuyển động | Chrome với API mẫu ở 320, 390, 768, 1.366 và 1.440 px | PASS | `before.log`, `final.log`, `check.cjs`, `Thao-tac-1440.mp4`, `Thao-tac-390.mp4` | Không tràn ngang. HTML của header và footer trùng trước và sau ở từng kích thước. Đáy hàng đầu theo giá tăng ở 1.366 px từ 906 xuống 747 px, ở 390 px từ 901 xuống 629 px. |
+| 2026-12-21 | Cửa hàng · đối chiếu ảnh | Năm trạng thái × 1.440 và 390 px, Chrome tắt chuyển động | PASS | `compare.cjs`, `compare.json`, `final-*.png` | 10/10 cặp khớp kích thước. Trên toàn ảnh, 92,63–98,36% điểm ảnh lệch tối đa 10/255 mỗi kênh RGB, 64,62–91,23% trùng tuyệt đối. Có khác biệt do mô tả từ API, vùng lấy ảnh, biểu tượng và tiêu điểm. |
+| 2026-12-21 | Cửa hàng · Preview PR #1 | Guest thật và ba vai trò với API mẫu, năm độ rộng | PASS | `preview.cjs`, `preview.log`, `index-boOXpWBC.js`, `index-BxbDnpQg.css` | Guest chuyển sang đăng nhập trước khi đọc dữ liệu riêng, `GET /api/products` trả 401. 15 lượt kiểm tra cột, xem ảnh, số lượng, tạm tính và hỏi báo giá. Kiểm tra thêm bộ lọc yêu thích cho cả ba vai trò. Chưa xác nhận phiên đăng nhập thật. |
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
