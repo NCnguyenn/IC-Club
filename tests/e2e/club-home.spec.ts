@@ -6,11 +6,16 @@ const members = Array.from({ length: 6 }, (_, i) => ({
   id: "hoso-" + i, groupCode: i < 3 ? "MENTOR" : "LEADERSHIP",
   fullName: "Người thử " + i, title: "Vai trò " + i,
   image: i === 4 ? "/broken.webp" : null, initials: i === 4 ? "NPN" : "NT",
-  achievements: [i < 2 ? "Đang cập nhật." : i === 5 ? "Knight · Summer 2026" : "Knight · Fall 2025"],
+  achievements: [
+    ["Đang cập nhật."], ["Đang cập nhật."], ["Hướng dẫn sinh viên."],
+    ["Excellent Student · Spring 2026", "Knight · Fall 2025"],
+    ["Outstanding Student · Fall 2025", "Excellent Student · Spring 2026"],
+    ["Outstanding Active Student · Spring 2026", "Outstanding Active Student · Summer 2026", "Knight · Summer 2026"],
+  ][i],
   phone: i === 3 || i === 4 ? "0000000000" : null,
 }));
 const images = Object.fromEntries(
-  ["team", "hands", "group", "solder", "competition", "track", "mentor", "graduation", "model", "lab", "prize", "teamOk", "founders"]
+  ["team", "hands", "group", "solder", "competition", "track", "mentor", "graduation", "model", "lab", "prize", "teamOk", "founders", "ceremony", "hoso-5"]
     .map(key => [key, "/assets/btec-ic-logo.png?" + key]),
 );
 const data = { members, address: "Cái Răng, Cần Thơ", images, showcase };
@@ -155,11 +160,76 @@ for (const width of [320, 390, 768, 1366]) {
       }
     }
     await page.getByRole("button", { name: "Summer 2026" }).click();
-    await expect(page.locator("main")).not.toContainText("Knight · Fall 2025");
+    await expect(page.locator("main article")).not.toContainText("Fall 2025");
     await page.locator('a[href="/ve-clb#hoso-5"]').first().click();
     await expect(page.locator("#hoso-5")).toBeFocused();
   });
 }
+
+for (const width of [320, 390, 768, 1440]) {
+  test("Thành tích lọc học kỳ, đếm đúng và giữ liên kết hồ sơ ở " + width, async ({ page }) => {
+    await session(page);
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/thanh-tich");
+    const main = page.getByRole("main");
+    await expect(main.locator("h1")).toContainText("Khi nỗ lực");
+    await main.getByRole("link", { name: "Bảng vinh danh" }).click();
+    const hall = main.locator("#bang-vinh-danh");
+    await expect(hall).toBeInViewport();
+    await expect(hall.getByText("NPN")).toBeVisible();
+    const counts = [
+      ["Fall 2025", 2, 2], ["Spring 2026", 3, 3], ["Summer 2026", 1, 2], ["Tất cả", 3, 7],
+    ] as const;
+    for (const [term, people, count] of counts) {
+      const button = hall.getByRole("button", { name: term });
+      await button.press("Enter");
+      await expect(button).toBeFocused();
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+      await expect(hall.locator("article")).toHaveCount(people);
+      await expect(hall.getByRole("status")).toContainText(`${count} lượt vinh danh · ${people} sinh viên`);
+      if (term !== "Tất cả") {
+        for (const label of await hall.locator("article small").allTextContents()) expect(label).toBe(term);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+    expect(await main.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+    await main.getByRole("link", { name: "Giải tập thể" }).click();
+    await expect(main.locator("#giai-tap-the")).toBeInViewport();
+    await page.reload();
+    await expect(main.locator("#giai-tap-the")).toBeInViewport();
+    await hall.getByRole("button", { name: "Summer 2026" }).click();
+    await hall.getByRole("link", { name: "Người thử 5" }).click();
+    await expect(page.locator("#hoso-5")).toBeFocused();
+  });
+}
+
+test("Thành tích chạy hiệu ứng khi cuộn, đổi kỳ và rê chuột", async ({ page }) => {
+  await session(page);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    document.addEventListener("animationstart", event => {
+      if (event.animationName.startsWith("honor-")) {
+        document.documentElement.dataset.effects = (document.documentElement.dataset.effects ?? "") + event.animationName + " ";
+      }
+    });
+  });
+  await page.goto("/thanh-tich");
+  const main = page.getByRole("main");
+  const animations = () => page.evaluate(() => document.documentElement.dataset.effects?.split(" ") ?? []);
+  await expect.poll(animations).toEqual(expect.arrayContaining(["honor-float", "honor-signal"]));
+  await main.getByRole("button", { name: "Summer 2026" }).click();
+  await expect.poll(animations).toContain("honor-switch");
+  const portrait = main.locator("article img");
+  await main.locator("article").hover();
+  await expect.poll(() => portrait.evaluate(el => getComputedStyle(el).transform)).not.toBe("none");
+  await main.locator("#giai-tap-the").scrollIntoViewIfNeeded();
+  await expect.poll(animations).toContain("honor-race");
+  await main.locator("figure").last().scrollIntoViewIfNeeded();
+  await expect.poll(animations).toContain("honor-photo");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(() => main.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+});
 
 test("Trang chủ có hero sát hai mép, bốn lĩnh vực và liên kết nội bộ", async ({ page }) => {
   await session(page);

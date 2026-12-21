@@ -57,11 +57,12 @@ export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
   }, [personal, failed, page]);
 
   useEffect(() => {
-    if (!ready || page !== "about") return;
-    const card = document.getElementById(location.hash.slice(1));
-    if (card?.matches("article, #doi-ngu, #hanh-trinh")) {
-      card.focus({ preventScroll: true });
-      card.scrollIntoView();
+    if (!ready || (page !== "about" && page !== "achievements")) return;
+    const target = document.getElementById(location.hash.slice(1));
+    const anchors = page === "about" ? "article, #doi-ngu, #hanh-trinh" : "#bang-vinh-danh, #giai-tap-the";
+    if (target?.matches(anchors)) {
+      target.focus({ preventScroll: true });
+      target.scrollIntoView();
     }
   }, [page, ready]);
 

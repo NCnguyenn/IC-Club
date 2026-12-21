@@ -148,14 +148,12 @@ function Overview({ images, showcase: { room } }: ClubData) {
   );
 }
 
-const pages = { products: Products, achievements: Achievements };
-
 export function Home({ page, data }: {
   page: "home" | "about" | "products" | "achievements";
   data: ClubData;
 }) {
   if (page === "home") return <Overview {...data} />;
   if (page === "about") return <About {...data} />;
-  const Page = pages[page];
-  return <div className="studio-page"><Page {...data} /></div>;
+  if (page === "achievements") return <Achievements {...data} />;
+  return <div className="studio-page"><Products {...data} /></div>;
 }

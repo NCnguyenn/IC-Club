@@ -104,6 +104,29 @@ describe("Studio V3 sau đăng nhập", () => {
     expect(html).not.toMatch(/<button|<form|giỏ hàng|đặt mua|₫/i);
   });
 
+  it("Thành tích tách giải đội khỏi bảng cá nhân, dùng ảnh riêng đúng từng mục", () => {
+    const keys = ["graduation", "prize", "teamOk", "competition", "ceremony"];
+    const images = Object.fromEntries(keys.map(key => [key, "/private/" + key + ".webp"]));
+    const html = render("achievements", { ...data, images });
+    expect(html).toContain("Khi nỗ lực");
+    expect(html).toContain("được gọi tên.");
+    expect(html).toContain('href="#bang-vinh-danh"');
+    expect(html).toContain('href="#giai-tap-the"');
+    expect(html).toContain("Qua ống kính");
+    expect(html.match(/<figure\b/g)).toHaveLength(4);
+    for (const src of Object.values(images)) expect(html).toContain('src="' + src + '"');
+    expect(html).not.toContain("/assets/Anh-");
+  });
+
+  it("đếm từng lượt theo kỳ, gộp danh hiệu trùng và bỏ qua dữ liệu không có học kỳ", () => {
+    const html = render("achievements");
+    expect(html).toContain("7 lượt vinh danh · 3 sinh viên · 3 học kỳ");
+    expect(html.match(/Outstanding Active Student/g)).toHaveLength(1);
+    expect(html).toContain("Spring 2026 · Summer 2026");
+    const subset = render("achievements", { ...data, members: [members[0], members[3]] });
+    expect(subset).toContain("2 lượt vinh danh · 1 sinh viên · 2 học kỳ");
+  });
+
   it("vinh danh đúng hồ sơ có kỳ, dùng ảnh vinh danh hoặc chân dung dự phòng", () => {
     const html = render("achievements");
     expect(html).toContain('aria-pressed="true"');
@@ -112,9 +135,9 @@ describe("Studio V3 sau đăng nhập", () => {
       expect(html).toContain(`href="/ve-clb#${member.id}"`);
       expect(html).toContain(member.fullName);
     }
-    expect(html).toContain("Knight · Fall 2025");
+    expect(html).toContain("<strong>Knight</strong><small>Fall 2025</small>");
     expect(html).toContain("Outstanding Active Student");
-    expect(html).toContain("Knight · Summer 2026");
+    expect(html).toContain("<strong>Knight</strong><small>Summer 2026</small>");
     expect(html).toContain('src="/private/award.webp"');
     expect(html).toContain('src="/private/3.webp"');
     expect(html).not.toMatch(/Đang cập nhật|Tham gia hoạt động|Hồ sơ [012]/);

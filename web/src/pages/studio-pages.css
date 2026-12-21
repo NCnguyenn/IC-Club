@@ -28,7 +28,7 @@
   font-weight: 700;
 }
 .studio-label::before,
-.studio-model:not(.studio-room) h2::after, .studio-moments h2::before {
+.studio-model:not(.studio-room) h2::after {
   content: "";
   display: block;
   width: 4cqw;
@@ -42,29 +42,21 @@
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 52' fill='none' stroke='black' stroke-width='2.5'%3E%3Cpath d='M12 38h184l30-30h160M194 49h26l23-23h45'/%3E%3Ccircle cx='7' cy='38' r='5'/%3E%3Ccircle cx='393' cy='8' r='6'/%3E%3Ccircle cx='293' cy='26' r='5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-.studio-graduation .studio-label {
-  color: var(--color-accent);
-  text-transform: uppercase;
-  font-size: 1.6cqw;
-}
-.studio-prize img, .studio-model img {
+.studio-model img {
   height: 100%;
   min-height: 0;
   contain: size;
 }
 @media (width < 44rem) {
   .studio-label::before,
-  .studio-model:not(.studio-room) h2::after, .studio-moments h2::before {
+  .studio-model:not(.studio-room) h2::after {
     width: 9cqw;
     height: 1cqw;
   }
-  .studio-prize img, .studio-model img { height: auto; contain: none; }
+  .studio-model img { height: auto; contain: none; }
 }
 
-/* Thành phần chung cho Sản phẩm và Thành tích */
-.studio-graduation .studio-label { word-spacing: .16em; }
 .studio-timeline { display: flex; }
-.studio-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2cqw; }
 .studio-portrait {
   display: grid;
   width: 100%;
@@ -78,13 +70,6 @@
   letter-spacing: -.05em;
 }
 @media (width < 44rem) {
-  .studio-cards { grid-template-columns: 1fr; gap: 6cqw; }
-  .studio-awards article {
-    display: grid;
-    grid-template-columns: 33cqw minmax(0, 1fr);
-    align-items: start;
-    column-gap: 4cqw;
-  }
   .studio-portrait { aspect-ratio: 1.08; font-size: 8cqw; }
 }
 
@@ -202,108 +187,6 @@
   .studio-page .studio-knight img { width: 67cqw; margin-inline: auto; }
 }
 
-/* Thành tích */
-.studio-graduation, .studio-awards {
-  position: relative;
-  background: radial-gradient(ellipse at 72% 100%, #5d331a, transparent 25%), linear-gradient(135deg, #271913, #1e1612);
-}
-.studio-graduation { display: grid; grid-template-columns: 37.2cqw 1fr; }
-.studio-graduation > div {
-  position: relative;
-  z-index: 1;
-  margin-right: -6cqw;
-  padding: 11.7cqw 0 0 4.5cqw;
-  background: radial-gradient(ellipse at 19% 107%, #ff8726a8, transparent 23%),
-    linear-gradient(100deg, #1c1410 45%, #351f12 71%, #1c1523b3);
-  clip-path: polygon(0 0, 92% 0, 92% 29%, 100% 37%, 100% 61%, 86% 76%, 86% 100%, 0 100%);
-}
-.studio-graduation img { aspect-ratio: 1.516; }
-.studio-graduation h1 { font-size: 7.04cqw; margin: 2.4cqw 0 .9cqw; }
-.studio-graduation p:last-child { font-size: 2.3cqw; letter-spacing: -.035em; }
-.studio-graduation .studio-trace, .studio-awards .studio-trace {
-  position: absolute;
-  top: 3.3cqw;
-  width: 23cqw;
-  background: #ffd374;
-  transform: scaleY(-1);
-}
-.studio-graduation .studio-trace { left: -3.5cqw; }
-.studio-prize {
-  display: grid;
-  grid-template-columns: 52.9cqw 1fr;
-  gap: 3.1cqw;
-  margin: 5.4cqw 3.4cqw;
-}
-.studio-prize .studio-label { text-transform: uppercase; font-size: 1.7cqw; letter-spacing: -.025em; }
-.studio-prize h2 { margin-top: 2.5cqw; font-size: 10.05cqw; }
-.studio-prize h2 span { display: block; font-size: .54em; line-height: 1.07; margin-top: .26em; }
-.studio-prize b { display: block; font-size: 1.6em; margin-top: .1em; font-weight: inherit; }
-.studio-prize .studio-trace { margin-top: 2.1cqw; }
-.studio-awards { padding: 5.5cqw 4.5cqw 4.5cqw; }
-.studio-awards .studio-trace { right: 0; }
-.studio-awards h2 { font-size: 7.3cqw; margin: 0 1cqw; }
-.studio-awards [role="group"] {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 6cqw;
-  margin: 1.25cqw .65cqw 4.5cqw;
-  border-bottom: 1px solid #fffdfaa6;
-}
-.studio-awards button {
-  min-height: 2.75rem;
-  font-size: 2.25cqw;
-  letter-spacing: -.025em;
-  padding: .5em .25em;
-  border-bottom: .18em solid transparent;
-}
-.studio-awards button[aria-pressed="true"] { border-color: #ffd374; font-weight: 700; }
-.studio-awards :is(button, a):hover { color: #ffd374; }
-.studio-awards .studio-cards { gap: 3.1cqw; }
-.studio-awards .studio-portrait { aspect-ratio: .89; object-position: center top; }
-.studio-awards h3 {
-  margin-top: 1.8cqw;
-  font-size: 2.86cqw;
-  font-weight: 800;
-  overflow-wrap: anywhere;
-  min-height: 1.9em;
-  border-bottom: .3cqw solid #ffd374;
-}
-.studio-awards li { font-size: max(2.1cqw, .97rem); padding: .62em .06em; letter-spacing: -.025em; }
-.studio-awards li + li { border-top: 1px solid #ffdfa58c; }
-.studio-moments { display: none; }
-@media (width < 44rem) {
-  .studio-graduation { display: block; }
-  .studio-graduation > div { margin: 0; padding: 14cqw 4cqw 3.8cqw 9.1cqw; clip-path: none; }
-  .studio-graduation img { aspect-ratio: 1.54; }
-  .studio-graduation .studio-trace { width: 38cqw; }
-  .studio-graduation .studio-label { font-size: 3.45cqw; }
-  .studio-graduation h1 { font-size: 14.3cqw; margin: 1.85cqw 0 .7cqw; }
-  .studio-graduation p:last-child { font-size: 5cqw; }
-  .studio-prize { display: block; margin: 4.5cqw 5.5cqw; }
-  .studio-prize .studio-label { display: none; }
-  .studio-prize img { aspect-ratio: 1.48; }
-  .studio-prize h2 { font-size: 12cqw; max-width: 6em; }
-  .studio-prize h2 span { font-size: .64em; line-height: 1.02; margin-top: 0; max-width: 8em; }
-  .studio-prize b { display: inline; font-size: inherit; }
-  .studio-prize .studio-trace { width: 45cqw; margin: 0 0 0 auto; }
-  .studio-awards { padding: 10.5cqw 5.25cqw 10cqw; }
-  .studio-awards .studio-trace { width: 38cqw; top: 5cqw; }
-  .studio-awards h2 { font-size: 12.2cqw; width: 6em; margin: 0; line-height: 1; }
-  .studio-awards [role="group"] { column-gap: 6.5cqw; margin: 3cqw 0 5cqw; padding-bottom: 2cqw; }
-  .studio-awards button { font-size: 4.74cqw; padding-block: .32em; }
-  .studio-awards article { column-gap: 4.2cqw; }
-  .studio-awards article + article { padding-top: 4cqw; border-top: 1px solid #fffdfa80; }
-  .studio-awards .studio-portrait { aspect-ratio: .91; }
-  .studio-awards h3 { font-size: 5.1cqw; border-bottom-width: .65cqw; }
-  .studio-awards li { font-size: max(4.09cqw, .8rem); padding-block: .45em; }
-  .studio-moments { display: block; padding: 4cqw 3.5cqw 5cqw; }
-  .studio-moments h2 { font-size: 10.65cqw; margin: 0 1.4cqw 4cqw; line-height: 1.01; }
-  .studio-moments h2::before { margin-bottom: 2cqw; }
-  .studio-moments img { aspect-ratio: 1.8; }
-  .studio-moments figure + figure { border-top: 2px solid var(--color-accent); padding-top: 3.5cqw; margin-top: 3cqw; }
-  .studio-moments figcaption { margin: 1.2cqw; font-size: 4.34cqw; font-weight: 600; letter-spacing: -.035em; }
-}
-
 @media (width > 48rem) {
   .studio-product-title { padding-block: 6cqw 5.05cqw; }
   .studio-product-title h1 { font-size: 10.5cqw; }
@@ -315,14 +198,4 @@
   .studio-loader > div { margin-block: 4.2cqw 8.7cqw; }
   .studio-loader img { object-position: center 60.45%; }
   .studio-knight img { object-position: center 44.8%; }
-
-  .studio-graduation img { object-position: center top; }
-  .studio-graduation > div { padding-top: 12.2cqw; }
-  .studio-graduation h1 { letter-spacing: -.038em; }
-  .studio-prize { margin-block: 5.76cqw 5.08cqw; }
-  .studio-prize h2 span { margin-top: .035em; letter-spacing: -.04em; }
-  .studio-awards { padding-bottom: 3.25cqw; }
-  .studio-awards button { padding-block: .42em; }
-  .studio-awards h3 { font-size: 2.92cqw; }
-  .studio-awards li { font-size: 2.15cqw; letter-spacing: 0; padding-right: .6em; text-wrap: balance; }
 }
