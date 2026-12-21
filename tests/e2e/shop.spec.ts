@@ -104,6 +104,24 @@ test("Customer tìm, lọc, sắp xếp và xem ảnh lớn bằng bàn phím", 
   await expect(cards).toHaveCount(8);
 });
 
+test("Thẻ lấp đầy khung ảnh ngang gần 4:3, giữ trọn ảnh rộng và ảnh chi tiết", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/assets/hero.jpg*", route => route.fulfill({
+    contentType: "image/svg+xml",
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"/>',
+  }));
+  await openShop(page);
+  const photo = page.locator(".shop-card img").first();
+  await expect(photo).toHaveCSS("object-fit", "cover");
+  await photo.click();
+  await expect(page.getByRole("dialog").locator("img")).toHaveCSS("object-fit", "contain");
+  await page.keyboard.press("Escape");
+  await page.unroute("**/assets/hero.jpg*");
+  await page.reload();
+  await photo.evaluate(async el => (el as HTMLImageElement).decode());
+  await expect(photo).toHaveCSS("object-fit", "contain");
+});
+
 test("Cửa hàng mới giữ bộ lọc khi đổi bố cục và hiển thị đủ thẻ ở hàng đầu", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openShop(page);

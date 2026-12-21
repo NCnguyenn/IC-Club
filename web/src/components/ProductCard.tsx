@@ -30,7 +30,11 @@ export function ProductCard({ product, category, onOpen, actions }: {
           <span className={isIllustrative ? "shop-photo sample" : "shop-photo"} id={description}>
             {image && image !== failed ? (
               <>
-                <img src={image} alt={altText} loading="lazy" onError={() => setFailed(image)} />
+                <img src={image} alt={altText} loading="lazy" onError={() => setFailed(image)}
+                  onLoad={({ currentTarget: photo }) => {
+                    const ratio = photo.naturalWidth / photo.naturalHeight;
+                    photo.classList.toggle("shop-landscape", ratio >= 6 / 5 && ratio <= 4 / 3);
+                  }} />
                 {isIllustrative && !combined && <span>Ảnh minh họa</span>}
               </>
             ) : image ? "Không tải được ảnh" : "Chưa có ảnh"}
