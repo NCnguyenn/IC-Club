@@ -26,7 +26,7 @@
 | [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Đã kiểm thử | Chủ dự án yêu cầu chuyển sang Phase 12 (2026-12-20) |
 | [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Đã triển khai | Duyệt có điều kiện (2026-12-20) · [Kiểm tra bù tại Phase 14](#bo-sung-12) |
 | [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Đã triển khai trên Preview | Duyệt có điều kiện (2026-12-21) · [Kiểm tra bù tại Phase 14](#bo-sung-13) |
-| [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 | Đã triển khai riêng Trang chủ nội bộ | Đã duyệt mockup Trang chủ. Các màn hình khác chờ duyệt |
+| [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 | Đã triển khai Trang chủ nội bộ và Về CLB | Đã duyệt Trang chủ và mockup Về CLB. Chờ duyệt kết quả Về CLB |
 | [Phase 14](#phase-14) | Sao lưu, phục hồi và duyệt bản P0 trên Preview | A01–A03, A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 15](#phase-15) | Phát hành P0 và xác nhận chạy ổn định | Hồi quy P0 và vận hành | Chưa bắt đầu | Chưa duyệt |
 
@@ -1578,6 +1578,15 @@ Chủ dự án chỉ duyệt cặp mockup Trang chủ nền sáng trong `BTEC-13
 
 Mã giao diện `618b8db` trên `develop`. Bằng chứng nội bộ đặt tại `BTEC-13B-Home-Verify`, cùng cấp thư mục mockup và nằm ngoài Git, `dist/`. Dữ liệu ảnh thực tế ghép với phiên mẫu khi kiểm tra bản build cục bộ. Không xuất bản video hay ảnh chụp nội bộ.
 
+#### Về CLB sau đăng nhập · 2026-12-21
+
+Chủ dự án đã duyệt Trang chủ và cặp mockup Về CLB trong `BTEC-13B-About-Studio`. Lượt này chỉ triển khai `/ve-clb` theo mẫu 1.440 và 390 px, giữ nguyên header, khối liên hệ và footer. Bằng chứng trong `BTEC-13B-About-Verify` nằm ngoài Git và `dist/`. Mã giao diện `4871fce` trên `develop`.
+
+- [x] Ảnh thực hành phủ ngang, tín hiệu chạy trên đường mạch và hành trình theo cuộn. Ngày 13/12/2026 là ngày lập đề án. Ba bước thực hành đổi ảnh chính theo mục đang mở.
+- [x] Sơ đồ tổ chức có liên kết đến hồ sơ, ba Mentor trước Ban Chủ nhiệm. Giữ thành tích độc lập, ảnh chữ cái dự phòng, hai mục “Đang cập nhật.” và ba quyền lợi. Tôn trọng giảm chuyển động.
+- [x] Ảnh 01 và 21 qua kho riêng Preview, thêm tổng cộng 398.584 byte cho hai WebP và hai bản nhỏ. Dùng tác vụ tạm gọi `prepareImages` và `uploadImages` riêng cho hai khóa mới với điều kiện chỉ tạo mới. Không ghi đè 23 phiên bản cũ. Đã thu hồi quyền ghi tạm. CSS chính từ 155.282 lên 164.665 byte, JS chính từ 401.084 lên 405.527 byte trước nén.
+- [ ] Chờ chủ dự án duyệt trang đã triển khai. Kiểm tra lại phiên thật cho các vai trò trong lượt nghiệm thu chung. Các trang khác chờ duyệt mockup riêng.
+
 #### 4) Tiêu chí nghiệm thu
 
 Chạy typecheck, lint, build, Vitest và Playwright hồi quy. Kiểm tra Preview ở 320, 390, 768 và 1366 px cho Guest, Customer, Phó Admin và Admin chính. Đính kèm bằng chứng trước và sau, kiểm tra không tràn ngang, mất nút, mất tiêu điểm, lộ dữ liệu riêng hoặc sai nghiệp vụ, gồm ba điều kiện Mục 6.2. Chạy lại các luồng bị tác động trước khi chuyển sang nghiệm thu tổng thể.
@@ -1609,6 +1618,17 @@ Chạy typecheck, lint, build, Vitest và Playwright hồi quy. Kiểm tra Previ
 | 2026-12-21 | Trang chủ · an toàn đóng gói | `git diff --cached --check` và `safety.cjs` | PASS | Kiểm tra tên tệp, mẫu bí mật và phần thay đổi | Không theo dõi .env cục bộ, không phát hiện mẫu bí mật trong diff đã chọn hay 52 tệp dist. Không có ảnh chụp thử. |
 | 2026-12-21 | Preview PR #1 · Guest | Chrome mới, GET / và GET /api/club | PASS | `9563f26`, `preview.log` | Landing công khai trả 200, không có Trang chủ nội bộ. API trả 401. |
 | 2026-12-21 | Preview PR #1 · giao diện với API mô phỏng | Chrome 320, 390, 768 và 1.366 px với 3 vai trò mẫu | PASS | `deploy.cjs`, `preview.log`, `index-DLMaZajT.js` | Hai WebP trả 200. Hero kín chiều ngang, trang không tràn. Kiểm tra tự chạy, dừng và chuyển ở 1.366 px. Chưa kiểm tra phiên đăng nhập thật trong lượt này. |
+| 2026-12-21 | Về CLB · RED | Vitest trang, ảnh và API | FAIL | `red-vitest.log` | 5/18 ca lỗi do thiếu tiêu đề, hai ảnh mới và URL có hạn cho ba vai trò. |
+| 2026-12-21 | Về CLB · RED trình duyệt | Playwright 320, 390, 768, 1.440 px | FAIL | `red-browser.log` | 4/4 ca nhận diện giao diện cũ. |
+| 2026-12-21 | Về CLB · ảnh thật Neon Preview | Đối chiếu dự án, nhánh, bucket riêng và quyền đọc, nạp phần bổ sung rồi đọc lại | PASS | `storage-precheck.log`, `storage.log`, `signed-images.log` | Cả bốn tệp khớp từng byte. Hai ảnh lớn ký 900 giây trả 200 với cache riêng, bỏ chữ ký trả 403. Đã kiểm tra thu hồi quyền ghi. |
+| 2026-12-21 | Về CLB · nội dung và tương tác | Vitest ba tệp và Playwright `club-home.spec.ts` | PASS | `green-vitest.log`, `green-browser.log` | 18/18 Vitest và 20/20 Playwright trước khi bổ sung hai ca dưới. |
+| 2026-12-21 | Về CLB · hiệu ứng điện thoại | Kiểm tra chuyển động ở 390 px | FAIL | `red-motion.log` | Đường mạch trên điện thoại còn tĩnh. |
+| 2026-12-21 | Về CLB · mở liên kết trực tiếp | `/ve-clb#hanh-trinh` ở 390 × 600 | FAIL | `hash.log` | Sau khi API trả dữ liệu, trang chưa cuộn đến hành trình. |
+| 2026-12-21 | Về CLB · kiểm tra lại | Playwright 6 ca mới | PASS | `green-motion.log` | Tín hiệu trên điện thoại, giảm chuyển động, mở lại hành trình, điều hướng và đổi ảnh. |
+| 2026-12-21 | Về CLB · trước và sau | Bản build Chrome, ảnh thật và phiên mẫu | PASS | `Truoc-*.png`, `Ve-CLB-*.png`, `So-do-*.png`, `metrics.json`, `compare.log` | 13 độ rộng 320–2.560 px × 2 trạng thái. Không tràn ngang, không lỗi giải mã ảnh. 1.440 px cao 3.676 px như mẫu. 390 px cao 3.475 px, dài hơn 1 px. |
+| 2026-12-21 | Về CLB · biên dịch và hồi quy | `npm run typecheck`, `lint`, `build`, `vitest`, `test:e2e` | PASS | Năm log `*-final.log` tương ứng | 353/353 Vitest, 165/165 Playwright. |
+| 2026-12-21 | Về CLB · an toàn đóng gói | `git diff --cached --check`, `safety.cjs` và đối chiếu giá trị bí mật cục bộ | PASS | `4871fce` | Không phát hiện bí mật trong thay đổi hoặc 52 tệp dist. Không thêm ảnh riêng vào gói tĩnh. |
+| 2026-12-21 | Về CLB · Preview PR #1 | Guest thật, sau đó API mô phỏng với Customer, Phó Admin, Admin chính | PASS | `preview.cjs`, `preview.log`, `index-C4jz1-tA.js` | Guest về đăng nhập trước khi tải dữ liệu CLB, API trả 401. Ba vai trò mẫu × 320, 390, 768, 1.366, 1.440 px kiểm tra ảnh, liên kết, sơ đồ, hồ sơ và liên hệ. Chưa nghiệm thu phiên thật đã đăng nhập. |
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
