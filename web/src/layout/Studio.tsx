@@ -1,24 +1,34 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { lazy, useEffect, useEffectEvent, useState } from "react";
 import type { ClubData } from "../../../shared/club";
-import { Dashboard } from "../admin/Dashboard";
-import { Customers } from "../admin/Customers";
-import { Products } from "../admin/Products";
-import { Orders } from "../admin/Orders";
-import { Requests } from "../admin/Requests";
-import { api, type AccountInfo, type showAccount } from "../auth/client";
+import { api, contentPage, type AccountInfo, type showAccount } from "../auth/client";
 import { Account } from "../pages/Account";
 import { Home } from "../pages/Home";
-import { Shop } from "../pages/Shop";
-import { CustomRequest } from "../pages/CustomRequest";
-import { Support } from "../pages/Support";
-import { MyRequests } from "../pages/MyRequests";
 import { Footer, Header } from "./Header";
+
+function unavailable() {
+  return <div className="p-8 text-center">
+    <p role="alert">Chưa tải được trang. Kiểm tra kết nối và thử lại.</p>
+    <button type="button" className="primary mt-4" onClick={() => location.reload()}>Tải lại trang</button>
+  </div>;
+}
+
+const failedPage = () => ({ default: unavailable });
+const Dashboard = lazy(() => import("../admin/Dashboard").then(m => ({ default: m.Dashboard }), failedPage));
+const Customers = lazy(() => import("../admin/Customers").then(m => ({ default: m.Customers }), failedPage));
+const Products = lazy(() => import("../admin/Products").then(m => ({ default: m.Products }), failedPage));
+const Orders = lazy(() => import("../admin/Orders").then(m => ({ default: m.Orders }), failedPage));
+const Requests = lazy(() => import("../admin/Requests").then(m => ({ default: m.Requests }), failedPage));
+const Shop = lazy(() => import("../pages/Shop").then(m => ({ default: m.Shop }), failedPage));
+const CustomRequest = lazy(() => import("../pages/CustomRequest").then(m => ({ default: m.CustomRequest }), failedPage));
+const Support = lazy(() => import("../pages/Support").then(m => ({ default: m.Support }), failedPage));
+const MyRequests = lazy(() => import("../pages/MyRequests").then(m => ({ default: m.MyRequests }), failedPage));
 
 type StudioProps = {
   user: AccountInfo;
   page: ReturnType<typeof showAccount>;
   onLogout: () => void;
   onDenied: () => void;
+  onNavigate: (path: string) => void;
 };
 
 const anchorsByPage: Partial<Record<StudioProps["page"], string>> = {
@@ -27,7 +37,7 @@ const anchorsByPage: Partial<Record<StudioProps["page"], string>> = {
   products: "#ban-dan",
 };
 
-export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
+export function Studio({ user, page, onLogout, onDenied, onNavigate }: StudioProps) {
   const admin = page === "adminProducts" || page === "adminOrders" || page === "dashboard"
     || page === "adminRequests" || page === "customers";
   const personal = admin || page === "account" || page === "blocked"
@@ -36,6 +46,7 @@ export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
   const [failed, setFailed] = useState(false);
   const deny = useEffectEvent(onDenied);
   const ready = !!data;
+  const shop = page === "shop";
 
   useEffect(() => {
     if (personal || failed) return;
@@ -49,7 +60,7 @@ export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
         if (!result) return deny();
         setData(result);
         // Làm mới trước khi URL hết hạn sau 15 phút. Khi tab ẩn, toàn bộ Studio được gỡ.
-        if (page !== "shop") timer = window.setTimeout(load, 13 * 60000);
+        if (!shop) timer = window.setTimeout(load, 13 * 60000);
       } catch {
         if (!signal.aborted) {
           setData(undefined);
@@ -62,7 +73,7 @@ export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [personal, failed, page]);
+  }, [personal, failed, shop]);
 
   useEffect(() => {
     if (!ready) return;
@@ -93,13 +104,22 @@ export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
         <button className="primary mt-4" onClick={() => setFailed(false)}>Thử lại</button>
       </div>
     );
-    if (!data) return <p role="status" className="py-20 text-center">Đang tải thông tin CLB…</p>;
     return <Home page={page} data={data} />;
   };
 
   return (
-    <div className="studio">
-      <Header page={page} user={user} onLogout={onLogout} hasContact={!!data} />
+    <div className="studio" onClick={event => {
+      // Chỉ đổi cách trình bày cùng dữ liệu CLB đang có trong phiên này.
+      if (!ready || shop || document.hidden || event.defaultPrevented || event.button !== 0
+        || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+      const link = (event.target as Element).closest("a[href]");
+      if (!(link instanceof HTMLAnchorElement) || link.target || link.hasAttribute("download")
+        || link.origin !== location.origin || link.pathname === location.pathname || link.search
+        || !contentPage(link.pathname)) return;
+      event.preventDefault();
+      onNavigate(link.pathname + link.hash);
+    }}>
+      <Header key={page} page={page} user={user} onLogout={onLogout} hasContact={!!data} />
       <main id="noi-dung" tabIndex={-1}>{content()}</main>
       <Footer data={data} />
     </div>

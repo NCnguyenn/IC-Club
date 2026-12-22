@@ -109,7 +109,7 @@ type Identity = NonNullable<Awaited<ReturnType<typeof identity>>>;
 
 // Chỉ tạo hồ sơ từ lần xác thực mới, không tạo lại từ cookie cũ.
 async function profile(person: Identity, method: Proof["method"], create: boolean) {
-  const { db, close } = createDbClient();
+  const { db, close } = createDbClient(create ? process.env : "read");
   try {
     const condition = eq(users.neonAuthId, person.uid);
     if (create) {

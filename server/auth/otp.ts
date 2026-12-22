@@ -30,7 +30,7 @@ export async function readAuth(request: Request, limitedPath: string) {
 }
 
 export async function lookupAccount(email: string) {
-  const { db, close } = createDbClient();
+  const { db, close } = createDbClient("read");
   try {
     const rows = await db.select({
       uid: users.neonAuthId, role: users.roleCode, version: users.authVersion, verified: sql<boolean>`${verifiedIdentity}`,
@@ -47,7 +47,7 @@ export async function lookupAccount(email: string) {
 
 // Chỉ dùng mật khẩu được thiết lập sau khi được cấp quyền quản trị.
 export async function hasStaffPassword(uid: string, version: number) {
-  const { db, close } = createDbClient();
+  const { db, close } = createDbClient("read");
   try {
     const [row] = await db.select({ id: users.id }).from(users).where(and(
       eq(users.neonAuthId, uid), eq(users.authVersion, version),

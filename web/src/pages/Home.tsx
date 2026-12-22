@@ -92,8 +92,7 @@ function Fields() {
 
 function Overview({ images, showcase: { room } }: ClubData) {
   return (
-    <div className="club-home">
-      <Hero />
+    <>
       <section className="home-intro home-stage">
         <div className="home-mosaic">
           <img src={images.team} alt="Nhóm sinh viên cùng xem kết quả trên máy tính" />
@@ -144,15 +143,22 @@ function Overview({ images, showcase: { room } }: ClubData) {
           </div>
         </div>
       </section>
-    </div>
+    </>
   );
 }
 
 export function Home({ page, data }: {
   page: "home" | "about" | "products" | "achievements";
-  data: ClubData;
+  data?: ClubData;
 }) {
-  if (page === "home") return <Overview {...data} />;
+  const loading = <p role="status" className="py-20 text-center">Đang tải thông tin CLB…</p>;
+  if (page === "home") return (
+    <div className="club-home">
+      <Hero />
+      {data ? <Overview {...data} /> : loading}
+    </div>
+  );
+  if (!data) return loading;
   if (page === "about") return <About {...data} />;
   if (page === "achievements") return <Achievements {...data} />;
   return <Products {...data} />;

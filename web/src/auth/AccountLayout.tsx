@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
+import { hero } from "../pages/Landing";
 const logo = "/assets/btec-ic-logo.png";
 
 export function AccountLayout({ children }: { children: ReactNode }) {
   return (
     <div className="grid min-h-dvh md:grid-cols-[39%_1fr] lg:grid-cols-[43%_1fr] has-[.customers]:grid-cols-1 has-[.customers]:[&>aside]:hidden">
-      <aside className="club-cover hidden flex-col justify-end p-[5vw] text-paper md:flex">
+      <aside className="club-cover hidden flex-col justify-end p-[5vw] text-paper md:flex"
+        style={{ backgroundImage: `linear-gradient(transparent 32%, rgb(16 10 5 / 94%)), url("${hero}")` }}>
         <p className="flex items-center gap-2 text-xs font-semibold tracking-widest uppercase lg:gap-3 lg:text-sm lg:tracking-[0.16em]">
           <span className="h-0.5 w-6 bg-accent lg:w-10" /> BTEC FPT · Cần Thơ
         </p>

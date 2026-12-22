@@ -29,6 +29,48 @@ async function session(page: Page, role = "CUSTOMER") {
   await page.route("**/broken.webp", route => route.fulfill({ status: 404 }));
 }
 
+test("14B · Trang chủ đã xác thực hiện phần giới thiệu khi dữ liệu CLB còn chờ", async ({ page }) => {
+  await session(page);
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/api/club", async route => {
+    await gate;
+    await route.fallback();
+  });
+  try {
+    await page.goto("/");
+    await expect(page.locator(".home-cover h1")).toBeVisible({ timeout: 3000 });
+    await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
+    await expect(page.getByText("Đang tải thông tin CLB…")).toBeVisible();
+  } finally {
+    release();
+  }
+  await expect(page.locator('a[href^="tel:"]').first()).toBeVisible();
+});
+
+test("14B · Bốn trang CLB dùng chung dữ liệu của phiên đang mở, Quay lại vẫn kiểm tra phiên", async ({ page }) => {
+  await session(page);
+  const calls: string[] = [];
+  page.on("request", r => {
+    if (/\/api\/(me|club)$/.test(r.url())) calls.push(new URL(r.url()).pathname);
+  });
+  await page.goto("/");
+  await expect(page.locator(".studio-contact")).toBeVisible();
+  await page.getByRole("link", { name: "Gặp gỡ đội ngũ" }).click();
+  await expect(page.locator("#doi-ngu")).toBeInViewport();
+  for (const name of ["Sản phẩm", "Thành tích", "Trang chủ"]) {
+    const link = page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("link", { name });
+    await link.click();
+    await expect(link).toHaveAttribute("aria-current", "page");
+    await expect(page.locator("main")).toBeFocused();
+  }
+  expect(calls).toEqual(["/api/me", "/api/club"]);
+  await page.route("**/api/me", route => route.fulfill({ status: 401, json: {} }));
+  await page.goBack();
+  await expect(page).toHaveURL(/dang-nhap/);
+  await expect(page.locator(".studio-contact")).toHaveCount(0);
+});
+
 test("Vite không phục vụ ảnh chân dung và dữ liệu mẫu gốc qua đường tệp", async ({ request }) => {
   const portraits = readdirSync("assets").filter(name => name.startsWith("profile-"));
   expect(portraits.length).toBeGreaterThan(0);

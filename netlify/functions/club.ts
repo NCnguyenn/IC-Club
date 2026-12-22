@@ -21,15 +21,16 @@ const distinctions = new Map([
 ]);
 
 export async function readClub(db: AppDatabase): Promise<ClubData> {
-  const locations = await db.select({ key: settings.key, value: settings.value }).from(settings)
+  const locationQuery = db.select({ key: settings.key, value: settings.value }).from(settings)
     .where(inArray(settings.key, ["club_address", "pickup_address"]));
-  const rows = await db.select({
+  const memberQuery = db.select({
     id: members.id, fullName: members.fullName, title: members.title, groupCode: members.groupCode,
     initials: members.initials, phone: members.phone, imageAlt: members.imageAlt,
     award: { id: achievements.id, content: achievements.content },
   }).from(members).leftJoin(achievements, eq(achievements.memberId, members.id))
     .where(eq(members.isVisible, true))
     .orderBy(sql<boolean>`${members.groupCode} = 'LEADERSHIP'`, asc(members.sortOrder), members.id, achievements.sortOrder);
+  const [locations, rows] = await Promise.all([locationQuery, memberQuery]);
   const people = new Map<string, ClubMember>();
   for (const { award, groupCode, ...person } of rows) {
     if (groupCode !== "MENTOR" && groupCode !== "LEADERSHIP") continue;
@@ -61,7 +62,7 @@ export default async function handle(request: Request) {
   try {
     const access = await requirePermission(request, "content.read");
     if (access instanceof Response) return access;
-    const { db, close } = createDbClient();
+    const { db, close } = createDbClient("read");
     try {
       return withSessionCookie(json(await readClub(db)), access);
     } finally {

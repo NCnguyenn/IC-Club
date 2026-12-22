@@ -8,7 +8,9 @@ import bridge from "../../../assets/landing/bridge.svg";
 import "./landing.css";
 
 const logo = "/assets/btec-ic-logo.png";
-const hero = "/assets/hero.jpg";
+export const hero = import.meta.env.PROD ? "/assets/hero-1536.webp" : "/assets/hero.jpg";
+export const heroSet = import.meta.env.PROD ? "/assets/hero-800.webp 800w, /assets/hero-1536.webp 1536w" : undefined;
+export const heroSizes = "(max-width: 767px) 100vw, 75vw";
 
 const activities = [
   {
@@ -116,7 +118,7 @@ export function Landing() {
       <main id="noi-dung" tabIndex={-1}>
         <section className="landing-banner landing-hero">
           <div className="landing-photo">
-            <img src={hero} alt="Vi mạch trên bảng mạch điện tử" fetchPriority="high" />
+            <img src={hero} srcSet={heroSet} sizes={heroSizes} alt="Vi mạch trên bảng mạch điện tử" fetchPriority="high" />
             <Annotation label="Vi mạch" />
           </div>
           <div className="landing-wrap relative">

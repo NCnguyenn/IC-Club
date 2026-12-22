@@ -1,11 +1,11 @@
-import { Activity, useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { Activity, Suspense, useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import { flushSync, preload } from "react-dom";
 import { Studio } from "../layout/Studio";
 import { AdminSync } from "../admin/AdminSync";
 import { AccountLayout } from "./AccountLayout";
-import { Landing } from "../pages/Landing";
+import { hero, heroSet, heroSizes, Landing } from "../pages/Landing";
 import { Login } from "../pages/Login";
-import { adminOrdersPath, adminProductsPath, adminRequestsPath, api, customersPath, dashboardPath, showAccount, showLogin, type AccountInfo, type Credentials } from "./client";
+import { adminOrdersPath, adminProductsPath, adminRequestsPath, api, contentPage, customersPath, dashboardPath, showAccount, showLogin, type AccountInfo, type Credentials } from "./client";
 
 const isHome = () => location.pathname === "/" || location.pathname === "/index.html";
 
@@ -125,7 +125,7 @@ export function SessionProvider() {
     (session.page === "shop" && (suspended || document.querySelector(".receive, .order-complete")))
   ));
   const onSamePage = useEffectEvent(() => session.state === "active"
-    && ["about", "home", "products", "achievements"].includes(session.page));
+    && contentPage(location.pathname) === session.page);
 
   useEffect(() => {
     discardDemoShopping();
@@ -215,9 +215,22 @@ export function SessionProvider() {
   }, [session, check, suspended]);
 
   if (session.state === "landing") return <Landing />;
+  if (session.state === "checking" && typeof location !== "undefined" && contentPage(location.pathname)) {
+    if (isHome() && !document.hidden) preload(hero, { as: "image", imageSrcSet: heroSet, imageSizes: heroSizes, fetchPriority: "high" });
+    return <p id="noi-dung" role="status" className="p-8 text-center">BTEC IC Club · Đang kiểm tra phiên…</p>;
+  }
   if (session.state === "active") {
-    const studio = <Studio key={session.user.id + ":" + session.user.role} user={session.user}
-      page={session.page} onLogout={logout} onDenied={() => check("denied")} />;
+    const studio = <Suspense fallback={<p id="noi-dung" role="status" className="p-8 text-center">Đang tải trang…</p>}>
+      <Studio key={session.user.id + ":" + session.user.role} user={session.user}
+        page={session.page} onLogout={logout} onDenied={() => check("denied")}
+        onNavigate={path => {
+          history.pushState(null, "", path);
+          if (session.expires <= Date.now()) return void check();
+          setSession({ ...session, page: showAccount(session.user.role, false) });
+          document.getElementById("noi-dung")?.focus({ preventScroll: true });
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }} />
+    </Suspense>;
     const admin = ["dashboard", "adminProducts", "adminOrders", "adminRequests", "customers"].includes(session.page);
     if (!admin && !["shop", "custom", "support", "tickets"].includes(session.page)) return studio;
     const key = session.user.id + ":" + session.user.role;

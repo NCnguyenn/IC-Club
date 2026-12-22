@@ -21,6 +21,11 @@ const clubPages = new Map<string, "home" | "about" | "products" | "achievements"
   ["/", "home"], ["/index.html", "home"], ["/ve-clb", "about"],
   ["/san-pham", "products"], ["/thanh-tich", "achievements"],
 ]);
+export function contentPage(path: string) {
+  const page = clubPages.get(path);
+  return page === "home" || page === "about" || page === "products" || page === "achievements" ? page : undefined;
+}
+
 const titles = {
   custom: "Đặt làm riêng", support: "Hỗ trợ kỹ thuật", tickets: "Yêu cầu của tôi",
   home: "Trang chủ", about: "Về CLB", products: "Sản phẩm", achievements: "Thành tích",
