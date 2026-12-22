@@ -9,6 +9,12 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import auth, { config as authConfig } from "../netlify/functions/auth";
 import me from "../netlify/functions/me";
+import customers from "../netlify/functions/admin-customers";
+import changes from "../netlify/functions/admin-changes";
+import overview from "../netlify/functions/admin-overview";
+import products from "../netlify/functions/admin-products";
+import requests from "../netlify/functions/admin-requests";
+import orders from "../netlify/functions/admin-orders";
 import { roles, users } from "../server/db/schema";
 
 describe("P0 — chính sách Netlify", () => {
@@ -177,6 +183,61 @@ describe("P0 — dữ liệu đăng nhập Ban Chủ nhiệm", () => {
     const expired = await me(new Request(origin + "/api/me", { headers: { cookie: refreshed } }));
     await checkReply(expired, 401, { error: "Vui lòng đăng nhập lại." });
     expect(provider.mock.calls.length).toBe(3);
+  });
+
+  it.each(["ADMIN", "SUB_ADMIN"] as const)("%s · Sáu API kiểm tra lại phiên kể cả khi có ETag", async role => {
+    const {id, neonAuthId, email, authVersion} = await staff(role);
+    const user = {id: neonAuthId, email, emailVerified: true, ...privateFields};
+    const session = {userId: neonAuthId, expiresAt: new Date(Date.now() + 60_000).toISOString(), token: upstreamToken};
+    provider.mockResolvedValueOnce(upstream(privateFields))
+      .mockImplementation(async () => Response.json({user, session}));
+    const cookie = await checkReply(await submit(email), 200, {success: true}, true);
+    const endpoints = [
+      ["customers", customers], ["changes?after=0", changes], ["overview", overview],
+      ["products", products], ["orders", orders], ["requests", requests],
+    ] as const;
+    let etag: string | null = null;
+    function request(path: string) {
+      const url = origin + "/api/admin-" + path;
+      const headers = new Headers({cookie, "X-Account-Id": id});
+      if (path === "customers" && etag) headers.set("If-None-Match", etag);
+      if (path !== "orders") return new Request(url, {headers});
+      headers.set("Origin", origin);
+      headers.set("Content-Type", "application/json");
+      return new Request(url, {headers, method: "POST", body: JSON.stringify({q: "", status: "", page: 1})});
+    }
+    for (const [path, read] of endpoints) {
+      const response = await read(request(path));
+      const denied = path === "customers" && role === "SUB_ADMIN";
+      expect(response.status, path).toBe(denied ? 403 : 200);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      const body = await response.text();
+      expect(privateValues.some(value => body.includes(value)) || body.includes(cookie)).toBe(false);
+      if (denied) expect(Object.keys(JSON.parse(body))).toEqual(["error"]);
+      if (path === "customers") etag = response.headers.get("etag");
+    }
+    if (role === "ADMIN") {
+      expect(!!etag).toBe(true);
+      const unchanged = await customers(request("customers"));
+      expect(unchanged.status).toBe(304);
+      expect(unchanged.body).toBeNull();
+    }
+    // Lỗi nhà cung cấp có thể chứa chi tiết riêng. Không chuyển ra API hoặc console.
+    for (const [path, read] of endpoints) {
+      provider.mockRejectedValueOnce(new Error(cookie));
+      const failed = await read(request(path));
+      expect(failed.status, path).toBe(503);
+      expect(failed.headers.get("cache-control")).toBe("no-store");
+      const body = await failed.text();
+      expect(Object.keys(JSON.parse(body))).toEqual(["error"]);
+      expect((body + JSON.stringify([...failed.headers])).includes(cookie)).toBe(false);
+    }
+    await db.update(users).set({authVersion: authVersion + 1}).where(eq(users.id, id));
+    for (const [path, read] of endpoints) {
+      const stale = await read(request(path));
+      await checkReply(stale, 401, {error: "Vui lòng đăng nhập lại."});
+      expect(stale.headers.has("etag")).toBe(false);
+    }
   });
 
   it("đặt lại mật khẩu chỉ tăng phiên bản, không lưu bí mật trong hồ sơ hoặc tự cấp phiên", async () => {

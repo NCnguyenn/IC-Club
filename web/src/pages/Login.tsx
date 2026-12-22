@@ -36,6 +36,15 @@ function GuestOptions({ busy }: { busy: boolean }) {
   );
 }
 
+// Chặn bấm dồn trong lúc Netlify cập nhật bộ đếm. Chỉ giữ thời điểm trong biểu mẫu.
+function waitSeconds(times: number[], limit: number) {
+  const now = performance.now();
+  while (times.length && now - times[0] >= 60_000) times.shift();
+  if (times.length >= limit) return Math.ceil((times[0] + 60_000 - now) / 1000);
+  times.push(now);
+  return 0;
+}
+
 export function Login({ message, onSubmit }: LoginProps) {
   const [step, setStep] = useState<Step>("guest");
   const [email, setEmail] = useState("");
@@ -43,6 +52,7 @@ export function Login({ message, onSubmit }: LoginProps) {
   const [notice, setNotice] = useState(message);
   const [busy, setBusy] = useState("");
   const pending = useRef<AbortController | null>(null);
+  const attempts = useRef({ send: [] as number[], auth: [] as number[] });
   const code = useRef<HTMLInputElement>(null);
   const entry = step === "guest" || step === "staff";
   const setup = step === "request" || step === "reset";
@@ -87,6 +97,8 @@ export function Login({ message, onSubmit }: LoginProps) {
       if (step === "reset" && password !== form.get("confirm")) return fail("Mật khẩu nhập lại không khớp.", "confirm");
     }
 
+    const seconds = sending ? waitSeconds(attempts.current.send, 3) : waitSeconds(attempts.current.auth, 10);
+    if (seconds) return fail(`Vui lòng chờ ${seconds} giây rồi thử lại.`);
     const controller = new AbortController();
     pending.current = controller;
     const { signal } = controller;

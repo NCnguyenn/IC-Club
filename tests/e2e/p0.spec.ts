@@ -149,6 +149,60 @@ test("P0 cục bộ · Đổi giá, thử lại đơn, xung đột quản trị 
   await expect(page.locator("body")).not.toContainText(/Khách thử riêng|Địa chỉ thử|0000000000|DH-\d+/);
 });
 
+test("P0 cục bộ · Một đơn mới tự báo cho cả hai vai trò, kể cả khi mất phản hồi đặt đơn", async ({page, lab}) => {
+  const {admin, deputy} = lab;
+  const realTime = process.env.P0_REAL_POLL === "1";
+  if (realTime) test.setTimeout(110_000);
+  const tabs = [admin, deputy];
+  const notices: unknown[] = [];
+  for (const tab of tabs) {
+    if (!realTime) await tab.clock.install();
+    await tab.context().grantPermissions(tab === admin ? ["notifications"] : []);
+    await tab.exposeFunction("recordNotice", (args: unknown[]) => notices.push(args));
+    await tab.addInitScript(() => {
+      const browser = window as unknown as {recordNotice: (args: unknown[]) => void};
+      window.Notification = new Proxy(Notification, {
+        construct(target, args) {
+          const notification = Reflect.construct(target, args);
+          browser.recordNotice(args);
+          return notification;
+        },
+      });
+    });
+    await tab.goto("/admin/don-hang");
+    await expect(tab.getByText("Chưa có đơn hàng.")).toBeVisible();
+  }
+  await button(admin, "Bật thông báo").click();
+  await button(admin, "Tiếp tục").click();
+  await expect(button(admin, "Tắt thông báo")).toBeVisible();
+  await expect(button(deputy, "Thông báo")).toBeVisible();
+  await page.goto("/cua-hang?id=board");
+  await button(page, "Mua ngay").click();
+  await page.getByLabel(/Họ tên người nhận/).fill("Khách thử riêng");
+  await page.getByLabel(/Số điện thoại/).fill("0000000000");
+  await page.getByLabel(/Địa chỉ giao hàng/).fill("Địa chỉ thử");
+  await page.getByRole("checkbox", { name: /xác nhận họ tên/ }).check();
+  await button(page, "Đặt hàng thử").click();
+  await expect(page.getByRole("dialog")).toContainText("Mất kết nối");
+  const committed = Date.now();
+  await button(page, "Kiểm tra lại đơn").click();
+  await expect(page.getByRole("main")).toContainText("Đã nhận đơn thử");
+  expect(notices).toHaveLength(0);
+  await Promise.all(tabs.map(async tab => {
+    if (!realTime) await tab.clock.fastForward(61_000);
+    await expect(tab.getByText("1 đơn hàng mới", {exact: true})).toBeVisible({timeout: realTime ? 75_000 : 5000});
+    await expect(button(tab, /^Chi tiết DH-/)).toHaveCount(1);
+    if (realTime) console.info("Độ trễ từ lúc mất phản hồi đến khi thấy đơn (ms)", tab === admin ? "A" : "B", Date.now() - committed);
+  }));
+  await expect.poll(() => notices.length).toBe(1);
+  expect(notices[0]).toEqual(["BTEC IC Club", {body: "Có cập nhật mới.", tag: "btec-updates"}]);
+  for (const tab of tabs) {
+    await button(tab, "Làm mới").click();
+    await expect(tab.getByText("1 đơn hàng mới", {exact: true})).toHaveCount(0);
+  }
+  expect(notices).toHaveLength(1);
+});
+
 for (const custom of [true, false]) {
   const prefix = custom ? "YC" : "HT";
   test("P0 cục bộ · " + prefix + " mở lại, đổi khách và xóa khi tab cũ đang mở", async ({ page, lab }) => {

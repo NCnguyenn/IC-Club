@@ -85,6 +85,62 @@ test("A02 OTP giữ số 0 đầu, báo lỗi, gửi lại và đổi email", as
   await expect(page).toHaveURL("/dang-nhap");
 });
 
+test("P0 · Chặn gửi OTP lần thứ tư nhưng vẫn cho gửi mã đã nhập để xác minh", async ({ page }) => {
+  await page.clock.install();
+  let sends = 0, checks = 0;
+  await page.route("**/api/auth-otp-send", route => {
+    sends++;
+    return route.fulfill({ status: 202, json: { success: true } });
+  });
+  await page.route("**/api/auth", route => {
+    checks++;
+    return route.fulfill({ status: 401, json: {} });
+  });
+  await field(page, "Email").fill(email);
+  await button(page, "Gửi mã OTP").click();
+  const resend = button(page, "Gửi lại mã");
+  for (let i = 0; i < 2; i++) {
+    await resend.click();
+    await expect(resend).toBeEnabled();
+  }
+  const code = field(page, "Mã OTP");
+  await code.fill(otp);
+  await resend.click();
+  await expect(resend).toBeEnabled();
+  expect(sends).toBe(3);
+  await expect(page.getByRole("alert")).toContainText("chờ");
+  await expect(code).toHaveValue(otp);
+  await button(page, "Xác minh").click();
+  await expect.poll(() => checks).toBe(1);
+  await page.clock.fastForward(60_000);
+  await resend.click();
+  await expect.poll(() => sends).toBe(4);
+});
+
+test("P0 · Kiểm tra OTP và mật khẩu dùng chung hạn mức khi chuyển tab đăng nhập", async ({ page }) => {
+  let calls = 0;
+  await page.route("**/api/auth-otp-send", route => route.fulfill({ status: 202, json: {} }));
+  await page.route("**/api/auth", route => {
+    calls++;
+    return route.fulfill({ status: 401, json: { error: "Không thể xác thực." } });
+  });
+  await field(page, "Email").fill(email);
+  await button(page, "Gửi mã OTP").click();
+  await field(page, "Mã OTP").fill(otp);
+  await button(page, "Xác minh").click();
+  await expect(page.getByRole("alert")).toContainText("Mã không đúng");
+  await button(page, "Đổi email").click();
+  await page.getByRole("tab", { name: "Ban Chủ nhiệm" }).click();
+  await field(page, "Email").fill(email);
+  await field(page, "Mật khẩu").fill(password);
+  for (let i = 0; i < 10; i++) {
+    await button(page, "Đăng nhập").click();
+    await expect(page.getByRole("alert")).toBeVisible();
+  }
+  expect(calls).toBe(10);
+  await expect(page.getByRole("alert")).toContainText("chờ");
+});
+
 test("A02 giới hạn 429 cho phép thử lại, chặn gửi trùng và hủy yêu cầu khi đổi tab", async ({ page }) => {
   let sends = 0;
   await page.route("**/api/auth-otp-send", route => {
