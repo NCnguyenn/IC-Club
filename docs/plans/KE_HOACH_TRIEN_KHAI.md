@@ -27,7 +27,7 @@
 | [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Đã triển khai | Duyệt có điều kiện (2026-12-20) · [Kiểm tra bù tại Phase 14](#bo-sung-12) |
 | [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Đã triển khai trên Preview | Duyệt có điều kiện (2026-12-21) · [Kiểm tra bù tại Phase 14](#bo-sung-13) |
 | [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 và riêng G06 được duyệt làm sớm | Hoàn thành | Đã duyệt (2026-12-22) · [Kiểm tra tích hợp bằng phiên thật tại Phase 14](#kiem-thu-chung-14) |
-| [Phase 14](#phase-14) | Kiểm thử nghiệp vụ, bảo mật, sao lưu và phục hồi trên Preview | Toàn bộ P0, gồm G06 đã làm sớm | Đang triển khai | Chưa duyệt |
+| [Phase 14](#phase-14) | Kiểm thử nghiệp vụ, bảo mật, sao lưu và phục hồi trên Preview | Toàn bộ P0, gồm G06 đã làm sớm | Đã kiểm tra bổ sung, còn ca trước phát hành | Chờ duyệt có điều kiện |
 | [Phase 14B](#phase-14b) | Tối ưu yêu cầu phi chức năng | Hiệu năng, trải nghiệm và hạn mức | Chưa bắt đầu | Chưa duyệt |
 | [Phase 14C](#phase-14c) | Khách hàng dùng thử và nghiệm thu thay đổi | Phản hồi, quy trình nghiệp vụ và hồi quy P0 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 15](#phase-15) | Phát hành P0 và xác nhận chạy ổn định | Hồi quy P0 và vận hành | Chưa bắt đầu | Chưa duyệt |
@@ -1964,6 +1964,9 @@ Theo quyết định ngày 2026-12-19, kiểm tra trên Preview, ghi phiên bả
 | 2026-12-22 | Hồi quy tuần tự | Chạy lại nhóm ảnh rồi toàn bộ Vitest | PASS | `closing-vitest-image.log`, `closing-vitest-alone.log` | 4/4 và 392/392 ca, 26 tệp. Không đổi giới hạn thời gian hoặc bỏ ca. |
 | 2026-12-22 | Preview · Guest sau sửa | PR #1 tại `ebd11a4` | PASS | `closing-preview-ebd11a4.log` | 1/1. Guest bị chặn khi truy cập trang và API quản trị. Ca này không xác nhận phiên bản biểu mẫu. |
 | 2026-12-22 | Preview · phiên bản biểu mẫu | Chrome chặn toàn bộ POST bằng phản hồi thử | FAIL | `closing-preview-form-ebd11a4.log`, `closing-preview-form2-ebd11a4.log` | Chờ thông báo giới hạn quá hạn. Lần hai đếm được 4 lượt gửi. URL riêng của bản triển khai và URL PR cùng trả index-CNGHfwod.js, thiếu phần chặn gửi dồn. GitHub có bản sửa, mã cục bộ là index-Bxfbe8qk.js. Trạng thái triển khai thành công chưa đủ bằng chứng. |
+| 2026-12-22 | Preview · đối chiếu sau triển khai lại | PR #1 tại `1499df2`, mã ứng dụng `ebd11a4` | PASS | `closing-bundle-1499df2.log`, `closing-preview-1499df2.log` | Tệp index-Bxfbe8qk.js ở cả URL bản triển khai và URL PR trùng nội dung bản dựng cục bộ. Guest 1/1. Không xác định được nguyên nhân bản trước phục vụ tệp cũ. |
+| 2026-12-22 | Preview · biểu mẫu sau triển khai lại | Chrome tải trang thật, chặn POST tại trình duyệt | PASS | `closing-preview-form-1499df2.log` | 4 lần bấm gửi mã chỉ phát 3 yêu cầu, 11 lần xác minh chỉ phát 10 yêu cầu. Không gửi dữ liệu đăng nhập lên máy chủ. Đây là kiểm tra biểu mẫu, không thay thế kết quả giới hạn Netlify. |
+| 2026-12-22 | Quét mẫu bí mật tại `1499df2` | Đối chiếu Git, dist và log kiểm tra cục bộ | PASS | `scan.cjs`, `git14.cjs` | Không khớp mẫu trong 272 tệp theo dõi, 55 tệp dist, 107 tệp log và 861 đối tượng lịch sử đã quét. Không kết luận thay cho nhật ký nhà cung cấp. |
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
