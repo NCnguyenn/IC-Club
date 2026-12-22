@@ -26,7 +26,7 @@
 | [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Đã kiểm thử | Chủ dự án yêu cầu chuyển sang Phase 12 (2026-12-20) |
 | [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Đã triển khai | Duyệt có điều kiện (2026-12-20) · [Kiểm tra bù tại Phase 14](#bo-sung-12) |
 | [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Đã triển khai trên Preview | Duyệt có điều kiện (2026-12-21) · [Kiểm tra bù tại Phase 14](#bo-sung-13) |
-| [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 và riêng G06 được duyệt làm sớm | Đã triển khai Trang chủ nội bộ, Về CLB, Thành tích, Sản phẩm, Cửa hàng, Quản lý đơn hàng và Tổng quan | Đã duyệt Trang chủ, Thành tích, Sản phẩm và các mockup Về CLB, Cửa hàng, Quản lý đơn hàng, Tổng quan A. Chờ duyệt kết quả Cửa hàng, Quản lý đơn hàng và Tổng quan |
+| [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 và riêng G06 được duyệt làm sớm | Đã triển khai Trang chủ nội bộ, Về CLB, Thành tích, Sản phẩm, Cửa hàng, Quản lý đơn hàng, Tổng quan và Quản lý sản phẩm | Đã duyệt Trang chủ, Thành tích, Sản phẩm và các mockup Về CLB, Cửa hàng, Quản lý đơn hàng, Tổng quan A, Quản lý sản phẩm. Chờ duyệt kết quả Cửa hàng, Quản lý đơn hàng, Tổng quan và Quản lý sản phẩm |
 | [Phase 14](#phase-14) | Sao lưu, phục hồi và duyệt bản P0 trên Preview | A01–A03, A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 15](#phase-15) | Phát hành P0 và xác nhận chạy ổn định | Hồi quy P0 và vận hành | Chưa bắt đầu | Chưa duyệt |
 
@@ -1633,6 +1633,15 @@ Khách hàng chốt phương án A và chủ dự án yêu cầu triển khai. T
 - [x] API chỉ đọc theo phiên, tài khoản và quyền hiện tại. Phó Admin không nhận số khách hay liên kết danh sách khách. Dùng lịch 60 giây, dừng khi ẩn tab hoặc mất mạng và có nút Làm mới.
 - [ ] Duyệt kết quả giao diện và đối chiếu dữ liệu qua hai phiên quản trị thật tại Phase 14. Giữ bộ ảnh duyệt `BTEC-13B-Tong-quan-Admin-V3-AB` và bằng chứng `BTEC-13B-Tong-quan-Admin-V3-Verification` ngoài Git và dist.
 
+#### Quản lý sản phẩm · 2026-12-22
+
+Chủ dự án duyệt bộ mẫu G02 máy tính và điện thoại trong `BTEC-13B-Admin-03-San-pham`. Mã `9a33eca` trên `develop` cập nhật `/admin/san-pham` cho Admin chính và Phó Admin. Ảnh trước và sau, phép đo và nhật ký ở `BTEC-13B-Admin-03-San-pham-Verification` ngoài Git và `dist/`.
+
+- [x] Dùng khung quản trị chung với G01 và G06, giữ menu theo vai trò, chuông tùy chọn và nút Làm mới. Danh sách 5 sản phẩm mỗi trang, có tìm kiếm, lọc danh mục, trạng thái và lối vào đã lọc từ Tổng quan. Điện thoại có menu thao tác từ cạnh dưới và khôi phục tiêu điểm sau khi đóng.
+- [x] Ảnh, trạng thái hiển thị, đếm ký tự, giá tùy chọn và xác nhận ẩn. Hàng mới mặc định ẩn. Khi làm mới biểu mẫu, chỉ đọc danh mục hoặc đối chiếu phiên bản đang sửa. Nếu có xung đột, giữ bản nháp để người dùng kiểm tra và chủ động lưu lại. Giữ nguyên API, lịch kiểm tra 60 giây và điều kiện kiểm tra quyền.
+- [x] Chỉ dùng dữ liệu mẫu để kiểm tra giao diện. Không ghi sản phẩm thật. Gợi ý tên sản phẩm dùng câu chung để giữ dữ liệu danh mục ngoài gói tĩnh. Khi nhiều trường cùng lỗi, hiển thị tất cả lỗi tại từng trường.
+- [ ] Chờ duyệt kết quả G02. Các ca phiên thật với hai quản trị viên gom cùng lượt Phase 14. Phase 13B vẫn mở.
+
 #### 4) Tiêu chí nghiệm thu
 
 Chạy typecheck, lint, build, Vitest và Playwright hồi quy. Kiểm tra Preview ở 320, 390, 768 và 1366 px cho Guest, Customer, Phó Admin và Admin chính. Đính kèm bằng chứng trước và sau, kiểm tra không tràn ngang, mất nút, mất tiêu điểm, lộ dữ liệu riêng hoặc sai nghiệp vụ, gồm ba điều kiện Mục 6.2. Chạy lại các luồng bị tác động trước khi chuyển sang nghiệm thu tổng thể.
@@ -1722,6 +1731,16 @@ Chạy typecheck, lint, build, Vitest và Playwright hồi quy. Kiểm tra Previ
 | 2026-12-22 | Tổng quan · Preview lần hai | Kiểm tra lại hai URL sau khi đẩy `978d4c0` | PASS | `second-preview.log`, [lượt triển khai](https://app.netlify.com/projects/btec-ic-club/deploys/6b29f5831676226cde69aa49) | HTML trả 200. JS và CSS trùng bản build cục bộ. Guest gọi GET `/api/admin-overview` thật nhận 401, chỉ có lỗi và `Cache-Control: no-store`. |
 | 2026-12-22 | Tổng quan · Chrome trên Preview | 4 vai trò × 5 độ rộng, chụp ảnh theo mẫu A | PASS | `roles-preview.log`, `preview.log`, `preview-top.log`, `BTEC-Tong-quan.zip` | 20/20 lượt. Guest thật về đăng nhập và giữ đích. Dùng API mô phỏng cho Customer, Phó Admin và Admin chính để kiểm tra chặn truy cập, menu và liên kết lọc chờ phản hồi. Ảnh dùng dữ liệu mẫu. Không tràn ngang, không lỗi trang. Kết quả so ảnh 92,18–96,93%. |
 | 2026-12-22 | Tổng quan · nghiệm thu phiên thật | Đối chiếu số liệu với danh sách, hai người xử lý và thu hồi quyền khi đang mở trang | Chưa chạy | Gom tại Phase 14 | Chưa sử dụng phiên thật của hai quản trị viên trong đợt này. Không ghi đơn hoặc phiếu thật khi kiểm tra giao diện. |
+| 2026-12-22 | G02 · kiểm thử trước khi sửa | Playwright lọc G02 | FAIL | `red.log` | 3 ca bắt được thiếu mục đang chọn trong menu, thao tác ba chấm và bộ đếm mô tả. |
+| 2026-12-22 | G02 · đối chiếu bản mới | Playwright danh sách và biểu mẫu | FAIL | `green1.log` | 13/14. Mô tả mới xuất hiện cả trong khung đối chiếu và ô nhập. Đã kiểm tra riêng hai vị trí. |
+| 2026-12-22 | G02 · ảnh và màu nút | Chrome trên bản build và kiểm tra màu nền | FAIL | `layout-1.log`, `contrast-red.log` | Kiểu chung làm mất nền cam của nút Thêm và nền đậm của nút Ẩn. Sửa ưu tiên CSS, lề điện thoại và cách đặt ảnh. |
+| 2026-12-22 | G02 · kiểm tra phiên bản ảnh | Playwright đổi giá và gia hạn URL | FAIL | `price-red.log` | Chữ ký mới của cùng ảnh khiến giao diện mở đối chiếu toàn bộ. Khi so sánh dùng đường dẫn ảnh có phiên bản, vẫn hiển thị URL mới. |
+| 2026-12-22 | G02 · rà soát gói tĩnh | Vitest lần đầu | FAIL | `vitest-1.log` | 360/361. Tên sản phẩm mẫu nằm trong gợi ý. Đổi lời nhắc sang “Nhập tên sản phẩm”, giữ nguyên kiểm thử gói phát hành. |
+| 2026-12-22 | G02 · hiệu chỉnh màn hình nhỏ | So ảnh 320 và 390 px | FAIL | `layout-2.log`, `layout-3.log` | Độ khớp dưới 90% trên một số màn hình, gồm thông báo lưu và báo lỗi. Đã tinh chỉnh khoảng cách, giữ thông báo lỗi của từng ô. |
+| 2026-12-22 | G02 · hồi quy sau sửa | `npm run typecheck`, `npm run lint`, `npm run build`, `npm run vitest`, `npm run test:e2e -- --workers=4` | PASS | `final-typecheck.log`, `final-lint.log`, `build.log`, `final-vitest.log`, `final-e2e.log` | 361/361 Vitest và 194/194 Playwright, gồm 16 ca trong admin-products. JS chính tăng từ 444.358 lên 449.857 byte, CSS từ 214.078 lên 220.501 byte chưa nén. |
+| 2026-12-22 | G02 · giao diện cục bộ | Chrome với API giả lập tại 320, 390, 768, 1.366, 1.440 px | PASS | `before.log`, `local.log`, `shot.cjs`, 15 ảnh trước và 32 ảnh sau | 3 màn hình chính × 5 độ rộng, 17 ảnh trạng thái bổ sung. 91,36–98,78% điểm ảnh lệch không quá 10/255 mỗi kênh RGB, tính cả chiều cao chênh lệch. Đây là phép so bố cục, không phải tỷ lệ đạt chức năng. |
+| 2026-12-22 | G02 · tương tác, giới hạn và đóng gói | Kiểm tra hover, menu, công tắc, giảm chuyển động, tên dài, thiếu ảnh, giá lớn, diff đã chọn và dist | PASS | `motion.log`, `scan.log`, `git diff --cached --check` | 14 độ rộng từ 320 đến 1.920 px không tràn. Giảm chuyển động tắt chuyển cảnh. Không phát hiện mẫu bí mật trong phần thêm và 55 tệp dist. |
+| 2026-12-22 | G02 · Preview lần đầu | So tệp trên URL PR #1 và URL riêng sau `9a33eca` | FAIL | `preview-version.log`, `preview-probe.log`, [lượt triển khai](https://app.netlify.com/projects/btec-ic-club/deploys/6b29fd833de8c328e2635697) | Trạng thái triển khai thành công nhưng hai URL vẫn trả JS `index-VmLRJmOZ.js` và CSS `index-BvbQrnja.css` của bản trước. GitHub có đủ 8 tệp đã sửa. Guest gọi API thật nhận 401. |
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
