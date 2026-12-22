@@ -27,8 +27,8 @@
 | [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Đã triển khai | Duyệt có điều kiện (2026-12-20) · [Kiểm tra bù tại Phase 14](#bo-sung-12) |
 | [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Đã triển khai trên Preview | Duyệt có điều kiện (2026-12-21) · [Kiểm tra bù tại Phase 14](#bo-sung-13) |
 | [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 và riêng G06 được duyệt làm sớm | Hoàn thành | Đã duyệt (2026-12-22) · [Kiểm tra tích hợp bằng phiên thật tại Phase 14](#kiem-thu-chung-14) |
-| [Phase 14](#phase-14) | Kiểm thử nghiệp vụ, bảo mật, sao lưu và phục hồi trên Preview | Toàn bộ P0, gồm G06 đã làm sớm | Đã kiểm tra bổ sung, còn ca trước phát hành | Chờ duyệt có điều kiện |
-| [Phase 14B](#phase-14b) | Tối ưu yêu cầu phi chức năng | Hiệu năng, trải nghiệm và hạn mức | Chưa bắt đầu | Chưa duyệt |
+| [Phase 14](#phase-14) | Kiểm thử nghiệp vụ, bảo mật, sao lưu và phục hồi trên Preview | Toàn bộ P0, gồm G06 đã làm sớm | [Hoàn thành có điều kiện, còn việc trước phát hành](#chot-14) | Duyệt có điều kiện (2026-12-22) |
+| [Phase 14B](#phase-14b) | Tối ưu yêu cầu phi chức năng | Hiệu năng, trải nghiệm và hạn mức | Đang triển khai | Chưa duyệt |
 | [Phase 14C](#phase-14c) | Khách hàng dùng thử và nghiệm thu thay đổi | Phản hồi, quy trình nghiệp vụ và hồi quy P0 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 15](#phase-15) | Phát hành P0 và xác nhận chạy ổn định | Hồi quy P0 và vận hành | Chưa bắt đầu | Chưa duyệt |
 
@@ -1997,22 +1997,58 @@ Chủ dự án chốt xử lý bốn mục ưu tiên trước, gom các ca đăn
 - **Nhật ký.** Trước phát hành, dùng quyền vận hành có sẵn để xem [Function logs](https://docs.netlify.com/build/functions/logs/) của đúng Deploy Preview PR #1 và Neon Auth Preview trong khung giờ kiểm thử A/B. Kiểm tra người có quyền xem, thời hạn lưu và mẫu dữ liệu nhạy cảm trong URL, lỗi và nội dung. Chỉ ghi số liệu đã che. Không dán nhật ký thô vào tài liệu.
 - **Phiên Admin và thông báo.** Lặp lại trên bản cuối với A/B đăng nhập thật. Cho A nhận thông báo, B từ chối. Khi C đặt đơn thử, ghi mốc nhận đơn và đồng bộ tự động ở hai tab đang hiển thị trước khi làm mới. Đối chiếu số đơn, số lần báo, nội dung trên màn hình khóa và quyền đọc sau khi đổi phiên. Để thao tác làm mất phiên ở cuối. Chạy lại ca thời gian thực cục bộ bằng biến tiến trình `P0_REAL_POLL=1` với `npm run test:e2e -- tests/e2e/p0.spec.ts -g "Một đơn mới"`.
 
+<a id="chot-14"></a>
+
+#### Chốt Phase 14 ngày 22/12/2026
+
+Chủ dự án cho phép chuyển sang 14B có điều kiện. Quyết định này chỉ mở bước tối ưu. Giữ nguyên toàn bộ kết quả theo từng phiên bản ở trên, bao gồm các dòng FAIL. Chưa cho phép phát hành, gộp PR #1 hoặc thay đổi Production.
+
+**Đã hoàn thành và có bằng chứng**
+
+| Phần | Phạm vi đã kiểm tra |
+|---|---|
+| Liên thông trên Preview | Đợt A/B/C/D tại `dcfc71f` đã đối chiếu giá, tạo và xử lý cùng đơn, hai loại phiếu, chặn khách khác đọc phiếu, trả lời, mở lại, xóa phiếu, cấp lại quyền B sau khi thu hồi. Đã kiểm tra dừng và đồng bộ bù khi ẩn tab hoặc mất mạng. |
+| Xác thực và bảo mật | Đã sửa kiểm tra hạn phiên trong lúc đọc, ghi và đổi quyền. Sáu API quản trị đã được kiểm tra cục bộ cho cả A và B, kể cả phiên bị vô hiệu, lỗi dịch vụ và ETag. Guest và C đã thử bị chặn trên Preview. Đã kiểm tra HTTPS, quét gói tĩnh và lịch sử Git, lấy mẫu log PostgreSQL và Storage. |
+| Hạn mức và thông báo | Preview trả 429 cho hai nhóm yêu cầu nhưng có độ trễ. Biểu mẫu tự chặn lượt 4 và 11 trong cùng màn hình. Chrome cục bộ dùng thời gian thật nhận một đơn sau khoảng 59 giây, không báo trùng khi phản hồi đặt đơn bị mất. |
+| Sao lưu | Đã tạo bản sao Preview mã hóa, chạy quy trình tự kiểm tra bản vừa tạo và phục hồi biệt lập 6/6 với 15 bảng public, 74 WebP, 4 PDF, 8 phiếu. |
+| Hồi quy | TypeScript, lint, build, 392/392 Vitest và 203/203 Playwright. Tại `eecf519` đã đối chiếu lại gói JS của PR #1 với bản dựng cục bộ, Guest 1/1 và biểu mẫu 3/10 với POST mô phỏng. |
+
+**Chưa hoàn thành, bắt buộc đối chiếu trước Phase 15**
+
+- [ ] **Một lượt A/B/C/D cuối 14C.** Khôi phục mật khẩu website B theo thỏa thuận. Kiểm tra lại mật khẩu cũ và phiên cũ bị từ chối, cấp quyền, thu hồi, API quản trị, ETag, hai loại phiếu, giá và PDF trên bản cuối. Đo thời gian tự báo đơn thật, nội dung trên màn hình khóa. Thử C đăng xuất rồi D đăng nhập cùng hồ sơ Chrome, kiểm tra tab cũ, Quay lại, giỏ, địa chỉ, bản nháp, PDF và liên kết phiếu. Đặt ca thu hồi quyền ở cuối lượt.
+- [ ] **Định danh.** Kiểm tra mốc 7 ngày thật, OTP sai, gửi lại, hết hạn và dùng lại, callback OAuth hết hạn và phát lại, đổi tài khoản Google, SMTP và kênh khôi phục. Neon chưa chuyển `prompt=select_account`.
+- [ ] **Giới hạn và nhật ký.** Đối chiếu chống spam phía Neon, độ trễ 429 của Netlify, quyền đọc, thời hạn lưu và mẫu log Netlify Functions, Neon Auth. Chưa xác nhận giới hạn tức thì trên nhiều máy chủ. Không coi bộ đếm trong biểu mẫu là hàng rào bảo mật.
+- [ ] **Khôi phục ngoài máy.** Chủ dự án chọn nơi lưu, người giữ khóa và người vận hành. Cần đặt lịch, thử mất máy, phục hồi độc lập, kiểm tra quyền quản lý Neon Auth và để Admin chính đối soát. Bản DPAPI hiện phụ thuộc tài khoản Windows, bản public không sao lưu danh tính Neon Auth.
+- [ ] **Phê duyệt phát hành riêng.** Chạy lại hồi quy chức năng, bảo mật, phục hồi và checklist Go-Live trên đúng commit cuối. Xác nhận phương án quay lui và chờ chủ dự án duyệt.
+
 <a id="phase-14b"></a>
 
 ### Phase 14B — Tối ưu yêu cầu phi chức năng
 
 **Mục tiêu.** Đo và cải thiện trải nghiệm P0 trên Preview trong hạn mức miễn phí. Giữ nguyên quyền truy cập, nghiệp vụ và phạm vi dữ liệu riêng. Có thể cho khách hàng dùng thử song song khi được phép.
 
-- [ ] Chốt điều kiện đo, thiết bị, tốc độ mạng, số lần lặp và mục tiêu với chủ dự án trước khi sửa. Đo cùng kịch bản trước và sau, tách lần tải đầu, lần tải lại, lưu đệm, Neon vừa thức dậy và máy chủ đã sẵn sàng. Ghi riêng thời gian chờ Google, nhận OTP và thao tác nhập mã.
+- [x] Chủ dự án đã chốt điều kiện đo, số lần lặp và mục tiêu trước khi sửa ngày 22/12/2026.
+- [ ] Tách lần tải đầu, tải lại, lưu đệm, Neon vừa thức dậy và máy chủ đã sẵn sàng. Ghi riêng thời gian chờ Google, nhận OTP và thao tác nhập mã.
 - [ ] Đo từ khi xác thực xong đến màn hình đúng vai trò sử dụng được, chuyển trang, tải ảnh, API đọc và tương tác trên điện thoại lẫn máy tính. Ghi số mẫu và p95 khi đủ dữ liệu. Phân biệt số đo phòng thử và dữ liệu người dùng thực tế.
 - [ ] Rà soát gói JS, phông chữ, ảnh, truy vấn, số yêu cầu, công việc trùng lặp, lỗi mạng, phản hồi chậm và trạng thái chờ. Đối chiếu Netlify credits, Neon CU-giờ, lưu trữ và lưu lượng. Chỉ thử tải có kiểm soát trong ngân sách đã duyệt.
 - [ ] Tối ưu theo kết quả đo. Chạy lại kiểm thử chức năng và bảo mật bị tác động, kiểm tra quyền trước khi dùng cache và kiểm tra giảm chuyển động.
 
-**Mốc đề xuất để chốt sau đo gốc.** LCP ≤ 2,5 giây, INP ≤ 200 ms, CLS ≤ 0,1, chuyển trang có dữ liệu sẵn ≤ 500 ms, API đọc khi đã sẵn sàng p95 ≤ 800 ms, sau xác thực ≤ 2 giây. Lighthouse Performance máy tính ≥ 90, điện thoại ≥ 85 và Accessibility ≥ 90. Không thay INP bằng điểm Lighthouse. Ghi rõ chỉ số chưa đủ dữ liệu.
+**Mục tiêu đã chốt.** LCP ≤ 2,5 giây, INP ≤ 200 ms, CLS ≤ 0,1, chuyển trang có dữ liệu sẵn ≤ 500 ms, API đọc khi đã sẵn sàng p95 ≤ 800 ms, sau xác thực ≤ 2 giây. Lighthouse Performance máy tính ≥ 90, điện thoại ≥ 85 và Accessibility ≥ 90. Không thay INP bằng điểm Lighthouse. Ghi rõ chỉ số chưa đủ dữ liệu.
+
+**Cách đo trước và sau**
+
+- Bản gốc `eecf519`. Chrome 1366 × 768 px dùng mạng máy thử và 390 × 844 px giả lập 4G, tải xuống 4 Mbps, tải lên 1,5 Mbps, trễ 80 ms, CPU chậm 4 lần. Tách bản dựng cục bộ nén gzip với API giả lập 100 ms và Deploy Preview PR #1. Mỗi URL Guest có 3 phiên trình duyệt độc lập cho mỗi cấu hình, mỗi phiên tải đầu rồi tải lại. Báo trung vị từng nhóm và CLS lớn nhất. Chạy Lighthouse riêng trên trang công khai 3 lượt cho mỗi cấu hình.
+- Trên Preview, dùng phiên Customer C đã có, chỉ đọc. Đo riêng từ lúc API phiên phản hồi, thời gian chờ nội dung CLB và thời gian từ kích hoạt liên kết Trang chủ → Về CLB đến khung hình sau khi có tiêu đề mới. Đo API tuần tự sau một cặp làm nóng, 20 lần mỗi API, p95 lấy giá trị thứ 19 khi sắp tăng dần. Không suy ra Neon vừa thức dậy từ một lần đọc chậm.
+- Bằng chứng cục bộ trong thư mục `BTEC-Phase14B` cạnh `BTEC-Phase14-Verification`, ngoài Git. Không lưu nội dung phản hồi riêng hoặc thông tin đăng nhập trong bảng đo.
 
 | Ngày | Kịch bản, thiết bị và commit | Số mẫu | Trước | Sau | Mục tiêu đã chốt | Kết quả và bằng chứng |
 |---|---|---|---|---|---|---|
-| | | | | | | |
+| 2026-12-22 | TDD trước sửa | 3 Vitest, 2 Playwright | Gói JS 135.137 B gzip, thiếu WebP và đường đọc HTTP. Trang chủ chờ dữ liệu, chuyển trang mất tiêu điểm | Chưa sửa | Phát hiện đúng điểm cần tối ưu | FAIL · `red.log`, `home-red.log`, `nav-red.log`. |
+| 2026-12-22 | TypeScript lần đầu | 1 | Kiểu trả về hai trình điều khiển khác nhau | Lỗi biên dịch | Typecheck | FAIL · `types1.log`. Đã dùng kiểu cơ sở dữ liệu chung của dự án. |
+| 2026-12-22 | Thử đọc trực tiếp Preview | 2 lần lỗi | CLB đọc được | Danh mục cần giao dịch tương tác | Bảo toàn giao dịch | FAIL · `http-smoke.log`, `http-smoke2.log`. Giữ Pool cho danh mục và lệnh ghi. |
+| 2026-12-22 | Đọc lại sau khi đối chiếu đúng nhánh | 1 lần kiểm tra, 4 cặp đo riêng | Truy vấn đơn qua Pool 1040/134/135/128 ms | HTTP 154/36/37/36 ms | Đọc đúng dữ liệu | PASS · `compare.log`, `http-smoke3.log`. CLB và danh mục đều có dữ liệu. Đây là thời gian truy vấn từ máy thử, chưa phải p95 API. |
+| 2026-12-22 | Hồi quy `7b69dce` | 27 tệp Vitest và 205 ca E2E | 5 ca mới từng đỏ | 394/394 Vitest, 205/205 Playwright, phục hồi riêng 6/6 | Giữ nghiệp vụ và quyền | PASS · `nav-typecheck.log`, `nav-lint.log`, `nav-build.log`, `nav-vitest.log`, `nav-test.log`, `verify.log`. Bản sao phục hồi cục bộ có 15 bảng, 74 ảnh, 4 PDF, 8 phiếu. |
+| 2026-12-22 | Preview `7b69dce` | 2 URL | Netlify báo thành công, Guest 1/1 | Cả hai còn trả index-Bxfbe8qk.js của bản cũ | Trùng gói index-5ksjIV5n.js | FAIL · `preview-deploy.log`, `closing-bundle-7b69dce.log`. Chưa dùng bản này để kết luận hiệu năng sau tối ưu. |
 
 **Điều kiện qua Phase.** Báo cáo trước và sau, đạt các tiêu chí đã thống nhất và không làm sai chức năng hoặc lộ dữ liệu. Dừng chờ duyệt trước Phase 14C.
 
