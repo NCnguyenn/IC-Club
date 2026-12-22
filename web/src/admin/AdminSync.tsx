@@ -1,4 +1,5 @@
 import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { adminProductsPath } from "../auth/client";
 
 type Sync = {
   seenRef: {current: number};
@@ -42,6 +43,7 @@ export function AdminSync({account, children, suspended, retry}: {
     {suspended && <div className="shop-message" role="status">
       {suspended === "checking" ? "Đang kiểm tra phiên…" : <>
         <p>{suspended === "offline" ? "Mất kết nối mạng." : "Chưa kiểm tra được phiên."}</p>
+        {location.pathname === adminProductsPath && <p>Bản nháp vẫn được giữ trên tab này.</p>}
         {updated && <p>Cập nhật lần cuối lúc {updated}</p>}
         <button onClick={retry}>Thử lại</button>
       </>}

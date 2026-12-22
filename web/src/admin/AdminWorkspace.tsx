@@ -54,7 +54,7 @@ export function AdminWorkspace({ account, onLogout, collapsed, toggle, controls,
       </a>
       <p>Quản lý</p>
       {links.map(([href, label, path]) => href === customersPath && account.role !== "ADMIN" ? null :
-        <a key={href} href={href} aria-current={!dashboard && href === adminOrdersPath ? "page" : undefined}>
+        <a key={href} href={href} aria-current={href === location.pathname ? "page" : undefined}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path}/></svg>{label}
         </a>)}
     </nav>

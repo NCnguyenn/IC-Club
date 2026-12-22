@@ -10,7 +10,7 @@ const product = {
 async function mockApi(page: Page, role: "SUB_ADMIN" | "ADMIN" | "CUSTOMER" | null) {
   const state = {
     role, reads: [] as URLSearchParams[], writes: [] as FormData[], status: 200,
-    item: { ...product }, total: 6,
+    item: { ...product }, total: 6, photoQuery: "?large",
   };
   await page.route("**/api/**", async route => {
     const request = route.request();
@@ -31,7 +31,7 @@ async function mockApi(page: Page, role: "SUB_ADMIN" | "ADMIN" | "CUSTOMER" | nu
       return route.fulfill({ status: state.status, json: state.status === 200 ? { id: product.id } : { error: "Lỗi" } });
     }
     state.reads.push(searchParams);
-    if (searchParams.has("id")) return route.fulfill({ json: { ...state.item, image: product.image + "?large" } });
+    if (searchParams.has("id")) return route.fulfill({ json: { ...state.item, image: product.image + state.photoQuery } });
     return route.fulfill({ json: {
       categories: [{ id: "boards", name: "Bo mạch" }], products: state.total ? [state.item] : [],
       page: Number(searchParams.get("page")), total: state.total, pageSize: 5,
@@ -47,6 +47,101 @@ async function checkWidths(page: Page) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
 }
+
+test("G02 · khung quản trị, hàng cần báo giá và bỏ lọc từ Tổng quan", async ({ page }) => {
+  const state = await mockApi(page, "ADMIN");
+  Object.assign(state.item, { price: null });
+  await page.goto(path + "?status=quote&q=ESP");
+  await expect(page.getByRole("link", { name: "Sản phẩm", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: "Khách hàng" })).toBeVisible();
+  await expect(page.getByRole("table")).toContainText("Cần báo giá");
+  await expect(page.getByRole("button", { name: "Thêm sản phẩm" })).toHaveCSS("background-color", "rgb(255, 135, 38)");
+  await expect(page.getByLabel("Trạng thái")).toHaveValue("quote");
+  await expect(page.getByRole("searchbox")).toHaveValue("ESP");
+  await page.getByRole("button", { name: "Thu gọn menu" }).click();
+  state.total = 0;
+  await page.getByRole("searchbox").fill("Không có");
+  const reset = page.getByRole("button", { name: "Bỏ lọc" });
+  await expect(reset).toBeVisible();
+  state.total = 1;
+  await reset.click();
+  await expect(page.getByRole("table")).toBeVisible();
+  expect(Object.fromEntries(state.reads.at(-1)!)).toMatchObject({ q: "", status: "all", page: "1" });
+  await expect(page.getByRole("searchbox")).toBeFocused();
+});
+
+test("G02 · menu điện thoại cho Phó Admin, hủy ẩn và trở lại đúng sản phẩm", async ({ page }) => {
+  const state = await mockApi(page, "SUB_ADMIN");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(path);
+  await page.getByRole("button", { name: "Mở menu" }).click();
+  await expect(page.getByRole("link", { name: "Khách hàng" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  const more = page.getByRole("button", { name: "Thao tác với " + product.name });
+  await more.press("Enter");
+  await page.getByRole("dialog").getByRole("button", { name: "Ẩn sản phẩm" }).click();
+  await expect(page.getByRole("dialog", { name: "Ẩn sản phẩm?" })).toContainText("Bo mạch");
+  await expect(page.getByRole("button", { name: "Ẩn sản phẩm" })).toHaveCSS("background-color", "rgb(28, 24, 20)");
+  await page.keyboard.press("Escape");
+  await expect(more).toBeFocused();
+  expect(state.writes).toHaveLength(0);
+  await more.click();
+  await page.getByRole("button", { name: "Sửa sản phẩm" }).click();
+  await expect(page.getByLabel("Tên sản phẩm")).toHaveValue(product.name);
+  await page.getByRole("button", { name: "Danh sách sản phẩm" }).click();
+  await expect(more).toBeFocused();
+});
+
+test("G02 · làm mới khi thêm giữ ảnh, tên và trạng thái ẩn", async ({ page }) => {
+  const state = await mockApi(page, "SUB_ADMIN");
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto(path);
+  await page.getByRole("button", { name: "Thêm sản phẩm" }).click();
+  const name = page.getByLabel("Tên sản phẩm");
+  await name.fill("Mạch thử");
+  await page.locator("input[type=file]").setInputFiles("web/public/assets/btec-ic-logo.png");
+  await page.getByRole("button", { name: "Làm mới" }).click();
+  await expect(page.getByText("Đã cập nhật danh mục.")).toBeVisible();
+  await expect(name).toHaveValue("Mạch thử");
+  await expect(page.getByAltText("Ảnh vừa chọn")).toBeVisible();
+  await expect(page.getByRole("switch")).not.toBeChecked();
+  expect(state.writes).toHaveLength(0);
+});
+
+test("G02 · đếm mô tả, làm mới khi sửa giữ nháp và đối chiếu bản mới", async ({ page }) => {
+  const state = await mockApi(page, "ADMIN");
+  await page.goto(path);
+  await page.getByRole("button", { name: /^Sửa/ }).click();
+  const summary = page.getByLabel("Mô tả ngắn");
+  await summary.fill("Mạch thử");
+  await expect(page.getByText("8 / 500", { exact: true })).toBeVisible();
+  await page.getByLabel("Giá bán").clear();
+  await expect(page.getByText("Khách có thể gửi yêu cầu báo giá.")).toBeVisible();
+  state.item = { ...product, version: 3, details: "Mạch USB" };
+  await page.getByRole("button", { name: "Làm mới" }).click();
+  await page.getByRole("button", { name: "Xem bản mới" }).click();
+  await expect(summary).toHaveValue("Mạch thử");
+  await expect(page.getByLabel("Giá bán")).toHaveValue("");
+  await expect(page.getByText("8 / 5.000", { exact: true })).toBeVisible();
+  expect(state.writes).toHaveLength(0);
+});
+
+test("G02 · đổi giá kèm gia hạn URL ảnh chỉ hiện đối chiếu giá, không ghi đè nháp", async ({ page }) => {
+  const state = await mockApi(page, "SUB_ADMIN");
+  await page.goto(path);
+  await page.getByRole("button", { name: /^Sửa/ }).click();
+  const price = page.getByLabel("Giá bán");
+  await price.fill("120000");
+  state.photoQuery = "?updated";
+  state.item = { ...product, version: 3, price: 140000, priceVersion: 2 };
+  state.status = 409;
+  await page.getByRole("button", { name: "Lưu thay đổi" }).click();
+  await page.getByRole("button", { name: "Xem bản mới" }).click();
+  await expect(page.getByText("Bản mới nhất có giá 140.000 ₫.")).toBeVisible();
+  await expect(price).toHaveValue("120.000");
+  await expect(page.locator("main img")).toHaveAttribute("src", /updated/);
+  expect(state.writes).toHaveLength(1);
+});
 
 test("Giữ đích sau đăng nhập và chặn khách kể cả qua đường dẫn trực tiếp", async ({ page }) => {
   const state = await mockApi(page, null);
@@ -170,7 +265,8 @@ test("Đối chiếu xung đột giữ bản nháp, chỉ gửi lại sau khi xe
   await expect(dialog).toContainText("135.000 ₫");
   await expect(dialog).toContainText("140.000 ₫");
   await dialog.getByRole("button", { name: "Xem bản mới" }).click();
-  await expect(page.getByText("Nội dung mới")).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Bản mới" })).toContainText("Nội dung mới");
+  await expect(page.getByLabel("Mô tả chi tiết")).toHaveValue("Nội dung mới");
   await expect(price).toHaveValue("135.000");
   expect(state.writes).toHaveLength(1);
   expect(state.writes[0].has("image")).toBe(false);

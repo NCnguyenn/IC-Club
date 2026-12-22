@@ -76,6 +76,7 @@ export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
 
   if (page === "dashboard") return <Dashboard account={user} onDenied={onDenied} onLogout={onLogout} />;
   if (page === "adminOrders") return <Orders account={user} onDenied={onDenied} onLogout={onLogout} />;
+  if (page === "adminProducts") return <Products account={user} onDenied={onDenied} onLogout={onLogout} />;
 
   const content = () => {
     if (page === "custom") return <CustomRequest user={user} onDenied={onDenied} />;
@@ -83,7 +84,6 @@ export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
     if (page === "tickets") return <MyRequests user={user} onDenied={onDenied} />;
     if (page === "adminRequests") return <Requests user={user} onDenied={onDenied} />;
     if (page === "shop") return <Shop user={user} pickupAddress={data?.pickupAddress} onDenied={onDenied} />;
-    if (page === "adminProducts") return <Products onDenied={onDenied} />;
     if (page === "customers") return <Customers onDenied={onDenied} onLogout={onLogout} />;
     if (page === "account" || page === "blocked") return <Account user={user} blocked={page === "blocked"} onLogout={onLogout} />;
     if (failed) return (
