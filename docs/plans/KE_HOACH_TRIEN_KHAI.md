@@ -2102,6 +2102,22 @@ Chủ dự án cho phép chuyển sang 14B có điều kiện. Quyết định n
 
 **Nhận xét sau đợt 2.** Trung vị tải lại tốt hơn ở cả bốn trường hợp. Tốc độ tải đầu trên điện thoại chưa ổn định. Trên trang công khai, trung vị thời gian tới byte đầu của HTML tăng từ 781 lên 1149 ms giữa hai đợt. Kích thước gói JS, CSS và ảnh bìa giữ nguyên. Chưa đủ bằng chứng quy thay đổi LCP cho một nguyên nhân. Hai lần đo chẩn đoán riêng ghi nhận trình duyệt bắt đầu tải ảnh bìa ở 1980 và 1110 ms. Guest chờ phản hồi kiểm tra phiên 637 ms trên trang công khai và 591 ms trên trang đăng nhập trong lần có đo phản hồi (`timing.log`, `timing2.log`). Không cộng các khoảng chạy song song. Bước tiếp theo là thử cho trình duyệt phát hiện ảnh sớm hơn chỉ ở trang công khai và đo riêng thời gian từng bước phía máy chủ trên Preview. Giữ kiểm tra phiên và quyền ở mọi API.
 
+#### Đợt 3 ngày 22/12/2026 — Tải đầu, kiểm tra phiên và thời gian chờ Neon
+
+Chủ dự án duyệt đợt 3 sau `5b102d8`. Giữ thiết bị, mạng, số mẫu và ngưỡng đã chốt. So với đợt 2 cho tải trang Preview và lượt đo riêng `solo-api.log` cho API. Không yêu cầu đăng nhập mới, không reset mật khẩu, không đổi vùng hoặc gói dịch vụ.
+
+- Bản dựng cho trình duyệt tải mô-đun khởi động cùng ứng dụng. Trên `/` hoặc `/dang-nhap` đang hiển thị, bắt đầu đọc phiên sớm. Chỉ trang công khai yêu cầu tải sớm ảnh bìa phù hợp màn hình. Khi React tiếp nhận, dùng kết quả một lần. Hủy lượt chờ trước khi tiếp nhận nếu đổi phiên, rời trang, ẩn tab hoặc quá 5 giây. Không ghi hồ sơ vào bộ nhớ lưu trữ của trình duyệt.
+- Với GET `/api/me` và `/api/club`, sau khi đối chiếu chữ ký và hạn của bằng chứng phiên khách, máy chủ có thể đọc hồ sơ theo ID đã ký cùng lúc với Neon Auth. Phải thỏa mãn cả hai kết quả, đúng ID, email, xác minh, phương thức, quyền, phiên bản và hạn trước khi sử dụng hồ sơ. Không cấp quyền từ cookie. Với phiên quản trị và thao tác ghi, tiếp tục xác thực rồi mới tra quyền. Không lưu kết quả qua các yêu cầu.
+- Chỉ phản hồi thành công đã xác thực trên địa chỉ Preview PR #1 mới có `Server-Timing` cho hai đường dẫn này. Chỉ gửi thời lượng làm tròn theo ms. Hai bước `auth` và `profile` có thể chạy đồng thời, không cộng lại. Chỉ số `club` gồm đọc nội dung, ký URL và đóng gói JSON sau khi có quyền. Không lưu nội dung tài khoản trong số liệu. Giữ nguyên phản hồi no-store.
+
+| Ngày | Kịch bản, thiết bị và commit | Số mẫu | Trước | Sau | Mục tiêu đã chốt | Kết quả và bằng chứng |
+|---|---|---|---|---|---|---|
+| 2026-12-22 | TDD phần máy chủ | 2 lượt | Chưa có thời lượng | Chưa chạy song song | Đo riêng, vẫn xác minh danh tính | FAIL · `r3-red-back.log`, `r3-red-back2.log`. |
+| 2026-12-22 | TDD bản dựng, giữ lại tệp JS chính | 2 trang | Phải chờ React mới đọc phiên | Chưa sửa | Khởi động sớm | FAIL · `r3-red-web.log`. |
+| 2026-12-22 | Kiểm tra đợt 3 | 3 ca trình duyệt, 136 ca Vitest chọn lọc | 2 kịch bản tải bị chặn | Chỉ gọi 1 lần mỗi lượt thường. Khi nhận đăng xuất thì bỏ dữ liệu cũ và xác nhận lại | Không dùng nhầm hồ sơ | PASS · `r3-start3.log`, `r3-vitest.log`. Khi phiên sai không đọc nội dung CLB. |
+| 2026-12-22 | Hồi quy `db64ce0` | 27 tệp Vitest, 208 Playwright | 396 Vitest và 205 Playwright | 398/398 Vitest có phục hồi, 208/208 Playwright | Giữ đúng nghiệp vụ | PASS · `r3-full-typecheck.log`, `r3-full-lint.log`, `r3-full-build.log`, `r3-full-vitest.log`, `r3-full-test.log`. Ba tệp JS đầu có tổng khoảng 101,2 kB gzip, CSS 23,4 kB. Không thêm thư viện. |
+| 2026-12-22 | Kiểm tra phiên bản `db64ce0` | 2 URL | Netlify báo thành công | Cùng trả index-5ksjIV5n.js của đợt 2 | index-DAsHBlFw.js và mô-đun khởi động | FAIL · `headers-db64ce0.log`. Loại lượt này khỏi phép đo sau thay đổi. |
+
 #### Hạn mức và việc còn mở
 
 - Neon CLI chỉ đọc nhánh Preview. Mẫu `meter.log` cho 34.193.408 B dữ liệu logic, bộ đếm truyền 77.275.844 B và `compute_time_seconds` 10.821 giây, tương đương khoảng 3,01 giờ theo bộ đếm. Các số này chưa tách riêng chi phí buổi thử, chưa đối soát CU-giờ tính phí, dung lượng Object Storage hay hạn mức cả tài khoản. Chưa đọc được số credits thật của Netlify. Giữ nguyên hai quy tắc giới hạn, không bật Realtime, không đổi Production.
