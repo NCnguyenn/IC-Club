@@ -1,4 +1,4 @@
-import { adminOrdersPath, adminProductsPath, adminRequestsPath, canManageShop, customersPath, type AccountInfo } from "../auth/client";
+import { adminOrdersPath, adminProductsPath, adminRequestsPath, canManageShop, dashboardPath, customersPath, type AccountInfo } from "../auth/client";
 
 export const roles = { CUSTOMER: "Khách hàng", SUB_ADMIN: "Phó Admin", ADMIN: "Admin chính" };
 
@@ -78,6 +78,10 @@ export function Account({ user, blocked, onLogout }: { user: AccountInfo; blocke
           </div>
         </section>
         {canManageShop(user.role) && <>
+          <a href={dashboardPath}>
+            Tổng quan
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></svg>
+          </a>
           <a href={adminRequestsPath}>
             Quản lý phiếu
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></svg>

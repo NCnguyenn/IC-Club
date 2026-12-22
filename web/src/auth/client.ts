@@ -3,7 +3,9 @@ import type { CartLine } from "../../../shared/shopping";
 import type { AdminTicketPage, ThreadData, Ticket, TicketInput, TicketPage, TicketStatus } from "../../../shared/requests";
 import type { AdminOrderPage, Order, OrderIssue, OrderRequest, OrderStatus } from "../../../shared/orders";
 import type { AdminChanges } from "../../../shared/changes";
+import type { AdminOverview } from "../../../shared/overview";
 
+export const dashboardPath = "/admin/tong-quan";
 export const customersPath = "/admin/khach-hang";
 export const adminProductsPath = "/admin/san-pham";
 export const adminOrdersPath = "/admin/don-hang";
@@ -24,11 +26,11 @@ const titles = {
   home: "Trang chủ", about: "Về CLB", products: "Sản phẩm", achievements: "Thành tích",
   account: "Tài khoản", blocked: "Tài khoản", customers: "Danh sách khách hàng", shop: "Cửa hàng",
   adminProducts: "Quản lý sản phẩm", adminOrders: "Quản lý đơn hàng",
-  adminRequests: "Quản lý phiếu",
+  adminRequests: "Quản lý phiếu", dashboard: "Tổng quan",
 };
 const allowedPages = new Set([
   ...clubPages.keys(),
-  customersPath, adminProductsPath, adminOrdersPath, adminRequestsPath,
+  dashboardPath, customersPath, adminProductsPath, adminOrdersPath, adminRequestsPath,
   "/tai-khoan", "/tai-khoan.html", "/san-pham.html",
 ]);
 
@@ -68,10 +70,11 @@ export function showAccount(role: AccountInfo["role"], denied: boolean) {
   const products = path === adminProductsPath;
   const orders = path === adminOrdersPath;
   const tickets = path === adminRequestsPath;
-  const blocked = denied || (customers && role !== "ADMIN") || ((products || orders || tickets) && !canManageShop(role));
+  const dashboard = path === dashboardPath;
+  const blocked = denied || (customers && role !== "ADMIN") || ((products || orders || tickets || dashboard) && !canManageShop(role));
   history.replaceState(null, "", blocked ? "/tai-khoan" : target);
   const page = blocked ? "blocked" : customers ? "customers" : products ? "adminProducts"
-    : orders ? "adminOrders" : tickets ? "adminRequests" : clubPages.get(path) ?? "account";
+    : orders ? "adminOrders" : tickets ? "adminRequests" : dashboard ? "dashboard" : clubPages.get(path) ?? "account";
   document.title = titles[page] + " · BTEC IC Club";
   return page;
 }
@@ -91,7 +94,7 @@ export type Credentials =
 type ApiPath = "/api/auth" | "/api/auth-otp-send" | "/api/me" | "/api/club";
 
 type CatalogPath = "/api/products" | "/api/admin-products";
-type RecordPath = "/api/orders" | "/api/admin-orders" | "/api/requests" | "/api/messages" | "/api/admin-requests" | "/api/admin-changes";
+type RecordPath = "/api/admin-overview" | "/api/orders" | "/api/admin-orders" | "/api/requests" | "/api/messages" | "/api/admin-requests" | "/api/admin-changes";
 function request(path: ApiPath | "/api/cart" | "/api/favorites" | RecordPath | `${RecordPath}?${string}` | "/api/admin-products" | `/api/admin-customers?${string}` | `${CatalogPath}?${string}`,
   signal: AbortSignal, options?: RequestInit) {
   return fetch(path, {
@@ -163,6 +166,13 @@ export async function readOrder(account: string, code: string, signal: AbortSign
   const { order } = await response.json();
   if (order?.code !== code) throw new Error();
   return order;
+}
+
+export async function adminOverview(account: string, signal: AbortSignal): Promise<AdminOverview | null> {
+  const response = await request("/api/admin-overview", signal, { headers: { "X-Account-Id": account } });
+  if (response.status === 401 || response.status === 403) return null;
+  if (!response.ok) throw new Error();
+  return response.json();
 }
 
 export async function adminChanges(account: string, after: number, signal: AbortSignal): Promise<AdminChanges | null> {

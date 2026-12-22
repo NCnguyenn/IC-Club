@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
 import type { AppDatabase } from "../db/client";
 import { cartItems, categories, favorites, productImages, products } from "../db/schema";
 import { signProductImages } from "../storage/images";
@@ -32,7 +32,8 @@ const fields = {
   altText: sql<string>`coalesce(${productImages.altText}, ${products.name})`,
 };
 export const visible = and(eq(products.isVisible, true), eq(categories.isVisible, true));
-const primary = and(eq(productImages.productId, products.id), eq(productImages.isPrimary, true));
+export const needsQuote = and(visible, isNull(products.price));
+export const primary = and(eq(productImages.productId, products.id), eq(productImages.isPrimary, true));
 
 // Tìm từng từ như demo, bỏ dấu cả Đ/đ mà không cần cài extension PostgreSQL.
 // strpos coi % và _ là ký tự thường. Từ khóa không bao giờ được nội suy vào SQL thô.
@@ -132,7 +133,7 @@ export async function readProduct(db: AppDatabase, id: string): Promise<ProductI
 export async function readAdminProducts(db: AppDatabase, params: URLSearchParams):
   Promise<AdminCatalogPage | AdminProduct | 400 | 404> {
   const status = params.get("status") || "all";
-  if (!["all", "hidden", "visible"].includes(status) || params.getAll("status").length > 1
+  if (!["all", "hidden", "visible", "quote"].includes(status) || params.getAll("status").length > 1
     || params.has("sort") || (params.has("id") && params.size !== 1)) return 400;
   params.delete("status");
   if (!params.has("id") && !params.has("pageSize")) params.set("pageSize", "5");
@@ -148,7 +149,8 @@ export async function readAdminProducts(db: AppDatabase, params: URLSearchParams
     return {...product, image: (await signProductImages([{ id: query.id, key }])).get(query.id) ?? null};
   }
   const {page, pageSize} = query;
-  const where = and(search(query), status === "all" ? undefined : eq(products.isVisible, status === "visible"));
+  const where = and(search(query), status === "quote" ? needsQuote :
+    status === "all" ? undefined : eq(products.isVisible, status === "visible"));
   const options = await publishedCategories(db);
   const join = eq(products.categoryId, categories.id);
   const [{ total }] = await db.select({ total:count() }).from(products).innerJoin(categories, join).where(where);

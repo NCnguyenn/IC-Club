@@ -17,7 +17,11 @@ function readPage({ q, category, status, page }: typeof initial, signal: AbortSi
 }
 
 export function Products({ onDenied }: Access) {
-  const [filters, setFilters] = useState(initial);
+  const [filters, setFilters] = useState(() => {
+    const params = new URLSearchParams(location.search);
+    return params.get("status") === "quote"
+      ? {...initial, status:"quote", q:(params.get("q") ?? "").slice(0,100)} : initial;
+  });
   const [editor, setEditor] = useState<Editor>();
   const [notice, setNotice] = useState("");
   const title = useRef<HTMLHeadingElement>(null);
@@ -143,6 +147,7 @@ function ProductList({ filters, change, onDenied, edit, notify }: Access & {
       <select aria-label="Trạng thái" value={filters.status} onChange={event => filter({ status: event.target.value })}>
         <option value="all">Tất cả trạng thái</option>
         <option value="visible">Đang hiện</option>
+        <option value="quote">Cần báo giá</option>
         <option value="hidden">Đã ẩn</option>
       </select>
     </div>

@@ -88,7 +88,7 @@ export function PollNotice({text, dismiss}: {text: string; dismiss: () => void})
 }
 
 export function PollMessage({offline, error, updated, retry, resource}: {
-  offline: boolean; error: boolean; updated: string; retry: () => void; resource: "phiếu" | "đơn hàng";
+  offline: boolean; error: boolean; updated: string; retry: () => void; resource: "phiếu" | "đơn hàng" | "tổng quan";
 }) {
   if (!offline && !error) return null;
   return <>
@@ -112,7 +112,7 @@ export function PollMessage({offline, error, updated, retry, resource}: {
           <path d="M2 11a10 10 0 0 1 18-5l2 2m0-5v5h-5M22 13a10 10 0 0 1-18 5l-2-2m0 5v-5h5M12 7v6m0 4v.1"/>
         </svg>
         <h2>Chưa thể cập nhật {resource}</h2>
-        <p>Bộ lọc của bạn vẫn được giữ.</p>
+        {resource !== "tổng quan" && <p>Bộ lọc của bạn vẫn được giữ.</p>}
         <button className="poll-btn poll-primary" onClick={retry}><Icon name="refresh"/>Thử lại</button>
       </>}
     </section>

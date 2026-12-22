@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import bridge from "../../../assets/landing/bridge.svg";
-import { adminOrdersPath, adminProductsPath, adminRequestsPath, customersPath, type AccountInfo } from "../auth/client";
+import { adminOrdersPath, adminProductsPath, adminRequestsPath, customersPath, dashboardPath, type AccountInfo } from "../auth/client";
 import { Footer } from "../layout/Header";
 import { Logout, PersonIcon, roles } from "../pages/Account";
 import "./order-workspace.css";
@@ -19,12 +19,12 @@ const links = [
   [customersPath, "Khách hàng", "M15 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M8.5 11a4 4 0 1 1 .01 0M16 3a4 4 0 0 1 0 8M17 14a5 5 0 0 1 5 5v1"],
 ];
 
-function initials(name: string) {
+export function initials(name: string) {
   return name.trim().split(/\s+/).slice(-2).map(word => word[0]).join("").toUpperCase();
 }
 
-export function OrderWorkspace({ account, onLogout, collapsed, toggle, controls, online, children }: WorkspaceProps & {
-  controls: ReactNode; online: boolean; children: ReactNode;
+export function AdminWorkspace({ account, onLogout, collapsed, toggle, controls, online, children, dashboard }: WorkspaceProps & {
+  controls: ReactNode; online: boolean; children: ReactNode; dashboard?: boolean;
 }) {
   const drawer = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
@@ -47,9 +47,14 @@ export function OrderWorkspace({ account, onLogout, collapsed, toggle, controls,
       </button>
     </div>
     <nav aria-label="Quản lý">
+      <p>Không gian làm việc</p>
+      <a href={dashboardPath} aria-current={dashboard ? "page" : undefined}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
+        Tổng quan
+      </a>
       <p>Quản lý</p>
       {links.map(([href, label, path]) => href === customersPath && account.role !== "ADMIN" ? null :
-        <a key={href} href={href} aria-current={href === adminOrdersPath ? "page" : undefined}>
+        <a key={href} href={href} aria-current={!dashboard && href === adminOrdersPath ? "page" : undefined}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path}/></svg>{label}
         </a>)}
     </nav>
@@ -64,7 +69,7 @@ export function OrderWorkspace({ account, onLogout, collapsed, toggle, controls,
       </a>
     </div>
   </>;
-  return <div className="order-admin-shell poll-list">
+  return <div className={"order-admin-shell poll-list" + (dashboard ? " dashboard" : "")}>
     <aside className="ow-sidebar" hidden={collapsed}>{navigation}</aside>
     <dialog ref={drawer} aria-label="Menu quản trị" className="ow-drawer"
       onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
@@ -79,7 +84,7 @@ export function OrderWorkspace({ account, onLogout, collapsed, toggle, controls,
         <button className="ow-open" aria-label="Mở menu" aria-haspopup="dialog" onClick={() => drawer.current?.showModal()}>
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
         </button>
-        <strong>Ban Chủ nhiệm</strong>
+        <strong>{dashboard ? "Tổng quan" : "Ban Chủ nhiệm"}</strong>
         {online && <span className="ow-online">Trực tuyến</span>}
         {controls}
         <a className="ow-account" aria-label="Tài khoản" href="/tai-khoan">

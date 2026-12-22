@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ClubData } from "../../../shared/club";
 import bridge from "../../../assets/landing/bridge.svg";
-import { adminOrdersPath, adminProductsPath, adminRequestsPath, canManageShop, customersPath, type AccountInfo } from "../auth/client";
+import { adminOrdersPath, adminProductsPath, adminRequestsPath, canManageShop, dashboardPath, customersPath, type AccountInfo } from "../auth/client";
 import { SnowToggle, useSnow } from "../components/SnowToggle";
 import { Logout, PersonIcon, roles } from "../pages/Account";
 import "./studio.css";
@@ -85,6 +85,10 @@ export function Header({ user, onLogout, page, hasContact = true }: HeaderProps)
                   Yêu cầu của tôi
                 </a>
                 {canManageShop(user.role) && <>
+                  <a href={dashboardPath}>
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+                    Tổng quan
+                  </a>
                   <a href={adminRequestsPath}>
                     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h18v14H9l-6 5V3ZM7 8h10m-10 4h7"/></svg>
                     Quản lý phiếu

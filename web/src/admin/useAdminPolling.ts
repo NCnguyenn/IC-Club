@@ -3,7 +3,7 @@ import type { AdminChange, AdminChanges } from "../../../shared/changes";
 import { adminChanges } from "../auth/client";
 import { useSync } from "./AdminSync";
 
-type Resource = "orders" | "tickets";
+type Resource = "orders" | "tickets" | "overview";
 type Notice = { cursor: number; text: string; codes: Set<string> };
 
 export function schedulePolling(
@@ -82,8 +82,12 @@ export async function syncAdminPage<T extends { cursor: number }>(
   read: () => Promise<T | null>, feed: (after: number) => Promise<AdminChanges | null>,
 ) {
   const changes: AdminChange[] = [];
+  // Giá và trạng thái ẩn của sản phẩm không có trong luồng thông báo. Tổng quan
+  // đọc dữ liệu mỗi lượt và chỉ hỏi thêm danh sách sự kiện nếu mốc đã đổi.
+  const overview = resource === "overview" ? await read() : undefined;
+  if (overview === null) return null;
   let cursor = after;
-  while (cursor !== undefined) {
+  while (cursor !== undefined && cursor !== overview?.cursor) {
     const batch = await feed(cursor);
     if (!batch) return null;
     for (const event of batch.changes) {
@@ -95,7 +99,7 @@ export async function syncAdminPage<T extends { cursor: number }>(
     if (!batch.more) break;
   }
   const stale = changes.some(({kind}) => (kind === "order" || kind === "order-status") === (resource === "orders"));
-  const data = !cached || stale ? await read() : cached;
+  const data = overview ?? (!cached || stale ? await read() : cached);
   if (!data) return null;
   cursor ??= data.cursor;
   if (!Number.isSafeInteger(cursor) || cursor < 0) throw new Error();

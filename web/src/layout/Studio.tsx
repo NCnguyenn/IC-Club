@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import type { ClubData } from "../../../shared/club";
+import { Dashboard } from "../admin/Dashboard";
 import { Customers } from "../admin/Customers";
 import { Products } from "../admin/Products";
 import { Orders } from "../admin/Orders";
@@ -27,7 +28,7 @@ const anchorsByPage: Partial<Record<StudioProps["page"], string>> = {
 };
 
 export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
-  const managingShop = page === "adminProducts" || page === "adminOrders";
+  const managingShop = page === "adminProducts" || page === "adminOrders" || page === "dashboard";
   const personal = page === "customers" || managingShop || page === "account" || page === "blocked"
     || page === "tickets" || page === "adminRequests" || page === "custom" || page === "support";
   const [data, setData] = useState<ClubData>();
@@ -73,6 +74,7 @@ export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
     }
   }, [page, ready]);
 
+  if (page === "dashboard") return <Dashboard account={user} onDenied={onDenied} onLogout={onLogout} />;
   if (page === "adminOrders") return <Orders account={user} onDenied={onDenied} onLogout={onLogout} />;
 
   const content = () => {

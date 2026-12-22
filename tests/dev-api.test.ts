@@ -33,6 +33,7 @@ it("Vite chuyển PATCH, callback, gửi OTP và nhiều cookie như Functions",
       ["/messages?code=HT-0001", "messages.ts", "POST"], ["/messages?code=YC-0001&admin=1", "messages.ts"],
       ["/admin-requests?page=1", "admin-requests.ts"], ["/admin-requests", "admin-requests.ts", "DELETE"],
       ["/admin-changes?after=1", "admin-changes.ts"],
+      ["/admin-overview", "admin-overview.ts"],
       ["/requests", "requests.ts", "POST"], ["/requests?code=YC-0001", "requests.ts"]]) {
       const r = await fetch(url + path, method ? { method, body:"{}" } : {});
       expect(r.status).toBe(200);

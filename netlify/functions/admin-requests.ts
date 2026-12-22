@@ -9,7 +9,7 @@ export const config = { path: "/api/admin-requests" };
 function filters(params: URLSearchParams): Filters | Response {
   const page = params.get("page") ?? "1";
   const type = params.get("type");
-  const status = ticketStatuses.find(value => value === params.get("status")) ?? null;
+  const status = params.get("status") === "WAITING" ? "WAITING" : ticketStatuses.find(value => value === params.get("status")) ?? null;
   if (params.size !== Number(params.has("page")) + Number(type !== null) + Number(status !== null)
     || !/^[1-9]\d*$/.test(page) || !Number.isSafeInteger(Number(page))
     || (type !== null && type !== "CUSTOM" && type !== "SUPPORT")) return invalid();

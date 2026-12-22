@@ -2,6 +2,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { schedulePolling, syncAdminPage } from "../web/src/admin/useAdminPolling";
 import type { AdminChange, AdminChanges } from "../shared/changes";
 
+it("Tổng quan chỉ gọi thêm luồng thông báo khi mốc đổi, vẫn làm mới giá và dừng khi mất quyền", async () => {
+  const cached = {cursor:7, quotes:3};
+  const read = vi.fn(async () => ({cursor:7, quotes:2}));
+  const feed = vi.fn(async (): Promise<AdminChanges> => ({
+    cursor:8, more:false, changes:[{id:8, kind:"message", code:"HT-0001"}],
+  }));
+  expect((await syncAdminPage("overview",7,cached,read,feed))?.data.quotes).toBe(2);
+  expect(await syncAdminPage("overview",7,cached,async()=>null,feed)).toBeNull();
+  expect(feed).not.toHaveBeenCalled();
+  read.mockResolvedValue({cursor:8, quotes:2});
+  expect((await syncAdminPage("overview",7,cached,read,feed))?.notice?.text).toBe("1 tin nhắn mới");
+  expect(feed).toHaveBeenCalledTimes(1);
+  expect(read).toHaveBeenCalledTimes(2);
+});
+
 describe("Lịch quản trị khi có phiên", () => {
   const network = { onLine: true };
   const tab = Object.assign(new EventTarget(), { hidden: false });

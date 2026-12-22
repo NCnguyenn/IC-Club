@@ -8,7 +8,7 @@ import { OrderDetail } from "./OrderDetail";
 import { OrderBadge } from "./OrderBadge";
 import { useAdminPolling } from "./useAdminPolling";
 import { PollActions, PollMessage, PollNotice } from "./NotificationToggle";
-import { OrderWorkspace, type WorkspaceProps } from "./OrderWorkspace";
+import { AdminWorkspace, type WorkspaceProps } from "./AdminWorkspace";
 import "./admin-orders.css";
 
 type Access = { account: AccountInfo; onDenied: () => void; onLogout: () => void };
@@ -19,14 +19,23 @@ const initial: OrderFilter = { q: "", page: 1, status: "" };
 export function Orders(props: Access) {
   const [collapsed, setCollapsed] = useState(false);
   const workspace = { ...props, collapsed, toggle: () => setCollapsed(value => !value) };
-  const [filters, setFilters] = useState(initial);
-  const [code, setCode] = useState("");
+  const [filters, setFilters] = useState<OrderFilter>(() =>
+    new URLSearchParams(location.search).get("status") === "PENDING" ? {...initial, status:"PENDING"} : initial);
+  const [code, setCode] = useState(() => {
+    const value = new URLSearchParams(location.search).get("ma") ?? "";
+    return /^DH-\d{4,10}$/.test(value) ? value : "";
+  });
   const [previous, setPrevious] = useState("");
   function open(value: string) {
     setPrevious(value);
     setCode(value);
   }
-  return code ? <SelectedOrder {...workspace} code={code} back={() => setCode("")} />
+  return code ? <SelectedOrder {...workspace} code={code} back={() => {
+    const url = new URL(location.href);
+    url.searchParams.delete("ma");
+    history.replaceState(null, "", url);
+    setCode("");
+  }} />
     : <OrderList {...workspace} filters={filters} change={setFilters} open={open} returnTo={previous} />;
 }
 
@@ -69,7 +78,7 @@ function SelectedOrder({ code, back, onDenied, ...workspace }: OrderView & { cod
       setSaving(false);
     }
   }
-  return <OrderWorkspace {...workspace} online={!!order} controls={
+  return <AdminWorkspace {...workspace} online={!!order} controls={
     <PollActions orderView="detail" account={account.id} busy={saving || (!order && !result.error)} offline={!navigator.onLine} refresh={reload} />
   }>
     {!order ? <div className="shop-message">
@@ -78,7 +87,7 @@ function SelectedOrder({ code, back, onDenied, ...workspace }: OrderView & { cod
       <button className="ml-2" onClick={back}>Danh sách đơn hàng</button>
     </div> : <OrderDetail key={order.status} order={order} busy={saving} error={error} conflict={conflict}
       back={back} reload={reload} update={update} />}
-  </OrderWorkspace>;
+  </AdminWorkspace>;
 }
 
 function OrderList({ filters, change, open, onDenied, returnTo, ...workspace }: OrderView & {
@@ -122,7 +131,7 @@ function OrderList({ filters, change, open, onDenied, returnTo, ...workspace }: 
   }
   const pages = data && Math.ceil(data.total / data.pageSize);
   const active = !!(filters.q || filters.status);
-  return <OrderWorkspace {...workspace} online={!offline && !error} controls={
+  return <AdminWorkspace {...workspace} online={!offline && !error} controls={
     <PollActions orderView="list" account={account.id} busy={busy} offline={offline} refresh={refresh} notice={notice}/>
   }>
     <div className="order-heading">
@@ -175,7 +184,7 @@ function OrderList({ filters, change, open, onDenied, returnTo, ...workspace }: 
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20m-8-8 8 8-8 8" /></svg>
       </button>
     </nav> : null}
-  </OrderWorkspace>;
+  </AdminWorkspace>;
 }
 
 const placed = new Intl.DateTimeFormat("vi-VN", {

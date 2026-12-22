@@ -8,6 +8,8 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import changes, { config } from "../netlify/functions/admin-changes";
 import adminOrders from "../netlify/functions/admin-orders";
 import adminRequests from "../netlify/functions/admin-requests";
+import overview from "../netlify/functions/admin-overview";
+import adminProducts from "../netlify/functions/admin-products";
 import { sessionCookie } from "../server/auth/session";
 import { recordChange } from "../server/changes";
 import * as schema from "../server/db/schema";
@@ -64,6 +66,75 @@ afterAll(async () => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   await client.close();
+});
+
+it("G06 chỉ đọc cho đúng tài khoản Ban Chủ nhiệm, kể cả khi vừa thu hồi quyền", async () => {
+  expect((await overview(request(null, "admin-overview"))).status).toBe(401);
+  expect((await overview(request(customer, "admin-overview"))).status).toBe(403);
+  expect((await overview(request(admin, "admin-overview", deputy.id))).status).toBe(403);
+  expect((await overview(request(admin, "admin-overview?role=ADMIN"))).status).toBe(400);
+  expect((await overview(request(admin, "admin-overview", admin.id, {}))).status).toBe(405);
+  const session = request(deputy, "admin-overview");
+  const result = await overview(session);
+  expect(result.headers.get("cache-control")).toBe("no-store");
+  expect(await result.json()).toEqual({cursor:0, counts:{pending:0, fresh:0, waiting:0, quotes:0},
+    orders:[], tickets:[], products:[]});
+  await db.update(schema.users).set({roleCode:"CUSTOMER", authVersion:1}).where(eq(schema.users.id, deputy.id));
+  expect((await overview(session)).status).toBe(401);
+});
+
+it("G06 đếm tách phiếu mới và đang chờ, lấy tin mới nhất, bỏ phiếu đã xóa hoặc hoàn tất", async () => {
+  const read = async () => (await overview(request(deputy, "admin-overview"))).json();
+  const queue = async () => (await adminRequests(request(admin, "admin-requests?status=WAITING"))).json();
+  const [ticket] = await db.insert(schema.requests).values({
+    type:"CUSTOM", quantity:1, name:"Minh", userId:customer.id, requestId:randomUUID(), email:customer.email,
+    description:"Chế tạo", reference:"", subject:"Robot",
+  }).returning();
+  expect((await read()).counts).toMatchObject({fresh:1, waiting:0});
+  const change = (status: "IN_PROGRESS" | "COMPLETED") => db.update(schema.requests).set({status});
+  await change("IN_PROGRESS");
+  expect((await read()).tickets[0].excerpt).toBe("Chế tạo");
+  const message = (staff: boolean, body: string) => db.insert(schema.messages).values({
+    ticketId:ticket.id, authorId:staff ? admin.id : customer.id, staff,
+    roleCode:staff ? "ADMIN" : "CUSTOMER", requestId:randomUUID(), body,
+  });
+  await message(true, "Đã nhận");
+  expect((await read()).counts).toMatchObject({fresh:0, waiting:0});
+  await message(false, "Tin trước");
+  await message(false, "Tin sau");
+  const data = await read();
+  expect(data.counts.waiting).toBe(1);
+  expect(data.tickets).toEqual([{code:ticket.code, name:"Minh", subject:"Robot", excerpt:"Tin sau", updatedAt:expect.any(String)}]);
+  expect((await queue()).tickets.map((t: {code:string}) => t.code)).toEqual([ticket.code]);
+  await change("COMPLETED");
+  expect((await read()).counts.waiting).toBe(0);
+  await change("IN_PROGRESS");
+  await db.update(schema.requests).set({deletedAt:new Date()});
+  expect((await queue()).total).toBe(0);
+  expect((await read()).tickets).toEqual([]);
+});
+
+it("G06 giới hạn bản xem trước, đếm đủ đơn chờ và sản phẩm hiện chưa có giá như bộ lọc", async () => {
+  const rows = await db.insert(schema.orders).values(Array.from({length:5}, () => ({
+    userId:customer.id, requestId:randomUUID(), requestHash:"test", method:"pickup" as const,
+    name:"An", phone:"0000000000", note:"riêng", address:"CLB", total:80000,
+  }))).returning();
+  await db.insert(schema.categories).values({id:"kit", name:"Kit", sortOrder:0});
+  await db.insert(schema.products).values(Array.from({length:9}, (_, i) => ({
+    id:"kit-"+i, categoryId:"kit", name:"Kit "+i, summary:"Mẫu", details:"Chi tiết",
+    sortOrder:i, price:i === 8 ? 30000 : null, isVisible:i !== 7,
+  })));
+  const read = async () => (await overview(request(admin, "admin-overview"))).json();
+  const data = await read();
+  expect(data.counts).toMatchObject({pending:5,quotes:7});
+  expect(data.orders).toHaveLength(3);
+  expect(data.orders[0]).toEqual({code:rows[4].code, method:"pickup", total:80000, createdAt:expect.any(String)});
+  expect(data.products).toHaveLength(6);
+  expect(data.products[0]).toEqual({id:"kit-0", name:"Kit 0", image:null});
+  expect((await (await adminProducts(request(deputy, "admin-products?status=quote"))).json()).total).toBe(7);
+  await db.update(schema.products).set({price:64000});
+  await db.update(schema.orders).set({status:"CONFIRMED"});
+  expect((await read()).counts).toMatchObject({pending:0,quotes:0});
 });
 
 it("chỉ nhận GET với đúng một mốc nguyên, không âm và an toàn", async () => {

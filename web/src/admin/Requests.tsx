@@ -7,7 +7,10 @@ import { PollActions, PollMessage, PollNotice, PollStatus } from "./Notification
 import { StatusBadge, statusNames, ticketDate, Title, type TicketProps } from "../pages/TicketParts";
 
 function Queue({ user, onDenied }: TicketProps) {
-  const [filter, setFilter] = useState({id:user.id, page:1, type:"", status:""});
+  const [filter, setFilter] = useState(() => {
+    const status = new URLSearchParams(location.search).get("status");
+    return {id:user.id, page:1, type:"", status:status === "WAITING" || status === "NEW" ? status : ""};
+  });
   const {data, error, offline, busy, updated, notice, refresh, dismiss} =
     useAdminPolling("tickets", user.id, filter, adminTickets, onDenied);
   const pages = data ? Math.ceil(data.total / data.pageSize) : 0;
@@ -25,6 +28,7 @@ function Queue({ user, onDenied }: TicketProps) {
       <select aria-label="Trạng thái" value={filter.status}
         onChange={e=>setFilter({...filter,status:e.target.value,page:1})}>
         <option value="">Tất cả trạng thái</option>
+        <option value="WAITING">Chờ CLB trả lời</option>
         {ticketStatuses.map(status=><option key={status} value={status}>{statusNames[status]}</option>)}
       </select>
     </div>

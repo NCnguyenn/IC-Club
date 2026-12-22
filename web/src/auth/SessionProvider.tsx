@@ -5,7 +5,7 @@ import { AdminSync } from "../admin/AdminSync";
 import { AccountLayout } from "./AccountLayout";
 import { Landing } from "../pages/Landing";
 import { Login } from "../pages/Login";
-import { adminOrdersPath, adminProductsPath, adminRequestsPath, api, customersPath, showAccount, showLogin, type AccountInfo, type Credentials } from "./client";
+import { adminOrdersPath, adminProductsPath, adminRequestsPath, api, customersPath, dashboardPath, showAccount, showLogin, type AccountInfo, type Credentials } from "./client";
 
 const isHome = () => location.pathname === "/" || location.pathname === "/index.html";
 
@@ -50,7 +50,7 @@ export function SessionProvider() {
     if (source !== "resume") setSession({ state: "checking" });
     if (document.hidden) return;
     function waitForNetwork() {
-      if (![customersPath, adminProductsPath, adminOrdersPath, adminRequestsPath].includes(location.pathname) || navigator.onLine) return false;
+      if (![dashboardPath, customersPath, adminProductsPath, adminOrdersPath, adminRequestsPath].includes(location.pathname) || navigator.onLine) return false;
       if (source === "resume") setSuspended("offline");
       else setSession({ state: "offline" });
       window.addEventListener("online", () => void checkSession(source), { once: true, signal });
@@ -118,7 +118,7 @@ export function SessionProvider() {
 
   const guestForm = useEffectEvent(() => session.state === "guest" || session.state === "landing");
   const editing = useEffectEvent(() => session.state === "active" && (
-    session.page === "adminRequests" ||
+    session.page === "dashboard" || session.page === "adminRequests" ||
     (session.page === "tickets" && new URLSearchParams(location.search).has("ma")) ||
     session.page === "adminOrders" || session.page === "custom" || session.page === "support" ||
     (session.page === "adminProducts" && (suspended || document.querySelector(".product-editor"))) ||
@@ -218,10 +218,10 @@ export function SessionProvider() {
   if (session.state === "active") {
     const studio = <Studio key={session.user.id + ":" + session.user.role} user={session.user}
       page={session.page} onLogout={logout} onDenied={() => check("denied")} />;
-    if (!["adminProducts", "adminOrders", "shop", "custom", "support", "tickets", "adminRequests"].includes(session.page)) return studio;
+    if (!["dashboard", "adminProducts", "adminOrders", "shop", "custom", "support", "tickets", "adminRequests"].includes(session.page)) return studio;
     const key = session.user.id + ":" + session.user.role;
     const activity = <Activity key={key} mode={suspended ? "hidden" : "visible"}>{studio}</Activity>;
-    if (session.page === "adminOrders" || (session.page === "adminRequests" && !new URLSearchParams(location.search).has("ma"))) {
+    if (session.page === "dashboard" || session.page === "adminOrders" || (session.page === "adminRequests" && !new URLSearchParams(location.search).has("ma"))) {
       return <AdminSync key={key} account={session.user.id} suspended={suspended} retry={() => check("resume")}>
         {activity}
       </AdminSync>;

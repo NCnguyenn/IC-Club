@@ -68,11 +68,18 @@ export async function listTickets(tx: AppDatabase, userId: string, page: number)
   return { tickets: rows.map(row => ({ ...row, createdAt: row.createdAt.toISOString() })), page, pageSize, total };
 }
 
-export type Filters = { type: Ticket["type"] | null; status: Ticket["status"] | null; page: number };
+export type Filters = { type: Ticket["type"] | null; status: Ticket["status"] | "WAITING" | null; page: number };
+
+// WAITING là bộ lọc, không ghi trạng thái mới. Khi chưa có tin nhắn, mô tả ban đầu là lời khách.
+const lastMessage = sql`from messages m where m.ticket_id = ${requests}.id order by m.id desc limit 1`;
+export const waitingForClub = and(isNull(requests.deletedAt), eq(requests.status, "IN_PROGRESS"),
+  sql`(select m.staff ${lastMessage}) is not true`);
+export const waitingExcerpt = sql<string>`left(coalesce((select m.body ${lastMessage}), ${requests.description}), 150)`;
 
 export async function listAdminTickets(tx: AppDatabase, { type, status, page }: Filters): Promise<AdminTicketPage> {
   const cursor = await currentCursor(tx);
-  const where = and(visibleTo("admin"), type ? eq(requests.type, type) : undefined, status ? eq(requests.status, status) : undefined);
+  const where = and(type ? eq(requests.type, type) : undefined, status === "WAITING" ? waitingForClub :
+    and(visibleTo("admin"), status ? eq(requests.status, status) : undefined));
   const [{ total }] = await tx.select({ total: count() }).from(requests).where(where);
   const pageSize = 10;
   page = Math.min(page, Math.max(1, Math.ceil(total / pageSize)));
