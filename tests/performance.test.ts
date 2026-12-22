@@ -24,6 +24,22 @@ it("14B · Ảnh bìa công khai có bản nhẹ cho màn hình nhỏ", () => {
   }
 });
 
+it("14B · Chỉ tệp tĩnh có mã phiên bản được lưu dài hạn trên trình duyệt", () => {
+  const rules = readFileSync(resolve(dist, "_headers"), "utf8").trim().split("\n");
+  const paths = new Set<string>();
+  for (let i = 0; i < rules.length; i += 2) {
+    expect(rules[i]).toMatch(/^\/assets\/[\w.-]+-[\w-]{8}\.(js|css|jpg|png|svg|webp|woff2?)$/);
+    expect(statSync(resolve(dist, rules[i].slice(1))).isFile()).toBe(true);
+    expect(rules[i + 1]).toBe("  Cache-Control: public, max-age=31536000, immutable");
+    paths.add(rules[i]);
+  }
+  expect([...paths].some(file => file.endsWith(".woff2"))).toBe(true);
+  const html = readFileSync(resolve(dist, "index.html"), "utf8");
+  for (const [, path] of html.matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g)) {
+    expect(paths.has(path)).toBe(true);
+  }
+});
+
 it("14B · Truy vấn đọc độc lập dùng HTTP, không chuyển hướng hoặc lưu kết quả phiên", async () => {
   const query = vi.fn<typeof fetch>(async () => Response.json({ fields: [], rows: [], rowCount: 0, command: "SELECT" }));
   vi.stubGlobal("fetch", query);

@@ -17,6 +17,19 @@ export default defineConfig({
         this.emitFile({ type: "asset", fileName: `assets/hero-${width}.webp`, source });
       }
     },
+  }, {
+    name: "netlify-versioned-assets",
+    apply: "build",
+    enforce: "post",
+    generateBundle(_, bundle) {
+      // Đường dẫn chính xác để tránh áp dụng cho HTML dự phòng, API hoặc ảnh không có mã phiên bản.
+      const source = Object.keys(bundle)
+        .filter(file => /^assets\/[\w.-]+-[\w-]{8}\.(js|css|jpg|png|svg|webp|woff2?)$/.test(file))
+        .sort()
+        .map(file => `/${file}\n  Cache-Control: public, max-age=31536000, immutable\n`)
+        .join("");
+      this.emitFile({ type: "asset", fileName: "_headers", source });
+    },
   }],
   server: {
     fs: {
