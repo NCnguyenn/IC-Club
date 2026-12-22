@@ -1,15 +1,15 @@
-import { api } from "./client";
+import { api, safeDestination } from "./client";
 
 export const hero = import.meta.env.PROD ? "/assets/hero-1536.webp" : "/assets/hero.jpg";
 export const heroSet = import.meta.env.PROD ? "/assets/hero-800.webp 800w, /assets/hero-1536.webp 1536w" : undefined;
 export const heroSizes = "(max-width: 767px) 100vw, 75vw";
 
 function prepare() {
-  if (!import.meta.env.PROD || typeof document === "undefined" || document.hidden) return;
-  const home = location.pathname === "/" || location.pathname === "/index.html";
-  if (!home && location.pathname !== "/dang-nhap") return;
+  if (!import.meta.env.PROD || typeof document === "undefined" || document.hidden || !navigator.onLine) return;
+  const path = location.pathname;
+  if (path !== "/dang-nhap" && path !== "/dang-nhap.html" && safeDestination(path) !== path) return;
 
-  if (home) {
+  if (path === "/" || path === "/index.html") {
     const link = document.createElement("link");
     link.rel = "preload";
     link.as = "image";

@@ -1,7 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { resolve } from "node:path";
 
-for (const { path, logout } of [{ path: "/", logout: false }, { path: "/dang-nhap", logout: false }, { path: "/", logout: true }]) {
+for (const { path, logout } of [
+  { path: "/", logout: false }, { path: "/dang-nhap", logout: false }, { path: "/", logout: true },
+  { path: "/tai-khoan", logout: false }, { path: "/ve-clb", logout: true },
+  { path: "/admin/khach-hang", logout: false },
+]) {
   test("14B.3 · Kiểm tra phiên trước khi tải xong React tại " + path + (logout ? " và bỏ phiên cũ" : ""), async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     let release!: () => void;

@@ -1,4 +1,5 @@
 import { asc, eq, inArray, sql } from "drizzle-orm";
+import { NeonHttpDatabase } from "drizzle-orm/neon-http";
 import { requirePermission } from "../../server/auth/permissions";
 import { withSessionCookie } from "../../server/auth/session";
 import { createDbClient, type AppDatabase } from "../../server/db/client";
@@ -30,7 +31,10 @@ export async function readClub(db: AppDatabase): Promise<ClubData> {
   }).from(members).leftJoin(achievements, eq(achievements.memberId, members.id))
     .where(eq(members.isVisible, true))
     .orderBy(sql<boolean>`${members.groupCode} = 'LEADERSHIP'`, asc(members.sortOrder), members.id, achievements.sortOrder);
-  const [locations, rows] = await Promise.all([locationQuery, memberQuery]);
+  // Gửi hai truy vấn đọc trong cùng một yêu cầu Neon. PGlite dùng trình điều khiển cục bộ.
+  const [locations, rows] = db instanceof NeonHttpDatabase
+    ? await db.batch([locationQuery, memberQuery])
+    : await Promise.all([locationQuery, memberQuery]);
   const people = new Map<string, ClubMember>();
   for (const { award, groupCode, ...person } of rows) {
     if (groupCode !== "MENTOR" && groupCode !== "LEADERSHIP") continue;

@@ -4,8 +4,45 @@ import { gzipSync } from "node:zlib";
 import { expect, it, vi } from "vitest";
 import { createDbClient } from "../server/db/client";
 import { users } from "../server/db/schema";
+import { readClub } from "../netlify/functions/club";
 
 const dist = resolve(import.meta.dirname, "../dist");
+
+it("14B.4 · Đọc địa chỉ và hồ sơ CLB trong một lượt HTTP đến Neon sau phân quyền", async () => {
+  const result = (row: (string | null)[]) => ({
+    fields: row.map((_, i) => ({ name: "col" + i, dataTypeID: 25 })),
+    rowCount: 1, command: "SELECT", rows: [row],
+  });
+  const query = vi.fn<typeof fetch>(async (_, init) => {
+    const body = JSON.parse(String(init?.body));
+    expect(body.queries).toHaveLength(2);
+    return Response.json({ results: [
+      result(["club_address", "Cần Thơ"]),
+      result(["qa", "Thử", "Cố vấn", "MENTOR", "T", null, null, "award", "Ghi nhận"]),
+    ] });
+  });
+  vi.stubGlobal("fetch", query);
+  vi.stubEnv("DATABASE_URL", "postgresql://test@fixture.example.test/db");
+  vi.stubEnv("CLUB_STORAGE", "");
+  try {
+    const client = createDbClient("read");
+    const data = await readClub(client.db);
+    await client.close();
+    expect(data.address).toBe("Cần Thơ");
+    expect(data.members).toMatchObject([{ id: "qa", achievements: ["Ghi nhận"] }]);
+    expect(query).toHaveBeenCalledTimes(1);
+    const init = query.mock.calls[0][1]!;
+    expect(init.cache).toBe("no-store");
+    expect(init.redirect).toBe("error");
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+    const { queries } = JSON.parse(String(init.body));
+    expect(queries[0].query).toContain('"settings"');
+    expect(queries[1].query).toContain('"members"');
+  } finally {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  }
+});
 
 it("14B · Gói đầu không tải trình biên tập Admin và nghiệp vụ đặt hàng", () => {
   const html = readFileSync(resolve(dist, "index.html"), "utf8");

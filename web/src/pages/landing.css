@@ -9,6 +9,15 @@
 }
 
 .landing-section { padding-block: clamp(4rem, 6.35vw, 5.75rem); }
+/* Giữ chỗ cho phần dưới khi mở trang hoặc đi thẳng tới một liên kết nội bộ. */
+.landing-section, .landing-example, .landing main > section.bg-accent {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 21em;
+}
+.landing #hoat-dong { contain-intrinsic-block-size: auto 28em; }
+.landing-example { contain-intrinsic-block-size: auto 24em; }
+.landing-join { contain-intrinsic-block-size: auto 19em; }
+.landing main > section.bg-accent { contain-intrinsic-block-size: auto 11em; }
 .landing h1, .landing h2 { font-weight: 900; letter-spacing: normal; }
 .landing h1 { font-size: min(6vw, 5.375rem); line-height: 1.12; }
 .landing h2 { font-size: min(3.75vw, 3.375rem); line-height: 1.17; }
@@ -239,6 +248,10 @@
 }
 
 @media (width < 48rem) {
+  .landing #hoat-dong { contain-intrinsic-block-size: auto 72em; }
+  .landing #hoi-dap { contain-intrinsic-block-size: auto 29em; }
+  .landing main > section.bg-accent { contain-intrinsic-block-size: auto 19em; }
+  .landing .landing-example, .landing .landing-join { contain-intrinsic-block-size: auto 40em; }
   .landing { font-size: clamp(1rem, 4.1vw, 1.1rem); }
   .landing-wrap { width: 89%; }
   .landing-section { padding-block: 3.9em; }

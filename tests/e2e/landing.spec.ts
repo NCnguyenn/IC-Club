@@ -89,3 +89,18 @@ test("Mở trực tiếp liên kết Hỏi đáp sau khi kiểm tra phiên", asy
   await page.goto("/#hoi-dap");
   await expect(page.getByRole("heading", { name: "Bạn còn thắc mắc?" })).toBeInViewport();
 });
+
+test("14B.4 · Hoãn vẽ Hỏi đáp ngoài màn hình, mở đúng nội dung khi cuộn tới", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/");
+  const faq = page.locator("#hoi-dap");
+  await expect(faq).toBeAttached();
+  await expect(faq).not.toBeInViewport();
+  await expect.poll(() => faq.locator("summary").first().evaluate(el =>
+    el.checkVisibility({ contentVisibilityAuto: true }))).toBe(false);
+  await page.locator('a[href="#hoi-dap"]').first().click();
+  const question = faq.locator("summary").nth(1);
+  await expect(question).toBeInViewport();
+  await question.click();
+  await expect(faq.getByText(/Bạn chỉ cần chọn Google/)).toBeInViewport();
+});
