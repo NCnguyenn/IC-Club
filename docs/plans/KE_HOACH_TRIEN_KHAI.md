@@ -26,8 +26,10 @@
 | [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Đã kiểm thử | Chủ dự án yêu cầu chuyển sang Phase 12 (2026-12-20) |
 | [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Đã triển khai | Duyệt có điều kiện (2026-12-20) · [Kiểm tra bù tại Phase 14](#bo-sung-12) |
 | [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Đã triển khai trên Preview | Duyệt có điều kiện (2026-12-21) · [Kiểm tra bù tại Phase 14](#bo-sung-13) |
-| [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 và riêng G06 được duyệt làm sớm | Đã triển khai Trang chủ nội bộ, Về CLB, Thành tích, Sản phẩm, Cửa hàng, Quản lý đơn hàng, Tổng quan, Quản lý sản phẩm, Quản lý phiếu và Danh sách khách hàng | Đã duyệt Trang chủ, Thành tích, Sản phẩm, Quản lý sản phẩm và các mockup Về CLB, Cửa hàng, Quản lý đơn hàng, Tổng quan A, Quản lý phiếu, Danh sách khách hàng. Chờ duyệt kết quả Cửa hàng, Quản lý đơn hàng, Tổng quan, Quản lý phiếu và Danh sách khách hàng |
-| [Phase 14](#phase-14) | Sao lưu, phục hồi và duyệt bản P0 trên Preview | A01–A03, A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 và riêng G06 được duyệt làm sớm | Hoàn thành | Đã duyệt (2026-12-22) · [Kiểm tra tích hợp bằng phiên thật tại Phase 14](#kiem-thu-chung-14) |
+| [Phase 14](#phase-14) | Kiểm thử nghiệp vụ, bảo mật, sao lưu và phục hồi trên Preview | Toàn bộ P0, gồm G06 đã làm sớm | Đang triển khai | Chưa duyệt |
+| [Phase 14B](#phase-14b) | Tối ưu yêu cầu phi chức năng | Hiệu năng, trải nghiệm và hạn mức | Chưa bắt đầu | Chưa duyệt |
+| [Phase 14C](#phase-14c) | Khách hàng dùng thử và nghiệm thu thay đổi | Phản hồi, quy trình nghiệp vụ và hồi quy P0 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 15](#phase-15) | Phát hành P0 và xác nhận chạy ổn định | Hồi quy P0 và vận hành | Chưa bắt đầu | Chưa duyệt |
 
 ### Cụm Phase P1 · Chỉ sau khi P0 ổn định và được duyệt
@@ -1775,13 +1777,42 @@ Các ca bắt buộc phải đạt và có bằng chứng. Dừng, báo cáo và
 
 <a id="phase-14"></a>
 
-### Phase 14 — Sao lưu, phục hồi và duyệt bản P0 trên Preview
+### Phase 14 — Kiểm thử nghiệp vụ, bảo mật, sao lưu và phục hồi trên Preview
+
+**Quyết định ngày 2026-12-22.** Chủ dự án duyệt Phase 13B, gồm giao diện khách và Ban Chủ nhiệm, giữ lịch sử kiểm thử và các ca phiên thật còn thiếu ở trên. Bắt đầu Phase 14. Chuỗi duyệt trước phát hành là 14 → 14B → 14C → 15. Không gộp PR #1 hoặc thay đổi Production trong ba bước đầu.
 
 #### 1) Mục tiêu & mã yêu cầu liên kết
 
 **Liên kết** — A01–A03, A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 · Mục 6.2–6.5.
 
 Chốt phiên bản P0 để kiểm thử cùng bằng chứng trước phát hành. Phase này dừng ở bản xem trước và chưa gộp nhánh.
+
+<a id="kiem-thu-chung-14"></a>
+
+#### Một đợt kiểm thử chung trên Preview · Khách hàng và Ban Chủ nhiệm
+
+Ngày 2026-12-22, chủ dự án yêu cầu gộp các luồng liên quan vào cùng đợt Phase 14. Phase 11 đã kiểm tra với C và D trên bản `fb6a9f2`, cần chạy lại trên bản dự kiến phát hành. Các ca còn thiếu của Phase 12, 13 và 13B cần phiên thật. Dùng lịch dưới đây cho cả đợt, đối chiếu các kịch bản chi tiết bên dưới và dùng chung bằng chứng cho các bước trùng nhau. Không tính kết quả mô phỏng thay cho phiên thật.
+
+Chuẩn bị trước dữ liệu thử, kiểm thử tự động, công cụ đối chiếu và xác nhận đúng bản Preview. Tận dụng phiên hợp lệ trong từng hồ sơ trình duyệt riêng. A là Admin chính, B là Phó Admin, C là khách tạo đơn và phiếu, D là khách khác. Guest dùng cửa sổ chưa đăng nhập. Giữ cửa sổ đang dùng cho đến khi xong các ca cần phiên đó. Không yêu cầu gửi thông tin đăng nhập qua chat.
+
+| Thứ tự | Phạm vi | Thao tác và kết quả cần đối chiếu |
+|---|---|---|
+| 01 | Phase 13B · Tổng quan và danh sách khách | A đối chiếu số liệu với các danh sách và bộ lọc. Chỉ A xem được khách hàng. B, C, D và Guest không thấy danh sách hoặc tổng khách ở giao diện, API hay dữ liệu lưu tạm. Ghi mốc ban đầu trước khi C tạo dữ liệu. |
+| 02 | Phase 13B · Sản phẩm, đơn hàng và PDF | A và B thử thêm, sửa, ẩn, hiện sản phẩm mẫu và xử lý cùng một đơn. C đối chiếu cửa hàng, giỏ, đặt hàng và PDF. Thử đổi giá 120.000 ₫ sang 160.000 ₫ lúc đặt theo Mục 6.2. Chưa xác nhận lại thì không tạo đơn, gửi lại không tạo trùng, dữ liệu cũ không ghi đè thay đổi mới. Đối chiếu giá cuối ở cả hai phía. |
+| 03 | Phase 11 · Tạo phiếu | C gửi phiếu đặt làm riêng và hỗ trợ kỹ thuật, gồm lối hỏi giá từ sản phẩm. Kiểm tra thử lại sau lỗi mạng, danh sách, chi tiết và liên kết qua đăng nhập. A và B nhận đúng từng phiếu một lần. D và Guest không đọc hoặc gửi tin được bằng liên kết của C. |
+| 04 | [Phase 12](#bo-sung-12) và Phase 13B · Trao đổi | B trả lời, C đọc và gửi tiếp, B hoàn tất, C nhắn lại thì phiếu mở lại. Kiểm tra hạn chế xóa của B. A thử hủy rồi xác nhận xóa đúng một phiếu thử riêng. Kiểm tra liên kết, tab cũ và API sau xóa. Giữ một phiếu còn hiệu lực để thử thu hồi quyền. |
+| 05 | [Phase 13](#bo-sung-13) và Phase 13B · Đồng bộ | Theo dõi ngay từ bước 01 và dùng đơn, tin nhắn ở các bước trên để kiểm tra chu kỳ 60 giây, Làm mới, bộ lọc, tab ẩn, mất mạng và thông báo thật. Kiểm tra không lặp, không bỏ sót và không lộ nội dung riêng trên màn hình khóa. |
+| 06 | [Phase 4B](#bo-sung-4b) và Mục 6.2 · Đổi phiên | Sau các ca cần phiên C và D, thử đổi C → D trên cùng trình duyệt, Quay lại, tải lại và tab cũ. Kiểm tra giỏ, yêu thích, địa chỉ, đơn, PDF, liên kết phiếu và bản nháp. Tách phiên khách theo dõi gia hạn 7 ngày khỏi phiên dùng để đăng xuất. |
+| 07 | Phase 12, 13 và 13B · Thu hồi quyền cuối lượt | Sau khi hoàn tất mọi ca cần B, A thu hồi quyền B theo kịch bản đã thống nhất. Kiểm tra tab B đang mở, lần gọi kế tiếp, làm mới, phản hồi đang chờ và dữ liệu cũ. Khôi phục quyền thử theo thỏa thuận và xác nhận phiên cũ vẫn bị từ chối. |
+
+Thực hiện các ca làm hết phiên như đặt lại mật khẩu sau khi hoàn tất phần cần phiên tương ứng. Thử đổi quyền theo thứ tự trên. Các mốc chờ hết hạn thực tế được theo dõi riêng trong cùng đợt, không rút ngắn thời gian rồi ghi đạt. Nếu phải xác thực lại, chỉ mở lại phiên cần thiết. Giữ nguyên dữ liệu cũ và khôi phục các thay đổi thử đã thỏa thuận.
+
+#### Kiểm tra bảo mật và riêng tư trong cùng đợt
+
+- [ ] **Mật khẩu Ban Chủ nhiệm.** Dùng tài khoản thử để kiểm tra đăng nhập, đăng nhập lỗi, đặt lại mật khẩu và thu hồi phiên. Xác nhận ứng dụng không lưu mật khẩu trong hồ sơ, không trả lại mật khẩu hoặc mã băm qua API, không để mật khẩu, OTP, mã phiên hay khóa riêng xuất hiện trong URL, nhật ký, bộ nhớ lưu trữ của trang, Git, gói công khai, ảnh hoặc tệp bằng chứng. Không ghi nội dung yêu cầu đăng nhập vào bằng chứng. Kiểm tra mật khẩu cũ và phiên cũ bị từ chối sau khi đặt lại.
+- [ ] **Quyền máy chủ và dữ liệu riêng.** Đối chiếu vai trò, chủ sở hữu, phương thức đăng nhập và phiên bản quyền trên từng luồng, kể cả ảnh riêng, PDF, phản hồi 304 và thông báo. Kiểm tra cookie phiên theo Mục 6.3, kiểm tra nguồn yêu cầu ghi, giới hạn tần suất, đầu vào, ảnh tải lên và phản hồi lỗi. Không lộ dữ liệu khi đổi tài khoản, mất quyền hoặc dùng bộ nhớ đệm.
+- [ ] **HTTPS và chứng chỉ TLS.** Trên đúng tên miền Preview, kiểm tra chuỗi tin cậy, tên miền, thời hạn, chuyển hướng HTTP sang HTTPS, tài nguyên tải qua HTTPS và các tiêu đề bảo vệ. Ghi nhận chính sách HSTS, CSP, chống nhúng trang, loại nội dung, nguồn giới thiệu và cache dữ liệu riêng. Phân biệt kết quả kết nối HTTPS với kết quả kiểm tra mật khẩu. Kiểm tra lại tên miền phát hành tại Phase 15.
+- [ ] **Bằng chứng và sao lưu.** Kiểm tra quyền đọc bản sao lưu, mã hóa, phục hồi ở môi trường biệt lập và giới hạn thông tin xuất ra khi gặp lỗi. Ghi kết quả từng luồng vào bảng Phase 14, kèm commit, thời điểm, vai trò, thiết bị và bằng chứng đã che thông tin. Giữ lịch sử FAIL, ghi rõ ca chưa chạy hoặc chưa đủ bằng chứng. Nếu phát hiện rò rỉ, dừng phát hành, xử lý phạm vi ảnh hưởng và kiểm tra lại.
 
 <a id="bo-sung-13"></a>
 
@@ -1825,9 +1856,9 @@ Theo quyết định ngày 2026-12-19, kiểm tra trên Preview, ghi phiên bả
 
 #### 3) Các bước triển khai cụ thể
 
-- [ ] Viết kiểm thử phát hiện bản thiếu ảnh, sai mã kiểm tra, mất chủ phiếu hoặc sai tổng. Chạy diễn tập ở nơi biệt lập, không phục hồi đè bản đang chạy.
+- [x] Viết kiểm thử phát hiện bản thiếu ảnh, sai mã kiểm tra, mất chủ phiếu hoặc sai tổng. Chạy diễn tập ở nơi biệt lập, không phục hồi đè bản đang chạy.
 - [ ] Thiết lập lịch, người chịu trách nhiệm và người đối soát theo quy trình dưới đây. Tạo bản sao SQL và tệp ảnh từ đúng cùng một mốc thử, mã hóa và kiểm tra tính toàn vẹn.
-- [ ] Khôi phục sang database rỗng và kho ảnh thử riêng. Đối chiếu số lượng, quyền, liên kết, tổng tiền, PDF, ảnh, hội thoại và các mốc đồng bộ.
+- [x] Khôi phục sang PGlite rỗng và kho ảnh thử riêng trong bộ nhớ. Đối chiếu số lượng, quyền, liên kết, tổng tiền, PDF, ảnh, hội thoại và các mốc đồng bộ. Còn bước người vận hành và Admin chính đối soát độc lập.
 - [ ] Chạy toàn bộ hồi quy P0 trên Deploy Preview ứng với đúng commit dự kiến phát hành. Lưu bằng chứng ba ca mục 6.2, quyền xóa phiếu, lịch polling và kiểm thử trên điện thoại. Chuẩn bị và chạy thử bộ kiểm tra sau phát hành của Phase 15 ngay ở Preview. Hồi quy riêng Phase 4B gồm xác minh email, hai lần đặt mật khẩu đầu tiên, thời hạn, thay đổi quyền, OTP và cấu hình OAuth/SMTP.
 - [ ] Hoàn thành phần trước khi gộp của checklist Go-Live P0. Nếu có sửa, kiểm tra lại đúng commit mới. Trình chủ dự án kết quả và phương án quay lui, chờ phê duyệt phát hành riêng.
 
@@ -1842,17 +1873,62 @@ Theo quyết định ngày 2026-12-19, kiểm tra trên Preview, ghi phiên bả
 
 | Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
+| 2026-12-22 | Khôi phục · TDD | Vitest trước khi cài đặt | FAIL | `restore-red.log`, `restore-red-behavior.log` | Lần đầu thiếu module, sau đó 4/4 ca phát hiện thiếu kiểm soát nhánh, toàn vẹn, mã hóa và quan hệ dữ liệu. |
+| 2026-12-22 | Admin · CSP | Kiểm tra cấu hình Netlify | FAIL | `admin-csp-red.log` | Thiếu chính sách giới hạn mã thực thi và nhúng trang. 2/3 ca qua. |
+| 2026-12-22 | Admin · CSP | Kiểm tra lại sau khi thêm quy tắc | PASS | `admin-csp-green.log` | 3/3 ca cấu hình. Cần đối chiếu phản hồi HTTPS thật. |
+| 2026-12-22 | Admin · hợp đồng phiên | Vitest PGlite và Neon Auth mô phỏng | PASS | `admin-p0-final.log` | 9/9 ca. Kiểm tra trường JSON, URL, log ứng dụng, cookie, thay mật khẩu, từ chối email chưa xác minh và thời hạn quản trị tối đa 60 phút hoặc ngắn hơn theo nhà cung cấp. |
+| 2026-12-22 | Sao lưu · lượt đầu | Kết nối trực tiếp Neon Preview, pg_dump 18.7 | FAIL | `backup-1.log`, `backup-2.log` | libpq độc lập chưa xác minh được chứng chỉ với kho mặc định. Chuyển sang bộ CA của Node, giữ verify-full và channel binding. |
+| 2026-12-22 | Sao lưu · danh sách ảnh | SQL đã đọc, đối chiếu khóa ảnh | FAIL | `backup-3.log`, `red-images.log` | Mã teamOk hợp lệ có chữ hoa, bộ kiểm tra cũ từ chối. Bổ sung kiểm thử và giữ nguyên mã. |
+| 2026-12-22 | Sao lưu · bản thử | pg_dump theo snapshot đã đối chiếu với Preview | PASS | `backup-4.log` | 15 bảng public và 72 tệp, 3.923.318 byte sau khi nén và bảo vệ bằng DPAPI. Không sao chép schema neon_auth. |
+| 2026-12-22 | Phục hồi | npm run backup:verify | PASS | `restore-1.log`, `restore-2.log` | 6/6 ca. So khớp từng bảng, 5 phiếu, đọc và tạo lại 3 PDF, kiểm tra 72 ảnh WebP trong bộ nhớ. Bản hỏng bị từ chối. |
+| 2026-12-22 | Chrome · kiểm thử tích hợp ban đầu | Playwright P0 | FAIL | `browser-red.log`, `browser-retry-red.log`, `browser-admin-red.log`, `browser-invalid-red.log`, `browser-admin-green.log` | Chưa nối đủ phiên thử, chưa mô phỏng mất phản hồi, có tranh cổng khi chạy song song, biến URL sai bị bỏ qua, Chrome không giữ thân phản hồi Guest. Đã sửa bộ kiểm tra và dùng GET độc lập. |
+| 2026-12-22 | Chrome · chạy lại | Playwright P0 và Guest cục bộ | PASS | `browser-final-parallel.log`, `browser-final.log` | 4/4 ca, Functions thật chạy cục bộ với PGlite và danh tính mô phỏng. Giá 120.000 → 160.000 ₫, thử lại sau mất phản hồi, PDF, xung đột 409, mở lại và xóa cả YC lẫn HT, khách khác nhận 404. |
+| 2026-12-22 | Kiểm tra kiểu và lint ban đầu | TypeScript và ESLint trong lúc tích hợp | FAIL | `admin-lint-types-final.log`, `lint-1.log` | Phần sao lưu chưa xong, bắt lỗi có thể đưa chi tiết PostgreSQL vào log. Đã sửa kiểu và chỉ báo bước thất bại. |
+| 2026-12-22 | Kiểm tra kiểu | npm run typecheck | PASS | `fa186d2`, `full-status.log` | Mã thoát 0. |
+| 2026-12-22 | Kiểm tra quy tắc | npm run lint | PASS | `full-lint.log`, `full-status.log` | Mã thoát 0. |
+| 2026-12-22 | Đóng gói | npm run build | PASS | `full-build.log` | Build thành công. |
+| 2026-12-22 | Hồi quy API và dữ liệu | npm run vitest có chọn bản sao thật | PASS | `full-vitest.log` | 376/376 trong 25 tệp. |
+| 2026-12-22 | Hồi quy trình duyệt | npm run test:e2e -- --workers=4 | PASS | `full-test-e2e.log` | 200/200 trên Chrome cục bộ. |
+| 2026-12-22 | Rò rỉ và phụ thuộc | Quét tệp Git, dist, log và npm audit --omit=dev | PASS | `scan-first.log`, `audit-public.log` | Không khớp mẫu bí mật hoặc giá trị đã so trong 270 tệp Git, 55 tệp dist và 39 log. npm không báo lỗ hổng phụ thuộc chạy thật. Không bao gồm log nhà cung cấp. |
+| 2026-12-22 | Preview · Guest lần đầu | Playwright trực tiếp sau fa186d2 | FAIL | `online-1.log` | Netlify báo thành công, trình duyệt chưa nhận CSP trên trang chủ. Giữ ca chờ kiểm tra lại. |
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
-100% hạng mục kiểm thử bắt buộc phải PASS. Cập nhật kết quả thật và bằng chứng vào bảng trên. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng lại, báo cáo và chờ chủ dự án duyệt Phase 14 và cho phép phát hành trước khi sang Phase 15.** Chưa được gộp nhánh.
+100% hạng mục kiểm thử bắt buộc phải PASS, có bằng chứng và kết quả thật. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng, báo cáo và chờ chủ dự án duyệt Phase 14 trước khi sang Phase 14B.** Chưa được gộp nhánh.
+
+<a id="phase-14b"></a>
+
+### Phase 14B — Tối ưu yêu cầu phi chức năng
+
+**Mục tiêu.** Đo và cải thiện trải nghiệm P0 trên Preview trong hạn mức miễn phí. Giữ nguyên quyền truy cập, nghiệp vụ và phạm vi dữ liệu riêng. Có thể cho khách hàng dùng thử song song khi được phép.
+
+- [ ] Chốt điều kiện đo, thiết bị, tốc độ mạng, số lần lặp và mục tiêu với chủ dự án trước khi sửa. Đo cùng kịch bản trước và sau, tách lần tải đầu, lần tải lại, lưu đệm, Neon vừa thức dậy và máy chủ đã sẵn sàng. Ghi riêng thời gian chờ Google, nhận OTP và thao tác nhập mã.
+- [ ] Đo từ khi xác thực xong đến màn hình đúng vai trò sử dụng được, chuyển trang, tải ảnh, API đọc và tương tác trên điện thoại lẫn máy tính. Ghi số mẫu và p95 khi đủ dữ liệu. Phân biệt số đo phòng thử và dữ liệu người dùng thực tế.
+- [ ] Rà soát gói JS, phông chữ, ảnh, truy vấn, số yêu cầu, công việc trùng lặp, lỗi mạng, phản hồi chậm và trạng thái chờ. Đối chiếu Netlify credits, Neon CU-giờ, lưu trữ và lưu lượng. Chỉ thử tải có kiểm soát trong ngân sách đã duyệt.
+- [ ] Tối ưu theo kết quả đo. Chạy lại kiểm thử chức năng và bảo mật bị tác động, kiểm tra quyền trước khi dùng cache và kiểm tra giảm chuyển động.
+
+**Mốc đề xuất để chốt sau đo gốc.** LCP ≤ 2,5 giây, INP ≤ 200 ms, CLS ≤ 0,1, chuyển trang có dữ liệu sẵn ≤ 500 ms, API đọc khi đã sẵn sàng p95 ≤ 800 ms, sau xác thực ≤ 2 giây. Lighthouse Performance máy tính ≥ 90, điện thoại ≥ 85 và Accessibility ≥ 90. Không thay INP bằng điểm Lighthouse. Ghi rõ chỉ số chưa đủ dữ liệu.
+
+| Ngày | Kịch bản, thiết bị và commit | Số mẫu | Trước | Sau | Mục tiêu đã chốt | Kết quả và bằng chứng |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+
+**Điều kiện qua Phase.** Báo cáo trước và sau, đạt các tiêu chí đã thống nhất và không làm sai chức năng hoặc lộ dữ liệu. Dừng chờ duyệt trước Phase 14C.
+
+<a id="phase-14c"></a>
+
+### Phase 14C — Khách hàng dùng thử, phản hồi và nghiệm thu nghiệp vụ
+
+- [ ] Chuẩn bị hướng dẫn ngắn và tài khoản thử tách vai trò trên Preview. Không dùng đơn thật hoặc thông tin đăng nhập gửi qua chat.
+- [ ] Chủ dự án tổng hợp phản hồi về đăng nhập, nội dung, mua hàng, giá, giao nhận, xác nhận đơn, đặt riêng, hỗ trợ, thông báo, Tổng quan và quản trị. Xác nhận rõ quy trình đặt và xử lý đơn với khách hàng.
+- [ ] Phân loại sự cố bảo mật, mất dữ liệu, sai nghiệp vụ, cải thiện trải nghiệm và tính năng mới. Dừng phát hành nếu có lỗi nghiêm trọng. Chủ dự án duyệt phạm vi sửa cụ thể, tách đề xuất P1/P2. Cập nhật đặc tả và kế hoạch trước khi triển khai phần thay đổi đã duyệt.
+- [ ] Kiểm thử trước khi sửa, giữ lịch sử lỗi, xác nhận lại với khách hàng. Trên đúng commit cuối, chạy lại hồi quy P0, kiểm tra bảo mật, phục hồi, quy trình liên vai trò, đo lại chỉ số 14B và rà soát danh sách trước phát hành. Không dùng kết quả của bản cũ thay cho bản đã sửa.
+
+| Mã | Vai trò, kịch bản và phản hồi | Ưu tiên | Quyết định và phạm vi | Commit | Kết quả và bằng chứng | Khách xác nhận |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+
+**Điều kiện qua Phase.** Khách hàng xác nhận các luồng cuối, toàn bộ kiểm tra bắt buộc đạt trên bản dự kiến phát hành và có phương án quay lui. Dừng và chờ chủ dự án duyệt Phase 14C cùng quyền phát hành riêng trước Phase 15.
 
 <a id="phase-15"></a>
 
@@ -1872,7 +1948,7 @@ Theo quyết định ngày 2026-12-19, kiểm tra trên Preview, ghi phiên bả
 
 #### 3) Các bước triển khai cụ thể
 
-- [ ] Xác nhận chủ dự án duyệt rõ việc phát hành, kiểm tra lại checklist và commit Phase 14. Nếu khác commit, quay lại Preview để kiểm thử, không gộp khi còn sai lệch.
+- [ ] Xác nhận chủ dự án duyệt rõ việc phát hành, kiểm tra lại checklist và commit cuối của Phase 14C. Nếu khác commit, quay lại Preview để kiểm thử, không gộp khi còn sai lệch.
 - [ ] Chuẩn bị môi trường phát hành P0 sạch, tách biệt. Kiểm tra Google Client, OTP, SMTP, URL tin cậy, callback, khóa ký riêng và thu hồi phiên. Kiểm tra quy trình khởi tạo Admin có đối chiếu riêng cho môi trường phát hành, không dùng script chỉ cho Preview với Production. Chỉ gộp PR `develop` vào `main` khi đã được duyệt và đủ điều kiện.
 - [ ] Xác nhận Netlify phát hành đúng bản, HTTPS, dấu hiệu dữ liệu mẫu và khả năng truy cập khi máy lập trình tắt. Ghi URL thật, commit, thời gian và trạng thái triển khai.
 - [ ] Chạy phần sau phát hành của checklist Go-Live. Kiểm tra từ phiên mới, mạng khác, sau khi database nghỉ và lúc kết nối lại. Đối chiếu dữ liệu bảo toàn bằng lần triển khai lại đã kiểm tra ở Preview, tránh phát hành thừa.
