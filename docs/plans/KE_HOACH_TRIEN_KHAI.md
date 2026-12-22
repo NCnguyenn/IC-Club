@@ -26,7 +26,7 @@
 | [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Đã kiểm thử | Chủ dự án yêu cầu chuyển sang Phase 12 (2026-12-20) |
 | [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Đã triển khai | Duyệt có điều kiện (2026-12-20) · [Kiểm tra bù tại Phase 14](#bo-sung-12) |
 | [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Đã triển khai trên Preview | Duyệt có điều kiện (2026-12-21) · [Kiểm tra bù tại Phase 14](#bo-sung-13) |
-| [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 | Đã triển khai Trang chủ nội bộ, Về CLB, Thành tích, Sản phẩm, Cửa hàng và Quản lý đơn hàng | Đã duyệt Trang chủ, Thành tích, Sản phẩm và các mockup Về CLB, Cửa hàng, Quản lý đơn hàng. Chờ duyệt kết quả Cửa hàng và Quản lý đơn hàng. Tạm gác Dashboard |
+| [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 và riêng G06 được duyệt làm sớm | Đã triển khai Trang chủ nội bộ, Về CLB, Thành tích, Sản phẩm, Cửa hàng, Quản lý đơn hàng và Tổng quan | Đã duyệt Trang chủ, Thành tích, Sản phẩm và các mockup Về CLB, Cửa hàng, Quản lý đơn hàng, Tổng quan A. Chờ duyệt kết quả Cửa hàng, Quản lý đơn hàng và Tổng quan |
 | [Phase 14](#phase-14) | Sao lưu, phục hồi và duyệt bản P0 trên Preview | A01–A03, A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 15](#phase-15) | Phát hành P0 và xác nhận chạy ổn định | Hồi quy P0 và vận hành | Chưa bắt đầu | Chưa duyệt |
 
@@ -1624,6 +1624,15 @@ Chủ dự án duyệt mockup G01 cho Admin chính và Phó Admin. Tạm gác Da
 - [x] Dấu gạch dưới chuyển theo bộ lọc, làm nổi đơn vừa cập nhật, hiệu ứng hộp thoại và giảm chuyển động. Danh sách giữ lịch 60 giây khi tab hiển thị. Chi tiết có Làm mới và tùy chọn chuông, không mở thêm lịch kiểm tra.
 - [ ] Chờ duyệt kết quả G01. Nghiệm thu phiên thật cùng các ca đã gom ở Phase 14. Chưa chuyển Phase.
 
+#### Tổng quan Ban Chủ nhiệm · 2026-12-22
+
+Khách hàng chốt phương án A và chủ dự án yêu cầu triển khai. Thực hiện sớm riêng G06 ở `/admin/tong-quan` trong đợt 13B, commit `f463468`. Giữ nguyên trạng thái đơn, quy trình giao nhận và lịch nghiệm thu D06 ở Phase 21. Không thay đổi cấu trúc dữ liệu.
+
+- [x] Dùng chung khung quản trị với Đơn hàng. Hero tràn chiều ngang, ảnh ATmega32U4 theo mẫu, lời chào theo giờ Việt Nam, 4 chỉ số, danh sách phiếu, đơn và dải sản phẩm. Nguồn ảnh và giấy phép đi kèm tại `web/src/admin/ATmega32U4.txt`.
+- [x] Bốn chỉ số dẫn tới danh sách đã lọc. Đơn chờ xác nhận có trạng thái `PENDING`. Phiếu mới là `NEW`. Bộ lọc “Chờ CLB trả lời” lấy phiếu `IN_PROGRESS` còn tồn tại mà tin cuối do khách gửi hoặc CLB chưa gửi tin nào. Sản phẩm cần báo giá có giá trống, đang hiện và thuộc danh mục đang hiện.
+- [x] API chỉ đọc theo phiên, tài khoản và quyền hiện tại. Phó Admin không nhận số khách hay liên kết danh sách khách. Dùng lịch 60 giây, dừng khi ẩn tab hoặc mất mạng và có nút Làm mới.
+- [ ] Duyệt kết quả giao diện và đối chiếu dữ liệu qua hai phiên quản trị thật tại Phase 14. Giữ bộ ảnh duyệt `BTEC-13B-Tong-quan-Admin-V3-AB` và bằng chứng `BTEC-13B-Tong-quan-Admin-V3-Verification` ngoài Git và dist.
+
 #### 4) Tiêu chí nghiệm thu
 
 Chạy typecheck, lint, build, Vitest và Playwright hồi quy. Kiểm tra Preview ở 320, 390, 768 và 1366 px cho Guest, Customer, Phó Admin và Admin chính. Đính kèm bằng chứng trước và sau, kiểm tra không tràn ngang, mất nút, mất tiêu điểm, lộ dữ liệu riêng hoặc sai nghiệp vụ, gồm ba điều kiện Mục 6.2. Chạy lại các luồng bị tác động trước khi chuyển sang nghiệm thu tổng thể.
@@ -1702,6 +1711,14 @@ Chạy typecheck, lint, build, Vitest và Playwright hồi quy. Kiểm tra Previ
 | 2026-12-22 | Đơn hàng · Preview PR #1 lần hai | Đối chiếu tài nguyên sau khi đẩy `f22ebe2` | PASS | `deploy-second.log`, [lượt triển khai](https://app.netlify.com/projects/btec-ic-club/deploys/6b29ebe8b376105d5641b58f) | Cả URL PR và URL riêng đều trả HTTP 200. Hai tệp `index-BFYaWfnI.js` và `index-SxtFMsiw.css` trùng bản build cục bộ và có khung quản trị mới. |
 | 2026-12-22 | Đơn hàng · Chrome trên Preview | 4 vai trò × 5 độ rộng, chụp giao diện với dữ liệu mẫu | PASS | `roles.cjs`, `preview.log`, `previewUI.log`, `G01-Don-hang.zip` | 20/20 lượt. Guest thật về đăng nhập và không gọi API quản trị. Mô phỏng API cho Customer, Phó Admin và Admin chính để kiểm tra giới hạn giao diện, menu, bộ lọc, chi tiết và đóng hộp thoại. Không tràn ngang, không lỗi trang. 26 cặp ảnh so với mockup đạt 92,20–98,36% theo phép đo trên. |
 | 2026-12-22 | Đơn hàng · phiên quản trị thật | Hai người cùng xử lý một đơn trên Preview sau khi đổi giao diện | Chưa chạy | Chuyển Phase 14 | Chưa thử bằng hai phiên quản trị thật trong đợt này. Ca xung đột giao diện dùng phản hồi 409 mô phỏng. |
+| 2026-12-22 | Tổng quan · kiểm thử trước triển khai | Vitest và Playwright | FAIL | `api-red.log`, `ui-red.log` | Chưa có Function, Vite trả 404. Cả 4 ca trình duyệt ban đầu chưa có màn hình và điều hướng tương ứng. |
+| 2026-12-22 | Tổng quan · dữ liệu | PostgreSQL cục bộ qua PGlite, phiên Neon Auth mô phỏng, Vite | PASS | `api-green.log` | 13/13 ca của hai tệp. Kiểm tra quyền, sai tài khoản, thu hồi quyền, phiếu mới, tin cuối, hoàn tất, xóa, giá, hàng ẩn, đơn và giới hạn số dòng. |
+| 2026-12-22 | Tổng quan · căn ảnh lần đầu | Chrome, 5 độ rộng | FAIL | `first.log`, `first-*.png` | 83,85–89,74% điểm ảnh trong ngưỡng. Thẻ sản phẩm cắt lệch ảnh, chiều cao ở máy tính bảng dư 35 px. |
+| 2026-12-22 | Tổng quan · đồng bộ | Vitest kiểm tra số lần đọc thay đổi | FAIL | `poll-red.log` | Mốc không đổi vẫn gọi luồng thông báo. Sau sửa chỉ đọc thêm khi có thay đổi, vẫn tải lại số sản phẩm cần báo giá. |
+| 2026-12-22 | Tổng quan · bàn phím | Playwright toàn bộ lần đầu | FAIL | `final-e2e.log` | 188/189. Khi chuyển sản phẩm bằng Enter, chỉ 14% thẻ mới nằm trong màn hình. Đã cuộn dải ảnh vào vùng nhìn thấy. |
+| 2026-12-22 | Tổng quan · hồi quy sau sửa | Typecheck, lint, build, Vitest, Playwright 4 worker và rà soát tệp | PASS | `rail-fix.log`, `verified-*.log`, `scan.log` | 361/361 Vitest, 189/189 Playwright. Kiểm tra 27 tệp đã chọn và 55 tệp trong dist, không phát hiện bí mật theo phép rà soát. Ảnh chip khớp tệp nguồn của mẫu A. |
+| 2026-12-22 | Tổng quan · ảnh sau sửa | Chrome, dữ liệu mô phỏng, 320, 390, 768, 1.366 và 1.440 px | PASS | `local.log`, `local-*.png`, `shot.cjs` | Không tràn ngang. Năm cặp ảnh có 92,18–96,93% điểm ảnh lệch tối đa 10/255 mỗi kênh RGB, tính cả phần lệch chiều cao. Kiểm tra thêm tên dài và menu Phó Admin. |
+| 2026-12-22 | Tổng quan · Preview lần đầu | Đối chiếu HTML, JS, CSS và GET API ẩn danh trên URL PR và URL riêng | FAIL | `first-preview.log`, [lượt triển khai](https://app.netlify.com/projects/btec-ic-club/deploys/6b29f52b566632c54aa8a974) | Sau `f463468`, GitHub và Netlify báo sẵn sàng nhưng hai URL đều trả JS và CSS cũ, API trả 404. Đã đối chiếu mã Git trên GitHub của Dashboard và Function đúng với máy cục bộ. |
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
@@ -2073,6 +2090,8 @@ Khách dùng thiết bị thứ hai để tiếp tục mua sắm, đọc yêu c�
 <a id="phase-21"></a>
 
 ### Phase 21 — Dashboard và các bước giao nhận
+
+**Cập nhật 22/12/2026.** G06 đã được triển khai sớm theo mẫu A trong Phase 13B. Khi đến Phase 21, kiểm tra lại số liệu, bộ lọc và quyền trên dữ liệu giao nhận mới. D06 chưa triển khai.
 
 #### 1) Mục tiêu & mã yêu cầu liên kết
 
