@@ -28,7 +28,7 @@
 | [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Đã triển khai trên Preview | Duyệt có điều kiện (2026-12-21) · [Kiểm tra bù tại Phase 14](#bo-sung-13) |
 | [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 và riêng G06 được duyệt làm sớm | Hoàn thành | Đã duyệt (2026-12-22) · [Kiểm tra tích hợp bằng phiên thật tại Phase 14](#kiem-thu-chung-14) |
 | [Phase 14](#phase-14) | Kiểm thử nghiệp vụ, bảo mật, sao lưu và phục hồi trên Preview | Toàn bộ P0, gồm G06 đã làm sớm | [Hoàn thành có điều kiện, còn việc trước phát hành](#chot-14) | Duyệt có điều kiện (2026-12-22) |
-| [Phase 14B](#phase-14b) | Tối ưu yêu cầu phi chức năng | Hiệu năng, trải nghiệm và hạn mức | Đã tối ưu đợt 1, chưa đạt hết mục tiêu | Chưa duyệt |
+| [Phase 14B](#phase-14b) | Tối ưu yêu cầu phi chức năng | Hiệu năng, trải nghiệm và hạn mức | Đang tối ưu, chưa đạt hết mục tiêu | Chưa duyệt |
 | [Phase 14C](#phase-14c) | Khách hàng dùng thử và nghiệm thu thay đổi | Phản hồi, quy trình nghiệp vụ và hồi quy P0 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 15](#phase-15) | Phát hành P0 và xác nhận chạy ổn định | Hồi quy P0 và vận hành | Chưa bắt đầu | Chưa duyệt |
 
@@ -2083,6 +2083,18 @@ Chủ dự án cho phép chuyển sang 14B có điều kiện. Quyết định n
 - Máy tính và điện thoại đều có 1/3 lượt tải đầu trang công khai trên Preview vượt mốc 2500 ms, lần lượt 2796 và 2644 ms. LCP tải lại trang này chậm thêm 24 và 160 ms, vẫn trong ngưỡng. Không dùng trung vị 3 lần để suy ra phân vị của người dùng thực. Lighthouse dùng cách mô phỏng riêng, LCP điện thoại trong báo cáo Lighthouse cục bộ là 3156 ms, Preview 2015 ms.
 - Preview có 9/8 tài nguyên theo Resource Timing ở trang công khai và 5/4 ở trang đăng nhập. Dữ liệu truyền khi tải lại tương ứng 3000/2700 B và 1800/1500 B. Không mở rộng bộ nhớ đệm dữ liệu riêng. Chỉ dùng dữ liệu đang hiển thị trong cùng phiên của bốn trang CLB. Kiểm tra lại phiên khi Quay lại giữa các trang, gỡ nội dung khi đổi phiên và giữ lịch cấp lại URL ảnh.
 - Lượt đầu gọi `/api/me` trong bài đo API giảm từ 6555 xuống 2702 ms. Chưa có bằng chứng compute đã ngủ trước lượt đó. Không chủ động dừng dịch vụ. Đã giữ Pool cho giao dịch, dùng [Neon HTTP](https://neon.com/docs/serverless/serverless-driver) cho các truy vấn đọc độc lập, vẫn kiểm tra phiên và quyền trong API. Cần tách thời gian mạng, xác thực, truy vấn và ký URL ảnh khi phân tích tiếp. [Netlify](https://docs.netlify.com/build/functions/configuration/) giới hạn tùy chọn vùng Functions theo gói. Chưa xác nhận vùng thực của dự án, chưa đổi cấu hình hoặc nâng gói.
+
+#### Đợt 2 ngày 22/12/2026 — Tải lại và tương tác đầu tiên
+
+- Đã đối chiếu lại bản `524625c`. Cả URL của lần triển khai và PR #1 đều trả gói index-5ksjIV5n.js khớp nội dung cục bộ (`closing-bundle-524625c.log`). Phông hệ thống dùng cho phần công khai. Trong ứng dụng có thêm Be Vietnam Pro tự lưu trữ cho các màn hình nội bộ.
+- Trang HTML đối chứng chỉ có bốn câu hỏi và không có ảnh cũng ghi nhận lần bấm 272 ms khi vừa mở Chrome. Cùng bài thử trên website sau khi trình duyệt khởi động trước 800 ms được 104/96/104 ms. Thử nghiệm loại bỏ mặt nạ ảnh hoặc thay bằng lớp phủ không cải thiện ổn định. Giữ giao diện đã duyệt, giữ nguyên kết quả FAIL khi tương tác ngay (`control.log`, `isolate.log`, `overlay.log`).
+- Bản cũ yêu cầu xác nhận lại cả JS và CSS đã có mã phiên bản. Vite nay tạo [tệp _headers của Netlify](https://docs.netlify.com/manage/routing/headers/) trong thư mục xuất bản. Liệt kê chính xác 80 đường dẫn có mã phiên bản, không áp dụng mẫu toàn thư mục. Giữ nguyên quy tắc cho HTML, logo, ảnh bìa tên cố định, URL ảnh riêng và API.
+
+| Ngày | Kịch bản, thiết bị và commit | Số mẫu | Trước | Sau | Mục tiêu đã chốt | Kết quả và bằng chứng |
+|---|---|---|---|---|---|---|
+| 2026-12-22 | TDD lưu tệp có mã phiên bản | 2 lần | Thiếu tệp quy tắc | Lượt tiếp theo thiếu WOFF2 | Chỉ lưu tài nguyên tĩnh có phiên bản | FAIL · `cache-red.log`, `font-red.log`. |
+| 2026-12-22 | Hồi quy `620b39a` | 27 tệp Vitest | Thiếu quy tắc | 4/4 ca hiệu năng, 396/396 Vitest có phục hồi, 205/205 Playwright | Giữ nghiệp vụ | PASS · `font-typecheck.log`, `font-lint.log`, `font-build.log`, `font-vitest.log`, `font-full.log`, `cache-test.log`. Gói JS và CSS không đổi. |
+| 2026-12-22 | Preview `620b39a` | 2 URL | Netlify báo thành công | JS, CSS và WOFF2 vẫn trả max-age=0, must-revalidate | immutable cho tệp có phiên bản | FAIL · `headers-620b39a.log`. Nội dung đúng, CSP và no-store của API giữ nguyên. |
 
 #### Hạn mức và việc còn mở
 
