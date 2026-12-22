@@ -1811,7 +1811,7 @@ Thực hiện các ca làm hết phiên như đặt lại mật khẩu sau khi h
 
 - [ ] **Mật khẩu Ban Chủ nhiệm.** Dùng tài khoản thử để kiểm tra đăng nhập, đăng nhập lỗi, đặt lại mật khẩu và thu hồi phiên. Xác nhận ứng dụng không lưu mật khẩu trong hồ sơ, không trả lại mật khẩu hoặc mã băm qua API, không để mật khẩu, OTP, mã phiên hay khóa riêng xuất hiện trong URL, nhật ký, bộ nhớ lưu trữ của trang, Git, gói công khai, ảnh hoặc tệp bằng chứng. Không ghi nội dung yêu cầu đăng nhập vào bằng chứng. Kiểm tra mật khẩu cũ và phiên cũ bị từ chối sau khi đặt lại.
 - [ ] **Quyền máy chủ và dữ liệu riêng.** Đối chiếu vai trò, chủ sở hữu, phương thức đăng nhập và phiên bản quyền trên từng luồng, kể cả ảnh riêng, PDF, phản hồi 304 và thông báo. Kiểm tra cookie phiên theo Mục 6.3, kiểm tra nguồn yêu cầu ghi, giới hạn tần suất, đầu vào, ảnh tải lên và phản hồi lỗi. Không lộ dữ liệu khi đổi tài khoản, mất quyền hoặc dùng bộ nhớ đệm.
-- [ ] **HTTPS và chứng chỉ TLS.** Trên đúng tên miền Preview, kiểm tra chuỗi tin cậy, tên miền, thời hạn, chuyển hướng HTTP sang HTTPS, tài nguyên tải qua HTTPS và các tiêu đề bảo vệ. Ghi nhận chính sách HSTS, CSP, chống nhúng trang, loại nội dung, nguồn giới thiệu và cache dữ liệu riêng. Phân biệt kết quả kết nối HTTPS với kết quả kiểm tra mật khẩu. Kiểm tra lại tên miền phát hành tại Phase 15.
+- [x] **HTTPS và chứng chỉ TLS.** Trên đúng tên miền Preview, kiểm tra chuỗi tin cậy, tên miền, thời hạn, chuyển hướng HTTP sang HTTPS, tài nguyên tải qua HTTPS và các tiêu đề bảo vệ. Ghi nhận chính sách HSTS, CSP, chống nhúng trang, loại nội dung, nguồn giới thiệu và cache dữ liệu riêng. Phân biệt kết quả kết nối HTTPS với kết quả kiểm tra mật khẩu. Kiểm tra lại tên miền phát hành tại Phase 15.
 - [ ] **Bằng chứng và sao lưu.** Kiểm tra quyền đọc bản sao lưu, mã hóa, phục hồi ở môi trường biệt lập và giới hạn thông tin xuất ra khi gặp lỗi. Ghi kết quả từng luồng vào bảng Phase 14, kèm commit, thời điểm, vai trò, thiết bị và bằng chứng đã che thông tin. Giữ lịch sử FAIL, ghi rõ ca chưa chạy hoặc chưa đủ bằng chứng. Nếu phát hiện rò rỉ, dừng phát hành, xử lý phạm vi ảnh hưởng và kiểm tra lại.
 
 <a id="bo-sung-13"></a>
@@ -1831,9 +1831,9 @@ Theo phê duyệt có điều kiện ngày 2026-12-21, dùng cùng phiên A, B, 
 Theo phê duyệt có điều kiện ngày 2026-12-20, gộp các ca sau vào đợt hồi quy P0 trên cùng bản Preview của Phase 14. Dùng dữ liệu thử riêng cho cả phiếu đặt làm riêng (YC) và hỗ trợ kỹ thuật (HT). Giữ nguyên các phiên thử còn hợp lệ, dùng các hồ sơ trình duyệt tách biệt. Hoàn tất việc cần quyền Phó Admin trước khi thử thu hồi để hạn chế đăng nhập lại.
 
 - [ ] **C là chủ phiếu, D là khách khác.** C mở và gửi được qua danh sách lẫn liên kết. Khi đổi sang D qua Google hoặc OTP, đúng liên kết cũ không cho xem hoặc nhắn. Kiểm tra cả tab cũ, nút Quay lại và API, không lộ tiêu đề hoặc nội dung.
-- [ ] **B là Phó Admin.** Trả lời và kiểm tra chuyển từ Mới sang Đang trao đổi, đánh dấu Hoàn tất, xác nhận C gửi tiếp thì phiếu mở lại. B không thấy nút xóa và API xóa từ chối.
-- [ ] **A là Admin chính.** Trên phiếu thử riêng, hủy hộp thoại rồi kiểm tra phiếu vẫn còn. Xác nhận xóa đúng mã. Kiểm tra danh sách, liên kết và tab cũ không còn truy cập được, không ghi thêm tin.
-- [ ] **Thu hồi quyền trên phiếu còn hiệu lực.** Dùng phiếu chưa xóa để phân biệt mất quyền với mất phiếu. A thu hồi quyền Phó Admin trong kịch bản thử. Tab cũ của B không được đọc, gửi hoặc giữ dữ liệu riêng. Đối chiếu và khôi phục quyền thử sau ca theo thỏa thuận với chủ dự án.
+- [x] **B là Phó Admin.** Trả lời và kiểm tra chuyển từ Mới sang Đang trao đổi, đánh dấu Hoàn tất, xác nhận C gửi tiếp thì phiếu mở lại. B không thấy nút xóa và API xóa từ chối.
+- [x] **A là Admin chính.** Trên phiếu thử riêng, hủy hộp thoại rồi kiểm tra phiếu vẫn còn. Xác nhận xóa đúng mã. Kiểm tra danh sách, liên kết và tab cũ không còn truy cập được, không ghi thêm tin.
+- [x] **Thu hồi quyền trên phiếu còn hiệu lực.** Dùng phiếu chưa xóa để phân biệt mất quyền với mất phiếu. A thu hồi quyền Phó Admin trong kịch bản thử. Tab cũ của B không được đọc, gửi hoặc giữ dữ liệu riêng. Đối chiếu và khôi phục quyền thử sau ca theo thỏa thuận với chủ dự án.
 
 Ghi kết quả từng ca vào bảng Phase 14 cùng commit, thời điểm và bằng chứng đã che thông tin. Không ghi liên kết chứa khóa theo dõi. Chưa chạy thật thì giữ nguyên trạng thái chờ.
 
@@ -1854,6 +1854,13 @@ Theo quyết định ngày 2026-12-19, kiểm tra trên Preview, ghi phiên bả
 - Dùng kho lưu sao lưu riêng ngoài Git. Ghi thông tin kiểm tra đã che dữ liệu trong bảng Phase này, không đính kèm bản dump.
 - Kiểm thử tự động tại `tests/p0-restore.test.ts`.
 
+#### Vận hành sao lưu theo Mục 6.5
+
+1. Hằng ngày và trước thay đổi lớn, người vận hành do chủ dự án chỉ định đối chiếu dự án, nhánh Preview không phải nhánh chính và kết nối trực tiếp. Nạp tên môi trường, mã nhánh từ CLI và đường dẫn pg_dump đúng phiên bản trong tiến trình chạy. Chạy `npm run backup:preview`. Công cụ chỉ đọc nhánh đã khớp, xuất dữ liệu public tại cùng mốc và lấy các phiên bản ảnh tương ứng. Giữ bản tốt trước đó nếu thiếu tệp, lỗi TLS hoặc không đối chiếu được nhánh.
+2. Bản thử mã hóa nằm trong `%LOCALAPPDATA%/BTEC-IC-Club/Backups/Phase14`. Trên máy kiểm tra, đặt `P0_ARCHIVE` thành tên tệp vừa tạo rồi chạy `npm run backup:verify`. Ghi giờ, phiên bản, dung lượng, số dòng, kết quả đối chiếu và thời gian khôi phục. Báo chủ dự án nếu lỗi và chạy lại sau khi xử lý. Không đính kèm tệp sao lưu hay dữ liệu liên hệ vào báo cáo.
+3. Trước phát hành, trước mở bán và hằng tháng, người vận hành phục hồi biệt lập, Admin chính kiểm tra độc lập số đơn, tổng tiền, tiếng Việt trên PDF, quyền, chủ phiếu và ảnh. Kiểm tra riêng khả năng lấy lại quyền quản lý Neon Auth qua tài khoản quản trị nhà cung cấp, đối chiếu cấu hình xác minh, OAuth và thu hồi phiên. Chưa phục hồi danh tính từ bản public.
+4. Hai lần chạy ngày 22/12 là diễn tập thủ công. [DPAPI CurrentUser](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.dataprotectionscope) phụ thuộc tài khoản Windows tương ứng. Trước vận hành cần chốt người phụ trách và người đối soát, lịch tự động, nơi lưu ngoài máy và cách phục hồi khi mất máy, kiểm soát quyền truy cập cùng chi phí. Không tự chạy công cụ Preview trên Production.
+
 #### 3) Các bước triển khai cụ thể
 
 - [x] Viết kiểm thử phát hiện bản thiếu ảnh, sai mã kiểm tra, mất chủ phiếu hoặc sai tổng. Chạy diễn tập ở nơi biệt lập, không phục hồi đè bản đang chạy.
@@ -1870,6 +1877,8 @@ Theo quyết định ngày 2026-12-19, kiểm tra trên Preview, ghi phiên bả
 - **Người vận hành và Admin chính** đối soát bản phục hồi, kiểm tra tài khoản thử, phông PDF, số đơn, giá và danh sách ảnh. **Chủ dự án** đối chiếu URL Preview, mã commit và bảng kết quả trước khi quyết định cho gộp.
 
 #### 5) Bảng ghi nhận kết quả test
+
+Đợt trình duyệt 22/12/2026 dùng [Deploy Preview PR #1](https://deploy-preview-1--btec-ic-club.netlify.app) tại `dcfc71f`, mã ứng dụng `fa186d2`, Chrome 158.0.8127.110 trên Windows. Tệp bằng chứng nằm ngoài Git tại thư mục cục bộ `BTEC-Phase14-Verification`. Thời gian trong `live-14.log` là UTC, cộng 7 giờ để đối chiếu giờ Việt Nam. Các dòng mở cửa sổ và sự kiện phiên dùng nhãn cửa sổ ban đầu. Hai cửa sổ quản trị đăng nhập chéo nhãn. Khi chạy nghiệp vụ, công cụ ánh xạ theo vai trò thực tế từ máy chủ, A là ADMIN và B là SUB_ADMIN. Đã đối chiếu bốn ID khác nhau trước khi đổi quyền, không lưu các ID vào bảng.
 
 | Ngày chạy | Hạng mục test | Lệnh / Kịch bản | Kết quả (PASS/FAIL) | Bằng chứng (log/commit) | Ghi chú |
 |---|---|---|---|---|---|
@@ -1891,10 +1900,45 @@ Theo quyết định ngày 2026-12-19, kiểm tra trên Preview, ghi phiên bả
 | 2026-12-22 | Hồi quy trình duyệt | npm run test:e2e -- --workers=4 | PASS | `full-test-e2e.log` | 200/200 trên Chrome cục bộ. |
 | 2026-12-22 | Rò rỉ và phụ thuộc | Quét tệp Git, dist, log và npm audit --omit=dev | PASS | `scan-first.log`, `audit-public.log` | Không khớp mẫu bí mật hoặc giá trị đã so trong 270 tệp Git, 55 tệp dist và 39 log. npm không báo lỗ hổng phụ thuộc chạy thật. Không bao gồm log nhà cung cấp. |
 | 2026-12-22 | Preview · Guest lần đầu | Playwright trực tiếp sau fa186d2 | FAIL | `online-1.log` | Netlify báo thành công, trình duyệt chưa nhận CSP trên trang chủ. Giữ ca chờ kiểm tra lại. |
+| 2026-12-22 | Preview · Guest và CSP | Playwright online trên PR #1 sau dcfc71f | PASS | `online-2.log` | 1/1. Trang công khai tải được ảnh, kiểm tra TLS và các tiêu đề bảo vệ. Guest vào danh sách khách phải đăng nhập, API trả 401 chỉ có lỗi. |
+| 2026-12-22 | Preview · HTTPS | Chuyển hướng và kiểm tra tên miền PR #1 | PASS | `public-check.log` | HTTP 301 về đúng HTTPS. TLS 1.3, chuỗi tin cậy và tên khớp, chứng chỉ tới 19/03/2027 UTC. Trang chủ, đăng nhập và hai trang Admin có HSTS, CSP, chống nhúng, nosniff và chính sách nguồn giới thiệu. Hai trang Admin có no-store. |
+| 2026-12-22 | Chrome cục bộ · P0 | npm run test:e2e -- tests/e2e/p0.spec.ts | PASS | `local-p0-final.log` | 3/3. Đổi giá, xung đột đơn, PDF, đổi khách và tab cũ trên cả hai loại phiếu. Phiên cục bộ mô phỏng. |
+| 2026-12-22 | Preview · màn hình khách | C mở Cửa hàng ở 320, 390, 768 và 1366 px | PASS | `live-14.log` 06:02–06:03 UTC, `guest-after-login-*.png` | Bốn khung Chrome không tràn ngang, không ghi nhận vi phạm CSP. Ảnh đã che vùng thông tin cá nhân. Đây là kích thước giả lập. |
+| 2026-12-22 | Preview · 304 | Kiểm tra cùng bộ tiêu đề như phản hồi JSON | FAIL | `live-14.log` 06:04:06 và 06:04:30 | Chrome thấy no-store và ETag trên 304, không thấy nosniff và Referrer-Policy. Giữ riêng khác biệt này khi đối chiếu cấu hình Netlify. Không tính ca đủ ba tiêu đề trên 304 là đạt. |
+| 2026-12-22 | Preview · danh sách khách | Phân quyền trước khi xử lý ETag | PASS | `live-14.log` 06:04, 06:10, 06:20–06:21, 06:25 | A nhận 200 phân trang với ba trường từng khách, 304 không có JSON khi còn quyền. Cùng ETag, B/C/D nhận 403, Guest nhận 401. Không có số lượng hoặc hồ sơ trong lỗi. Vào thẳng URL ở B/C/D không hiện bảng. |
+| 2026-12-22 | Preview · Tổng quan và ảnh | A, B đối chiếu bộ lọc, C xem ảnh sản phẩm | PASS | `live-14.log` 06:05 và 06:10 | 4 số liệu khớp danh sách. Chrome 1366 và 768 px không tràn ngang trên Tổng quan. Kiểm tra mẫu WebP có cache riêng, thời hạn liên kết 900 giây. |
+| 2026-12-22 | Preview · giá và đơn | A tạo mẫu ẩn, B hiện và đổi giá, C xác nhận, B và A xử lý cùng đơn | PASS | `live-14.log` 06:05–06:07 | Ghi sản phẩm cũ trả 409. Giá 120.000 → 160.000 ₫ trả 409 lúc đặt, chưa xác nhận không tăng số đơn. Sau đồng ý có đúng một đơn kể cả gửi lại. A, B, C và PDF thống nhất 160.000 ₫. B xác nhận, A dùng trạng thái cũ nhận 409. D đọc đơn nhận 404. Đã ẩn lại mẫu, C nhận 404. |
+| 2026-12-22 | Preview · tab ẩn lần đầu | Chuyển tab dưới Playwright | FAIL | `live-14.log` 06:07–06:08 | Chrome vẫn báo tab hiện. Không dùng khoảng đo này để kết luận về polling. |
+| 2026-12-22 | Preview · hai loại phiếu | C tạo YC và HT, thử lại, D dùng đúng liên kết của C | PASS | `live-14.log` 06:08, 06:21 và 06:25 | Mỗi mã xuất hiện một lần. C đọc được, D đọc và gửi đều 404 trên hai loại phiếu. Giao diện D chặn liên kết HT cả khi Quay lại và tải lại. Guest nhận 401 với phiếu HT, đơn, Tổng quan và danh sách khách. Kiểm tra C và D trong hai hồ sơ Chrome riêng. |
+| 2026-12-22 | Preview · thông báo và đồng bộ | A cho phép thông báo, B từ chối, đo lượt cập nhật | PASS | `live-14.log` 06:07–06:11, 06:15 và 06:20 | Quyền trình duyệt do Playwright đặt. Chrome nhận nội dung chung, B có thông báo trong trang. Có sự kiện đơn, YC và HT với dữ liệu tối thiểu. Sáu khoảng giữa các lần bắt đầu tải tự động là 64, 69, 65, 68, 68, 65 giây, gồm thời gian chờ phản hồi. Phiếu hỏi giá có một thông báo sau khoảng 21 giây. Chưa quan sát màn hình khóa Windows. |
+| 2026-12-22 | Preview · dừng và bù | B làm mới, ẩn tab 122 giây, mất mạng 122 giây | PASS | `live-14.log` 06:07, 06:09–06:11 và 06:14–06:17 | Đã tắt ép tiêu điểm, Chrome xác nhận tab ẩn. Không gọi danh sách hay luồng thay đổi khi ẩn. Tab hiện nhưng ngoại tuyến không gọi API. Mỗi lần trở lại có một lượt lấy thay đổi và một lượt tải danh sách, giữ bộ lọc hỗ trợ. |
+| 2026-12-22 | Preview · hội thoại | B trả lời, hoàn tất, C gửi tiếp, B đọc lại | PASS | `live-14.log` 06:10–06:11, 06:22 | Cả YC và HT chuyển Mới → Đang trao đổi → Hoàn tất → Đang trao đổi. B không có nút xóa trên phiếu đã mở và API xóa trả 403 cho cả hai. |
+| 2026-12-22 | Preview · thao tác xóa lần đầu | A tìm nút xóa khi khung thông tin đang gập | FAIL | `live-14.log` 06:15:44 | Cửa sổ 636 px cần mở mục thông tin trước. Công cụ chờ hết hạn, chưa xóa phiếu. |
+| 2026-12-22 | Preview · xóa thử | A mở thông tin, hủy rồi xác nhận đúng mã YC thử | PASS | `live-14.log` 06:16 và 06:20 | Hủy vẫn đọc được. Sau xóa mềm, API C đọc và gửi đều 404, A đọc 404, danh sách C không còn mã, tab cũ tải lại không còn tiêu đề. Giữ HT để thử đổi quyền. |
+| 2026-12-22 | Preview · phiên | Kiểm tra bốn danh tính riêng, cờ cookie và phản hồi | PASS | `live-14.log` 06:17 và 06:20 | HttpOnly, Secure, SameSite=Lax, đúng host và đường dẫn gốc. A/B dùng cookie phiên. C/D có hạn lưu. Không thấy khóa đăng nhập trong các tên khóa lưu trữ đã so hoặc trường bí mật trong JSON đã kiểm. Không thu giá trị mật khẩu. |
+| 2026-12-22 | Preview · hỏi báo giá | C từ Cửa hàng mở hỗ trợ, giả lập mất phản hồi sau 201, gửi lại | PASS | `live-14.log` 06:19 | Có sẵn tiêu đề và chủ đề. Lần thử lại cùng bản nháp và mã yêu cầu nhận 200 đúng phiếu, C có một dòng, A và B mỗi bên một sự kiện. |
+| 2026-12-22 | Preview · gửi từ danh sách | Đọc từ B ngay khi ô soạn của C còn chứa nội dung | FAIL | `live-14.log` 06:20:34 | Lần đối chiếu đầu chưa thấy đúng một tin. Điều kiện chờ của công cụ chưa phân biệt ô soạn với tin đã gửi. |
+| 2026-12-22 | Preview · gửi từ danh sách | Đọc lại mà không gửi thêm | PASS | `live-14.log` 06:20:57 | Ô soạn C rỗng, B nhận đúng một bản tin từ luồng danh sách → chi tiết HT. |
+| 2026-12-22 | Preview · chuẩn bị đổi quyền | Dùng lại tab phụ đã đóng sau ca ẩn | FAIL | `live-14.log` 06:21:53 | Chưa thay đổi quyền. Mở tab phụ cùng phiên và đối chiếu lại cả hai vai trò. |
+| 2026-12-22 | Preview · thu hồi cuối lượt | A thu hồi rồi cấp lại B trên phiếu HT còn hiệu lực | PASS | `live-14.log` 06:22:37–06:23:22 | Xác nhận nhánh Preview và danh tính bằng giao dịch chỉ đọc. Phiên bản tăng 1 khi thu hồi. Tab B đang mở gửi 401, đọc và gửi API 401. Tab ẩn không hiện lại phản hồi 200 đã giữ chậm, cả hai tab sạch. Sau cấp lại, xác nhận SUB_ADMIN và phiên bản tăng tổng cộng 2. Phiên cũ vẫn 401, A đọc đúng phiếu, không có tin bị từ chối. Chủ dự án đặt lại mật khẩu B sau. |
+| 2026-12-22 | Preview · Chrome thật | Ẩn bảng khách của A, ẩn Trang chủ của C, quay lại | PASS | `live-14.log` 06:25 | Bảng biến mất khi ẩn, tuyết dừng. Khi trở lại, /api/me trả 200 và nội dung hiển thị lại. |
+| 2026-12-22 | Preview · Google | Bấm Tiếp tục với Google trong cửa sổ thử cô lập | FAIL | `live-14.log` 06:26:25 | Đã tới Google, không có prompt=select_account. Dừng trước khi đăng nhập. Chưa xác nhận đổi tài khoản trên Chrome đang có phiên Google. Không sửa giao dịch OAuth. |
+| 2026-12-22 | Preview · sao lưu sau lượt thử | npm run backup:preview và đối chiếu quyền tệp | PASS | `backup-after.log`, `backup-acl.log` | 15 bảng public, 74 ảnh, 3.952.870 byte đã nén và bảo vệ bằng DPAPI. Không có mục Allow cho Everyone, Authenticated Users hay Users trên tệp thử. Không sao chép neon_auth. |
+| 2026-12-22 | Phục hồi sau lượt thử | npm run backup:verify và npm run vitest -- tests/p0-restore.test.ts | PASS | `restore-after.log`, `restore-time.log`, `vitest-restore-after.log` | 6/6 mỗi lần. Trong môi trường biệt lập đối chiếu 15 bảng, 74 ảnh WebP, 4 PDF và 8 phiếu kể cả bản đã ẩn. Lần chạy backup:verify khoảng 6 giây tính cả khởi động. Chưa diễn tập mất máy. |
+| 2026-12-22 | Quét lại sau lượt thật | Kiểm tra tệp, bằng chứng và lịch sử tới dcfc71f | PASS | `history14.log`, `scan-after.log` | 0 kết quả khớp trên 831 đối tượng nội dung và commit có thể truy cập từ HEAD, 270 tệp Git, 55 tệp dist và 53 log cục bộ. So giá trị cấu hình hiện có cùng mẫu khóa đã chọn. Phạm vi này chưa bao gồm nhật ký bên nhà cung cấp. |
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
 100% hạng mục kiểm thử bắt buộc phải PASS, có bằng chứng và kết quả thật. Nếu còn lỗi hoặc thiếu bằng chứng, dừng, khắc phục và kiểm tra lại. **Dừng, báo cáo và chờ chủ dự án duyệt Phase 14 trước khi sang Phase 14B.** Chưa được gộp nhánh.
+
+**Kết luận ngày 22/12/2026 — Phase 14 đang triển khai, chưa đủ điều kiện phát hành.** Các kết quả đạt ở trên chỉ áp dụng cho kịch bản và phiên bản đã nêu. Các việc còn mở gồm
+
+- Phiên thật trên cùng hồ sơ trình duyệt khi C đăng xuất rồi đổi sang D, bao gồm Quay lại, bản nháp, giỏ, yêu thích, địa chỉ và PDF. Đã có hồi quy tự động và kiểm tra chéo ở hai hồ sơ riêng. Giữ phiên khách còn hiệu lực để theo dõi mốc 7 ngày.
+- Kiểm tra lại mật khẩu cũ, đặt lại qua OTP và thu hồi phiên sau đặt lại trên bản hiện hành, các ca OTP và OAuth hết hạn, dùng lại, đổi tài khoản Google, cấu hình SMTP và quyền xem log tại nhà cung cấp. B đã được cấp lại quyền, chủ dự án chọn tự đặt lại mật khẩu website sau. Kết quả cũ của Phase 4B vẫn nằm tại đợt kiểm tra gốc.
+- Đối chiếu thông báo trên màn hình khóa, chu kỳ tự động riêng cho đơn mới, soát các giới hạn gửi và đối chiếu khác biệt tiêu đề ở 304. [Phản hồi 304](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/304) không có thân. Mã nguồn gắn tiêu đề tại `server/http.ts` nhưng phép đo hiện tại chưa xác định tầng nào loại bỏ hai tiêu đề đó. Quyền đọc dữ liệu đã được kiểm tra riêng.
+- Hoàn tất đối soát độc lập của Admin chính và người vận hành, thiết lập lịch sao lưu, thử phục hồi khi mất máy, xác nhận cấu hình khôi phục Auth và checklist trước phát hành. Trước bước phát hành, chạy lại các ca ảnh hưởng trên bản cuối.
+
+Không mở thêm lượt đăng nhập chỉ để lặp các ca đã đạt. Giữ sản phẩm thử ở trạng thái ẩn, đơn thử đã xác nhận, YC thử đã ẩn và hai HT thử. Không dọn dữ liệu cũ.
 
 <a id="phase-14b"></a>
 
