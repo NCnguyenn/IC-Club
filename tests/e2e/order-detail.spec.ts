@@ -13,7 +13,7 @@ const saved: Order = {
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
 async function openOrder(page: Page, initial: Order = saved) {
-  const state = { order: initial, sent: [] as unknown[], failure: 0, wait: Promise.resolve() };
+  const state = { order: initial, sent: [] as unknown[], reads: 0, failure: 0, wait: Promise.resolve() };
   await page.route("**/api/**", async route => {
     const request = route.request();
     const url = new URL(request.url());
@@ -24,8 +24,10 @@ async function openOrder(page: Page, initial: Order = saved) {
     if (url.pathname !== "/api/admin-orders") return route.fulfill({ status: 404, json: {} });
     expect(request.headers()["x-account-id"]).toBe("staff");
     if (request.method() === "POST") return route.fulfill({ json: { orders: [state.order], page: 1, total: 1, pageSize: 5, cursor:0 } });
-    if (request.method() === "GET") expect(url.searchParams.get("code")).toBe(saved.code);
-    else {
+    if (request.method() === "GET") {
+      state.reads++;
+      expect(url.searchParams.get("code")).toBe(saved.code);
+    } else {
       expect(request.method()).toBe("PATCH");
       const patch = request.postDataJSON();
       state.sent.push(patch);
@@ -45,8 +47,12 @@ async function openOrder(page: Page, initial: Order = saved) {
 
 async function fits(page: Page) {
   await page.evaluate(() => document.fonts.ready);
-  expect(await page.evaluate(() => [document.documentElement, ...document.querySelectorAll("main, dialog[open], table")]
+  expect(await page.evaluate(() => [document.documentElement, ...document.querySelectorAll("main, dialog[open], :has(> table), table, tbody td")]
     .every(el => el.scrollWidth <= el.clientWidth + 1))).toBe(true);
+  expect(await page.locator("main :is(button, a)").evaluateAll(controls => controls.every(control => {
+    const { width, height } = control.getBoundingClientRect();
+    return width >= 44 && height >= 44;
+  }))).toBe(true);
 }
 
 for (const width of [320, 390, 768, 1366]) {
@@ -58,14 +64,22 @@ for (const width of [320, 390, 768, 1366]) {
       "Chưa bao gồm phí giao hàng.", "ESP32 DevKit V1", "Cảm biến DHT11", "35.000 ₫", "70.000 ₫", "160.000 ₫",
       "230.000 ₫", "Chưa liên hệ được? Giữ đơn ở trạng thái chờ."]) await expect(main).toContainText(text);
     await expect(page.getByRole("link", { name: "Gọi điện" })).toHaveAttribute("href", "tel:" + saved.phone);
+    await expect(main.getByText("0000 000 012")).toBeVisible();
     await expect(button(page, "Hoàn thành")).toHaveCount(0);
     await fits(page);
+    const recipient = (await main.getByText(saved.name).boundingBox())!;
+    const items = (await main.getByRole("table", { name: "Sản phẩm" }).boundingBox())!;
+    if (width >= 768) expect(items.x + items.width).toBeLessThan(recipient.x);
+    else expect(recipient.y + recipient.height).toBeLessThan(items.y);
     const confirm = button(page, "Xác nhận đơn");
+    expect((await button(page, "Hủy đơn").boundingBox())!.y).toBe((await confirm.boundingBox())!.y);
     const dialog = page.getByRole("dialog");
     await confirm.click();
     await expect(dialog).toHaveAccessibleName("Xác nhận đơn DH-0012?");
     await expect(dialog).toContainText("đã liên hệ với khách");
     await expect(button(page, "Quay lại")).toBeFocused();
+    const submit = dialog.getByRole("button", { name: "Xác nhận đơn" });
+    expect((await button(page, "Quay lại").boundingBox())!.y).toBe((await submit.boundingBox())!.y);
     await fits(page);
     await page.keyboard.press("Escape");
     await expect(confirm).toBeFocused();
@@ -73,7 +87,7 @@ for (const width of [320, 390, 768, 1366]) {
     await confirm.click();
     let finish!: () => void;
     state.wait = new Promise(resolve => { finish = resolve; });
-    await dialog.getByRole("button", { name: "Xác nhận đơn" }).evaluate(el => {
+    await submit.evaluate(el => {
       (el as HTMLButtonElement).click();
       (el as HTMLButtonElement).click();
     });
@@ -97,6 +111,17 @@ for (const width of [320, 390, 768, 1366]) {
     await fits(page);
   });
 }
+
+test("Tên dài và số tiền lớn không tràn khi thu hẹp màn hình", async ({ page }) => {
+  const item = { ...saved.items[0], name: "ESP32".repeat(20), price: 2147483647, quantity: 99 };
+  await openOrder(page, { ...saved, name: "An".repeat(40), note: "a".repeat(250),
+    items: [item], total: item.price * item.quantity });
+  for (const width of [1024, 768, 320]) {
+    await page.setViewportSize({ width, height: 720 });
+    await fits(page);
+    await expect(page.getByRole("cell", { name: "212.600.881.053 ₫" })).toBeVisible();
+  }
+});
 
 for (const status of ["PENDING", "CONFIRMED"] as const) {
   test("Hủy đơn " + status + " nhận tại CLB phải xác nhận và vẫn xem được thông tin", async ({ page }) => {
@@ -130,10 +155,12 @@ for (const dismiss of [true, false]) {
     const state = await openOrder(page);
     state.failure = 409;
     state.order = { ...saved, status: "CONFIRMED" };
+    const reads = state.reads;
     await button(page, "Hủy đơn").click();
     await button(page, "Xác nhận hủy").click();
     const warning = page.getByRole("dialog", { name: /Đơn đã thay đổi/ });
     await expect(warning).toContainText("Người khác vừa cập nhật đơn này.");
+    await expect(page.locator("main [role=alert]")).toBeHidden();
     await expect(warning.getByRole("button", { name: "Xác nhận hủy" })).toHaveCount(0);
     await fits(page);
     if (dismiss) {
@@ -146,6 +173,7 @@ for (const dismiss of [true, false]) {
     await expect(warning).toHaveCount(0);
     await expect(button(page, "Hoàn thành")).toBeEnabled();
     expect(state.sent).toHaveLength(1);
+    expect(state.reads).toBe(reads + 1);
   });
 }
 

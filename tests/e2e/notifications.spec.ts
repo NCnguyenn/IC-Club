@@ -285,7 +285,7 @@ test("Bộ nhớ bị chặn vẫn bật, tắt được trên tab hiện tại"
   await expect(button(page,"Bật thông báo")).toBeVisible();
 });
 
-test("Tổng đơn cạnh trạng thái trên điện thoại, vẫn dùng được bộ lọc và thử lại",async ({page})=>{
+test("Tổng đơn cạnh bộ lọc trên điện thoại, trạng thái mạng ở đầu trang và thử lại giữ bộ lọc",async ({page})=>{
   const state = await openQueue(page);
   await page.goto("/admin/don-hang");
   const total = page.getByText("12 đơn hàng",{exact:true});
@@ -294,8 +294,11 @@ test("Tổng đơn cạnh trạng thái trên điện thoại, vẫn dùng đư�
   await page.evaluate(()=>document.fonts.ready);
   const count = (await total.boundingBox())!;
   const online = (await page.getByText("Trực tuyến").boundingBox())!;
-  expect(online.y).toBeLessThan(count.y + count.height);
-  expect(online.x).toBeGreaterThan(count.x + count.width);
+  const filter = (await page.getByRole("combobox").boundingBox())!;
+  expect(online.y + online.height).toBeLessThan(filter.y);
+  expect(filter.x + filter.width).toBeLessThan(count.x);
+  expect(count.y).toBeGreaterThanOrEqual(filter.y);
+  expect(count.y + count.height).toBeLessThanOrEqual(filter.y + filter.height);
   await page.getByRole("combobox").selectOption("PENDING");
   await expect(total).toBeVisible();
   for (const width of [320,390,768,1366]) {
@@ -310,6 +313,6 @@ test("Tổng đơn cạnh trạng thái trên điện thoại, vẫn dùng đư�
   expect((await retry.boundingBox())!.width).toBeLessThan(400);
   state.failure = false;
   await retry.click();
-  await expect(page.getByRole("combobox")).toHaveValue("PENDING");
+  await expect(button(page,"Chờ xác nhận")).toHaveAttribute("aria-pressed","true");
   await expect(total).toBeVisible();
 });

@@ -84,7 +84,7 @@ test("Đơn hàng: khi không đổi chỉ đọc mốc, bấm tay giữ bộ l�
   await page.clock.fastForward(7000);
   await expect.poll(()=>s.feed).toEqual([0]);
   expect(s.reads).toBe(1);
-  await page.getByRole("combobox").selectOption("PENDING");
+  await button(page,"Chờ xác nhận").click();
   await expect.poll(()=>s.reads).toBe(2);
   await page.clock.fastForward(40000);
   const start=s.feed.length;
@@ -108,7 +108,7 @@ test("Đơn hàng: khi không đổi chỉ đọc mốc, bấm tay giữ bộ l�
   await expect(page.locator("main")).toContainText("Nguyễn Minh An");
   expect(s.feed.length).toBe(start+3);
   expect(s.reads).toBe(4);
-  await expect(page.getByRole("combobox")).toHaveValue("PENDING");
+  await expect(button(page,"Chờ xác nhận")).toHaveAttribute("aria-pressed","true");
 });
 
 test("Phó Admin: bù sau lỗi, chỉ báo một lần và gỡ phiếu đã xóa",async({page})=>{

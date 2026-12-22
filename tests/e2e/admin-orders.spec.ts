@@ -80,7 +80,7 @@ test("Phó Admin tìm và lọc riêng tư, giữ trang khi mở chi tiết và 
   await expect(page.getByText("2 / 3")).toBeVisible();
   const search = page.getByRole("searchbox");
   await search.fill(detail.phone);
-  await page.getByRole("combobox").selectOption("PENDING");
+  await btn(page,"Chờ xác nhận").click();
   await expect.poll(()=>state.requests.at(-1)).toEqual({q:detail.phone,status:"PENDING",page:1});
   await btn(page,"Trang sau").click();
   await expect(page.getByText("2 / 3")).toBeVisible();
@@ -94,6 +94,90 @@ test("Phó Admin tìm và lọc riêng tư, giữ trang khi mở chi tiết và 
   await expect.poll(()=>state.requests.length).toBe(before + 1);
   expect(state.requests.at(-1)).toEqual({q:detail.phone,status:"PENDING",page:2});
   expect(page.url()).not.toContain(detail.phone);
+});
+
+test("Bộ lọc máy tính đồng bộ với điện thoại và menu Phó Admin không lộ khách hàng", async ({page}) => {
+  const state = await setup(page, "SUB_ADMIN");
+  await page.setViewportSize({width:1366,height:768});
+  await page.goto(path);
+  const nav = page.getByRole("navigation", { name:"Quản lý" });
+  await expect(nav.getByRole("link", {name:"Đơn hàng"})).toHaveAttribute("aria-current","page");
+  await expect(nav.getByRole("link", {name:"Khách hàng"})).toHaveCount(0);
+  await btn(page,"Thu gọn menu").click();
+  await expect(nav).toBeHidden();
+  await btn(page,"Mở menu").click();
+  await expect(nav).toBeVisible();
+  await btn(page,"Trang sau").click();
+  await btn(page,"Đã xác nhận").click();
+  await expect.poll(()=>state.requests.at(-1)).toEqual({q:"",status:"CONFIRMED",page:1});
+  await expect(btn(page,"Đã xác nhận")).toHaveAttribute("aria-pressed","true");
+  await page.setViewportSize({width:390,height:844});
+  await expect(nav).toBeHidden();
+  const filter = page.getByRole("combobox", {name:"Trạng thái"});
+  await expect(filter).toHaveValue("CONFIRMED");
+  await filter.selectOption("CANCELLED");
+  await btn(page,"Mở menu").click();
+  await expect(nav).toBeVisible();
+  await expect(nav.getByRole("link", {name:"Khách hàng"})).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(btn(page,"Mở menu")).toBeFocused();
+  await page.setViewportSize({width:1366,height:768});
+  await expect(btn(page,"Đã hủy")).toHaveAttribute("aria-pressed","true");
+  await btn(page,"Xóa bộ lọc").click();
+  await expect(btn(page,"Tất cả")).toHaveAttribute("aria-pressed","true");
+});
+
+test("Menu Admin chính có lối vào khách hàng và bàn phím mở đúng đơn", async ({page}) => {
+  await setup(page, "ADMIN");
+  await page.goto(path);
+  await expect(page.getByRole("link", {name:"Khách hàng"})).toHaveAttribute("href","/admin/khach-hang");
+  await expect(page.getByRole("link", {name:"Xem website"})).toHaveAttribute("href","/");
+  await expect(page.locator("header").getByRole("link", {name:"Tài khoản"})).toHaveAttribute("href","/tai-khoan");
+  const row = btn(page,"Chi tiết DH-0012");
+  await row.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading",{name:"Đơn DH-0012"})).toBeFocused();
+  await btn(page,"Danh sách đơn hàng").click();
+  await expect(row).toBeFocused();
+});
+
+test("Màn hình hẹp giữ đủ tên dài và số tiền lớn, đổi chiều đóng menu quản trị", async ({page}) => {
+  await setup(page, "ADMIN");
+  const longName = "Nguyễn".repeat(12);
+  await page.route("**/api/admin-orders", route => route.fulfill({json:{
+    orders:[{...sample,name:longName,total:212600881053}],total:1,page:1,pageSize:5,cursor:0,
+  }}));
+  await page.setViewportSize({width:320,height:740});
+  await page.goto(path);
+  await expect(page.getByText(longName)).toBeVisible();
+  await expect(page.getByText("212.600.881.053 ₫")).toBeVisible();
+  for (const width of [320,390,768,1366]) {
+    await page.setViewportSize({width,height:768});
+    await page.evaluate(()=>document.fonts.ready);
+    expect(await page.locator("main, table, td").evaluateAll(nodes =>
+      nodes.every(el=>el.scrollWidth <= el.clientWidth + 1))).toBe(true);
+  }
+  await page.setViewportSize({width:390,height:844});
+  await btn(page,"Mở menu").click();
+  const menu = page.getByRole("dialog",{name:"Menu quản trị"});
+  await expect(menu.getByRole("link",{name:"Khách hàng"})).toBeVisible();
+  await page.setViewportSize({width:1366,height:768});
+  await expect(menu).toBeHidden();
+  await expect(page.getByRole("link",{name:"Khách hàng"})).toBeVisible();
+});
+
+test("Chi tiết chỉ đặt tùy chọn chuông, thông báo được nhận ở danh sách", async ({page}) => {
+  await page.addInitScript(() => Object.defineProperty(window, "Notification", {value:class {
+    static permission="default";
+    static async requestPermission(){return "granted";}
+  }}));
+  await setup(page, "ADMIN");
+  await page.goto(path);
+  await btn(page,"Chi tiết DH-0012").click();
+  await btn(page,"Bật thông báo").click();
+  await expect(page.getByRole("dialog")).toContainText("danh sách");
+  await btn(page,"Để sau").click();
+  await expect(btn(page,"Bật thông báo")).toBeFocused();
 });
 
 test("Trở về trang thực xem sau khi số trang giảm rồi tăng", async ({page}) => {

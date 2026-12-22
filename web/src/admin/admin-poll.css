@@ -137,12 +137,8 @@ html:has(.poll-dialog[open]) { overflow: hidden; }
 @media (max-width: 970px) {
   .poll-actions { gap: .8em; font-size: .95em; }
   .poll-actions .poll-btn { padding-inline: .8em; }
-  .poll-list .staff-order-head { grid-template-columns: minmax(0,1fr); gap: 1em; }
-  .poll-list .staff-order-head .shop-heading h1 { font-size: min(9.25vw, 3rem); }
-  .poll-list .staff-order-head .poll-actions { justify-self: start; }
 }
 @media (max-width: 680px) {
-  .poll-list .staff-order-head { gap: .7em; }
   .poll-actions { width: 100%; margin: 0; gap: .7em; font-size: 1em; }
   .poll-actions .poll-btn { padding-inline: .25em; flex: 1; }
   .poll-actions .poll-btn:first-child { flex: 1.2; }
@@ -151,7 +147,6 @@ html:has(.poll-dialog[open]) { overflow: hidden; }
   .poll-list .rq-heading > div { row-gap: 1em; }
   .poll-list .rq-tally { gap: .5em; }
   .poll-list .poll-status { font-size: .82em; }
-  .poll-list .staff-order-head .shop-controls select { grid-column: 1/-1; }
   .poll-list small.poll-status { flex-direction: column; }
   small.poll-status span::before { content: none; }
   .poll-hint, .poll-notice { padding: .55em .1em .55em .75em; font-size: .9em; gap: .65em; }

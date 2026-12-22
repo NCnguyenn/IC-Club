@@ -11,10 +11,3 @@ export function OrderBadge({ status }: { status: OrderStatus }) {
     {statusLabels[status]}
   </span>;
 }
-
-export function RefreshOrders({ busy, reload }: { busy: boolean; reload: () => void }) {
-  return <button type="button" className="order-refresh" disabled={busy} onClick={reload}>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 8a10 10 0 0 0-19 1m-1 7a10 10 0 0 0 19-1M22 2v6h-6M2 22v-6h6" /></svg>
-    Làm mới
-  </button>;
-}

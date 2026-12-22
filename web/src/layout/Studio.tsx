@@ -73,14 +73,15 @@ export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
     }
   }, [page, ready]);
 
-  function content() {
+  if (page === "adminOrders") return <Orders account={user} onDenied={onDenied} onLogout={onLogout} />;
+
+  const content = () => {
     if (page === "custom") return <CustomRequest user={user} onDenied={onDenied} />;
     if (page === "support") return <Support user={user} onDenied={onDenied} />;
     if (page === "tickets") return <MyRequests user={user} onDenied={onDenied} />;
     if (page === "adminRequests") return <Requests user={user} onDenied={onDenied} />;
     if (page === "shop") return <Shop user={user} pickupAddress={data?.pickupAddress} onDenied={onDenied} />;
     if (page === "adminProducts") return <Products onDenied={onDenied} />;
-    if (page === "adminOrders") return <Orders account={user} onDenied={onDenied} />;
     if (page === "customers") return <Customers onDenied={onDenied} onLogout={onLogout} />;
     if (page === "account" || page === "blocked") return <Account user={user} blocked={page === "blocked"} onLogout={onLogout} />;
     if (failed) return (
@@ -91,7 +92,7 @@ export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
     );
     if (!data) return <p role="status" className="py-20 text-center">Đang tải thông tin CLB…</p>;
     return <Home page={page} data={data} />;
-  }
+  };
 
   return (
     <div className="studio">

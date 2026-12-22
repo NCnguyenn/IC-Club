@@ -1,0 +1,200 @@
+.order-admin-shell {
+  --order-pad: clamp(25px, 2.35vw, 50px);
+  --order-top: 68px;
+  --studio-line: var(--color-line);
+  display: flex;
+  background: var(--color-surface);
+  min-height: 100dvh;
+  font: 14px/1.45 "Be Vietnam Pro", sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.015em;
+}
+.order-admin-shell svg { flex: none; stroke-width: 1.7; }
+.order-workspace { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.order-workspace main {
+  flex: 1;
+  width: min(100%, 1740px);
+  margin-inline: auto;
+  padding: clamp(25px, 2.1vw, 40px) var(--order-pad) 24px;
+  overflow-wrap: anywhere;
+}
+.order-workspace h1 {
+  font-size: clamp(29px, 2.4vw, 41px);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -.057em;
+}
+.order-workspace h1 span { color: #f27913; }
+.order-workspace h2 { font-size: clamp(18px, 1.39vw, 25px); letter-spacing: -.038em; line-height: 1.35; font-weight: 700; }
+.ow-sidebar:not([hidden]), .ow-drawer > div {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--color-paper);
+}
+.ow-sidebar {
+  position: sticky;
+  top: 0;
+  width: clamp(216px, 15.7vw, 255px);
+  height: 100dvh;
+  overflow-y: auto;
+  border-right: 1px solid var(--color-line);
+}
+.ow-drawer { width: min(290px, 90vw); max-width: none; max-height: 100dvh; margin: 0; }
+.ow-drawer::backdrop { background: #20191266; }
+html:has(.ow-drawer[open]) { overflow: hidden; }
+.ow-brand, .ow-header {
+  display: flex;
+  align-items: center;
+  min-height: var(--order-top);
+  border-bottom: 1px solid var(--color-line);
+}
+.ow-brand { padding-inline: 18px; justify-content: space-between; }
+.ow-brand a { display: flex; align-items: center; gap: 10px; font-size: 17.5px; font-weight: 800; letter-spacing: -.05em; line-height: 1.2; }
+.ow-brand img { mix-blend-mode: multiply; }
+.ow-brand small {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: .27em;
+  margin-top: 4px;
+}
+.ow-sidebar .ow-brand button, .ow-open, .ow-account .ow-initials { display: none; }
+.order-admin-shell nav[aria-label="Quản lý"] p {
+  margin: 33px 24px 14px;
+  font-size: 10.5px;
+  letter-spacing: .115em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  font-weight: 600;
+}
+.order-admin-shell :is(aside, .ow-drawer) :is(nav a, .ow-links a, .studio-logout) {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 46px;
+  padding-inline: 26px;
+  font-weight: 500;
+  letter-spacing: -.02em;
+  color: #464039;
+  outline-offset: -3px;
+}
+.order-admin-shell :is(aside, .ow-drawer) nav a[aria-current] {
+  box-shadow: inset 4px 0 var(--color-accent);
+  background: linear-gradient(90deg, #ffe7ce, #ffead44d);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.order-admin-shell nav a[aria-current] svg { color: #bf4d05; fill: #ffc588; }
+.order-admin-shell :is(aside, .ow-drawer) svg, .ow-header > button svg { width: 20px; height: 20px; }
+.ow-links { margin-top: auto; overflow: hidden; flex-shrink: 0; font-size: 13.5px; }
+.ow-links img {
+  width: 118%;
+  max-width: none;
+  margin: 22px 0 6px -7%;
+  opacity: .55;
+  filter: invert(62%) sepia(56%) saturate(558%) hue-rotate(341deg) brightness(86%);
+}
+.order-admin-shell :is(aside, .ow-drawer) .ow-links .ow-user {
+  width: auto;
+  margin: 16px 19px 0;
+  padding: 21px 0 23px;
+  gap: 11px;
+  border-top: 1px solid var(--color-line);
+  font-weight: 700;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+.ow-user small { display: block; margin-top: 2px; font-size: 11.7px; font-weight: 400; color: var(--color-muted); }
+.order-admin-shell .ow-user svg { margin-left: auto; width: 15px; }
+.ow-initials {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: #252727;
+  color: var(--color-surface);
+  width: 39px;
+  height: 39px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.ow-header { padding-inline: var(--order-pad); gap: 12px; position: relative; }
+.ow-header > strong { margin-right: auto; font-size: 17px; letter-spacing: -.038em; line-height: 1.12; padding-left: 17px; border-left: 1px solid #dfd9d1; }
+.ow-toggle, .ow-account, .ow-brand button { display: grid; place-items: center; width: 44px; height: 44px; }
+.ow-toggle { margin-left: -12px; margin-right: -7px; }
+.ow-online { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #4d5f53; margin-right: 9px; }
+.ow-online::before { content: ""; width: 7px; height: 7px; background: #239267; border-radius: 50%; }
+.ow-account svg { border: 1px solid #514a45; border-radius: 50%; width: 32px; padding: 6px; }
+.ow-header .poll-actions { flex-direction: row-reverse; margin: 0; width: auto; align-self: center; gap: 12px; }
+.ow-header .poll-actions .poll-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border: none;
+  border-radius: 7px;
+  position: relative;
+}
+.ow-header .poll-actions .poll-btn svg { width: 16px; height: 16px; }
+.ow-header .poll-btn[aria-busy]::before {
+  content: "";
+  border: 1px solid #dad6cc;
+  border-radius: inherit;
+  position: absolute;
+  inset: 4px 0;
+}
+.ow-header .poll-actions .poll-btn:first-child { width: 44px; padding: 0; }
+.ow-header .poll-actions .poll-btn:first-child svg { width: 21px; height: 21px; }
+.ow-header .poll-actions .poll-btn:first-child span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.ow-header .poll-hint { position: absolute; top: 100%; right: var(--order-pad); width: min(400px, 90%); z-index: 2; }
+.order-workspace .studio-end {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-inline: var(--order-pad);
+  min-height: 56px;
+  font-size: 12px;
+  color: #675f54;
+  border-top: 1px solid var(--color-line);
+}
+.order-workspace .studio-end span { margin-inline: 12px; }
+.order-workspace .studio-end strong { color: var(--color-ink); }
+.order-workspace .studio-end a { display: flex; align-items: center; gap: 6px; min-height: 44px; }
+.order-workspace .studio-end svg { width: 15px; }
+@media (hover: hover) {
+  .order-admin-shell :is(aside, .ow-drawer) :is(nav a, .ow-links a, .studio-logout):hover { background-color: #f4e9dc; }
+  .ow-header > button:hover, .ow-account:hover, .order-workspace .studio-end a:hover { color: var(--color-burnt); }
+}
+@media (max-width: 1290px) {
+  .order-admin-shell { --order-pad: 23px; }
+  .ow-sidebar { width: 201px; }
+}
+@media (max-width: 1150px) {
+  .order-admin-shell { --order-top: 62px; }
+  .ow-sidebar:not([hidden]), .ow-toggle, .ow-account svg { display: none; }
+  .ow-account .ow-initials { display: grid; width: 32px; height: 32px; font-size: 11px; }
+  .ow-open { display: grid; place-items: center; margin-left: -11px; width: 44px; height: 44px; }
+  .ow-header > strong { border: 0; padding: 0; }
+}
+@media (max-width: 965px) {
+  .order-admin-shell { --order-pad: 16px; }
+}
+@media (max-width: 740px) {
+  .order-admin-shell { --order-top: 57px; --order-pad: 17px; }
+  .order-workspace main { padding-block: 22px 23px; }
+  .order-workspace h1 { font-size: 27px; }
+  .ow-header, .ow-header .poll-actions { gap: 0; }
+  .ow-header > strong { font-size: 15px; }
+  .ow-online { gap: 6px; font-size: 11.5px; }
+  .ow-header .poll-actions .poll-btn[aria-busy] { padding: 0; width: 44px; }
+  .ow-header .poll-btn[aria-busy]::before, .ow-header .poll-btn[aria-busy] span { display: none; }
+  .ow-account { margin-right: -6px; }
+  .order-workspace .studio-end { font-size: 11px; min-height: 55px; }
+}
+@media (max-width: 375px) {
+  .order-admin-shell { --order-pad: 14px; }
+  .ow-online { display: none; }
+}

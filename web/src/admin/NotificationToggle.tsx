@@ -17,13 +17,15 @@ function Close({label, close}: {label: string; close: () => void}) {
   </button>;
 }
 
-export function PollActions({account, busy, offline, refresh, notice}: {
+export function PollActions({account, busy, offline, refresh, notice, orderView}: {
   account: string; busy: boolean; offline: boolean; refresh: () => void;
   notice?: {cursor: number; text: string};
+  orderView?: "list" | "detail";
 }) {
   const modal = useRef<HTMLDialogElement>(null);
   const bell = useRef<HTMLButtonElement>(null);
   const {enabled, reason, hint, setHint, enable, disable} = useNotifications(account, notice?.cursor);
+  const label = reason ? "Thông báo" : enabled ? "Tắt thông báo" : "Bật thông báo";
   useLayoutEffect(() => {
     const dialog = modal.current!;
     return () => dialog.close();
@@ -38,20 +40,22 @@ export function PollActions({account, busy, offline, refresh, notice}: {
   }
   return <>
     <div className="poll-actions">
-      <button className="poll-btn" ref={bell} onClick={toggle}
+      <button className="poll-btn" ref={bell} onClick={toggle} title={orderView ? label : undefined}
         aria-haspopup={!reason && !enabled ? "dialog" : undefined} aria-expanded={reason ? hint : undefined}>
         <Bell on={enabled} muted={!!reason}/>
-        {reason ? "Thông báo" : enabled ? "Tắt thông báo" : "Bật thông báo"}
+        <span>{label}</span>
       </button>
       <button className="poll-btn" aria-label="Làm mới" aria-busy={busy && !offline} disabled={busy || offline} onClick={refresh}>
-        <Icon name="refresh"/>{busy && !offline ? "Đang cập nhật…" : "Làm mới"}
+        <Icon name="refresh"/><span>{busy && !offline ? "Đang cập nhật…" : "Làm mới"}</span>
       </button>
     </div>
     <dialog className="poll-dialog" ref={modal} aria-labelledby="poll-title" aria-describedby="poll-description">
       <Close label="Đóng" close={close}/>
       <div className="poll-bell"><Bell/></div>
       <h2 id="poll-title">Bật thông báo?</h2>
-      <p id="poll-description">Nhận tin khi có đơn hàng, phiếu hoặc tin nhắn mới trong lúc mở trang quản trị.</p>
+      <p id="poll-description">{orderView
+        ? "Nhận tin khi có đơn hàng, phiếu hoặc tin nhắn mới trong lúc mở danh sách đơn hàng hoặc phiếu."
+        : "Nhận tin khi có đơn hàng, phiếu hoặc tin nhắn mới trong lúc mở trang quản trị."}</p>
       <div className="poll-preview">
         <img src="/assets/btec-ic-logo.png" alt=""/>
         <div><strong>{title}</strong>{body}</div>
@@ -64,7 +68,7 @@ export function PollActions({account, busy, offline, refresh, notice}: {
     </dialog>
     {hint && <div className="poll-hint">
       <Bell muted/>
-      <div role="status"><strong>{reason}</strong>Bạn vẫn nhận cập nhật tại đây.</div>
+      <div role="status"><strong>{reason}</strong>{orderView === "detail" ? "Quay lại danh sách để xem cập nhật." : "Bạn vẫn nhận cập nhật tại đây."}</div>
       <Close label="Đóng hướng dẫn" close={()=>{ setHint(false); bell.current?.focus(); }}/>
     </div>}
   </>;
