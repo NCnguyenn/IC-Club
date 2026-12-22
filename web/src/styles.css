@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f8f6f1;
+  --color-surface: #fffdfa;
+  --color-ink: #1c1814;
+  --color-muted: #665e55;
+  --color-line: #e3ded5;
+  --color-accent: #ff8726;
+  --color-accent-hover: #ffa04d;
+  --color-burnt: #a93f0b;
+  --font-sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    font-family: var(--font-sans);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-burnt);
+    outline-offset: 3px;
+  }
+
+  button:enabled {
+    cursor: pointer;
+  }
+
+  h1 {
+    @apply text-3xl font-bold tracking-tight sm:text-4xl;
+  }
+
+  dt {
+    @apply text-sm text-muted;
+  }
+
+  dd {
+    @apply mt-1 font-semibold;
+  }
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.75;
+  }
+}
+
+@layer components {
+  .primary {
+    @apply flex min-h-13 w-full items-center justify-center gap-3 rounded-xl bg-accent px-4 py-3 font-bold text-ink hover:bg-accent-hover disabled:cursor-wait disabled:opacity-70;
+  }
+
+  @media (width >= 48rem) {
+    .club-cover {
+      background: #1c1814 center / cover;
+    }
+  }
+}

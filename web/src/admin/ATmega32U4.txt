@@ -1,0 +1,10 @@
+ATmega32U4 · TQFP-44
+Ảnh gốc của jimblom, SparkFun Electronics, trong bài Integrated Circuits.
+https://learn.sparkfun.com/tutorials/integrated-circuits/all
+https://cdn.sparkfun.com/assets/8/3/6/3/b/51dc6e21ce395f0807000000.png
+
+Giấy phép CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+
+BTEC IC Club Cần Thơ dùng ảnh gốc và bổ sung nền lưới, bóng đổ cùng đường mạch bằng CSS và SVG.
+Phần minh họa chip phái sinh được chia sẻ theo cùng giấy phép. Nguồn ảnh không bảo trợ dự án.

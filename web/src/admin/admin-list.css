@@ -1,0 +1,211 @@
+.admin-list-head, .admin-list-head p, .directory-head > span, .admin-pages, .admin-pages button,
+.admin-empty button, .ticket-filters, .ticket-type, .admin-directory td:last-child {
+  display: flex;
+  align-items: center;
+}
+.admin-list-head { justify-content: space-between; gap: 10px; margin-bottom: 23px; }
+.order-workspace .admin-list-head + .poll-notice { margin-bottom: 18px; }
+.admin-list-head p { gap: 9px; margin-top: 7px; font-size: 12.5px; color: var(--color-muted); }
+.admin-list-head p strong { font-weight: 600; color: #494139; }
+.admin-list-head p > * + span::before { content: "·"; margin-right: 9px; }
+.directory-head > span { gap: 7px; color: var(--color-muted); font-size: 12.5px; }
+.directory-head svg, .admin-directory svg { width: 15px; color: #8c7c6a; }
+.admin-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 35px;
+  height: 35px;
+  background: #fbe5ce;
+  color: #914317;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.admin-directory tr:nth-child(6n+2) .admin-avatar { background: #e2efea; color: #266255; }
+.admin-directory tr:nth-child(6n+3) .admin-avatar { background: #e6edf8; color: #355a8b; }
+.admin-directory tr:nth-child(6n+4) .admin-avatar { background: #f9e5e4; color: #933d40; }
+.admin-directory tr:nth-child(6n+5) .admin-avatar { background: #ece7f5; color: #614387; }
+.admin-directory tr:nth-child(6n) .admin-avatar { background: #f2ead5; color: #775921; }
+
+.admin-directory, .ticket-list, .admin-empty {
+  display: block;
+  border: 1px solid var(--color-line);
+  background: white;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.admin-directory :is(thead,tbody) { display: block; }
+.admin-directory tr, .ticket-list > * {
+  display: grid;
+  grid-template-columns: minmax(0,1.15fr) minmax(0,1.38fr) minmax(155px,.69fr);
+  align-items: center;
+  gap: 14px;
+  padding: 0 21px;
+}
+.admin-directory th { text-align: left; font-weight: 600; }
+.admin-directory tbody th { display: flex; align-items: center; gap: 14px; }
+.admin-directory td { color: #524c46; }
+.admin-directory td:last-child { gap: 9px; font-size: 13px; white-space: nowrap; }
+.admin-directory thead tr, .ticket-list > div {
+  background: #f7f4ef;
+  color: #625a50;
+  min-height: 43px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.admin-directory tbody tr, .ticket-list a {
+  min-height: 55px;
+  padding-block: 7px;
+  border-top: 1px solid #ebe6de;
+  font-size: 13.5px;
+  line-height: 1.48;
+}
+.admin-directory tbody th, .ticket-list strong { font-size: 14px; letter-spacing: -.024em; font-weight: 600; }
+.ticket-filters { gap: 12px; }
+.ticket-filters label { position: relative; }
+.ticket-filters select, .ticket-editor select {
+  display: block;
+  appearance: none;
+  border: 1px solid #d8d1c7;
+  padding: 0 31px 0 41px;
+  border-radius: 8px;
+  background: white;
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 44px;
+  width: clamp(184px,15vw,233px);
+  cursor: pointer;
+}
+.ticket-filters svg { position: absolute; width: 17px; left: 14px; top: calc(50% - 8px); pointer-events: none; }
+.ticket-filters label::after, .ticket-editor label::after, .ticket-info summary::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  right: 16px;
+  top: calc(50% - 5px);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.ticket-filters select:has(option:checked:not([value=""])) { color: #924008; background: #fff6ea; border-color: #f09d57; }
+.ticket-filters option { background: white; color: var(--color-ink); }
+.ticket-list > * { grid-template-columns: minmax(83px,.85fr) minmax(0,3fr) 1.44fr 1.18fr 1.18fr 15px; }
+.ticket-list a { min-height: 54px; }
+.ticket-list a:focus-visible { outline-offset: -3px; }
+.ticket-list a:has(.poll-dot) { background: #fff9f0; box-shadow: inset 3px 0 var(--color-accent); }
+.ticket-list a > span:first-child { font-size: 12.8px; color: var(--color-muted); letter-spacing: .01em; font-weight: 500; }
+.ticket-list a > svg { color: #81776d; width: 15px; }
+.ticket-type { gap: 9px; font-size: 12.8px; color: #50483f; }
+.ticket-type svg { width: 30px; padding: 6px; background: #edf3fa; border-radius: 8px; color: #396087; }
+.ticket-list [data-type="CUSTOM"] .ticket-type svg { background: #fff0de; color: #ad500c; }
+.ticket-list time { color: #575148; font-size: 13px; white-space: nowrap; }
+.order-workspace .rq-new {
+  gap: 7px;
+  padding: 5px 11px;
+  line-height: 17px;
+  width: max-content;
+  font-size: 11.8px;
+  font-weight: 600;
+  color: #9c4308;
+  background: #fff0dc;
+}
+.order-workspace .rq-new svg { display: none; }
+.order-workspace .rq-new::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #ed780e; }
+.order-workspace .rq-new[data-status="IN_PROGRESS"] { background: #ebf2fc; color: #24548c; }
+.order-workspace .rq-new[data-status="IN_PROGRESS"]::before { background: #4583c7; }
+.order-workspace .rq-new[data-status="COMPLETED"] { background: #e8f6ed; color: #176740; }
+.order-workspace .rq-new[data-status="COMPLETED"]::before { background: #269561; }
+
+.admin-pages { margin-top: 16px; gap: 17px; font-size: 12.5px; color: var(--color-muted); }
+.admin-pages p { margin-right: auto; }
+.admin-pages b { font-weight: 600; color: #342f29; }
+.admin-pages > b { white-space: nowrap; }
+.admin-pages button, .admin-empty button, .ticket-detail .rq-btn {
+  gap: 8px;
+  min-height: 44px;
+  justify-content: center;
+  padding-inline: 13px;
+  border: 1px solid #d8d1c7;
+  border-radius: 8px;
+  font-weight: 600;
+  color: #30291e;
+}
+.admin-pages button:disabled, .ticket-detail button:disabled { opacity: .55; cursor: not-allowed; }
+.admin-pages svg, .admin-empty button svg { width: 17px; }
+.admin-empty { padding: 77px 16px 95px; text-align: center; }
+.admin-empty p { margin-top: 8px; color: var(--color-muted); }
+.admin-empty > svg { background: #fff0de; color: #ad500c; padding: 13px; width: 52px; border-radius: 15px; margin: 0 auto 19px; }
+.admin-empty button { margin: 22px auto 0; font-size: 13px; }
+
+@media (hover: hover) {
+  .ticket-list a:hover, .admin-directory tbody tr:hover { background: #fff8ef; }
+  .ticket-list a:hover strong, .admin-pages button:enabled:hover, .admin-empty button:hover { color: var(--color-burnt); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ticket-list a, .admin-directory tbody tr, .ticket-detail button, .admin-pages button { transition: color .15s, background-color .15s; }
+}
+@media (max-width: 1250px) {
+  .ticket-list > * { grid-template-columns: 88px minmax(0,1fr) 151px 122px 129px 15px; gap: 10px; padding-inline: 14px; }
+}
+@media (max-width: 965px) {
+  .ticket-list > * { grid-template-columns: 75px minmax(0,1fr) 127px 95px 112px 12px; gap: 8px; padding-inline: 12px; }
+  .ticket-type svg { display: none; }
+  .ticket-list time, .ticket-list a > span:first-child, .ticket-type { font-size: 12px; }
+  .ticket-list strong { font-size: 13.2px; }
+  .order-workspace .rq-new { font-size: 11.2px; padding: 4px 8px; gap: 5px; }
+  .ticket-filters { gap: 8px; }
+  .ticket-filters select { width: 177px; padding: 0 24px 0 34px; font-size: 12px; }
+  .ticket-filters svg { left: 10px; }
+}
+@media (max-width: 740px) {
+  .admin-list-head { display: block; margin-bottom: 9px; }
+  .admin-list-head p { font-size: 11.5px; gap: 6px; margin-top: 5px; }
+  .admin-list-head p > * + span::before { margin-right: 6px; }
+  .directory-head { margin-bottom: 17px; }
+  .directory-head > span, .ticket-list > div, .admin-pages button span { display: none; }
+  .order-workspace .directory-head h1 { font-size: clamp(22px,6.55vw,27px); }
+  .ticket-filters { margin-top: 17px; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .ticket-filters label { min-width: 0; }
+  .ticket-filters select { width: 100%; padding-inline: 30px 21px; letter-spacing: -.02em; }
+  .ticket-filters svg { left: 9px; width: 15px; }
+  .ticket-filters label::after { right: 12px; }
+  .admin-directory, .ticket-list { background: transparent; border: none; border-radius: 0; }
+  .admin-directory thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ticket-list a { grid-template-columns: max-content auto 1fr max-content; padding: 13px 0; gap: 5px 10px; }
+  .ticket-list a:last-child, .admin-directory tr:last-child { border-bottom: 1px solid var(--color-line); }
+  .ticket-list a:has(.poll-dot) { padding-inline: 8px; }
+  .ticket-list a > span:first-child { grid-area: 1 / 1; font-size: 11.5px; }
+  .ticket-type { grid-area: 1 / 2 / 2 / 4; color: var(--color-muted); font-size: 11.7px; padding-left: 9px; border-left: 1px solid #d8cfc5; }
+  .ticket-list strong { grid-area: 2 / 1 / 3 / -1; font-size: 14.4px; }
+  .ticket-list time { grid-area: 1 / 4; font-size: 11.5px; }
+  .ticket-list .rq-new { grid-area: 3 / 1 / 4 / 4; }
+  .ticket-list a > svg { grid-area: 3 / 4; justify-self: end; }
+  .admin-directory tbody tr { grid-template-columns: 39px minmax(0,1fr) auto; gap: 3px 11px; padding: 14px 0; }
+  .admin-directory tbody th { display: contents; }
+  .admin-directory th span:last-child { grid-area: 1 / 2; }
+  .admin-directory .admin-avatar { width: 39px; height: 39px; grid-row: 1/3; }
+  .admin-directory td { grid-area: 2 / 2 / 3 / 4; font-size: 12.8px; }
+  .admin-directory td:last-child { grid-area: 1 / 3; gap: 5px; font-size: 11.5px; }
+  .admin-directory svg { width: 13px; }
+  .admin-pages { gap: 10px; font-size: 11.5px; margin-top: 13px; }
+  .admin-pages button { width: 42px; padding: 0; }
+  .admin-empty { padding: 52px 16px 64px; }
+}
+@media (max-width: 365px) {
+  .ticket-filters select { font-size: 11.5px; padding-inline: 8px 19px; }
+  .ticket-filters svg, .admin-directory td svg { display: none; }
+  .ticket-list a { column-gap: 6px; }
+  .admin-list-head:not(.directory-head) { margin-bottom: 7px; }
+  .ticket-type, .ticket-list a > span:first-child, .ticket-list time { font-size: 10.6px; }
+  .ticket-list strong { font-size: 13.8px; }
+  .admin-directory tbody tr { grid-template-columns: 34px minmax(0,1fr) auto; gap: 4px 8px; }
+  .admin-directory tbody th { font-size: 13px; }
+  .admin-directory .admin-avatar { width: 34px; height: 34px; font-size: 11px; }
+  .admin-directory td:last-child { font-size: 10.7px; }
+  .admin-directory td { font-size: 12px; }
+  .admin-pages { gap: 6px; font-size: 11px; }
+}

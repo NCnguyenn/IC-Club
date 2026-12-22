@@ -1,0 +1,538 @@
+.club-about {
+  --orange: var(--color-accent);
+  --deep: #a84008;
+  --tone: #4d4640;
+  --ivory: var(--color-surface);
+  --soft: var(--color-paper);
+  --flow: clamp(52px, 4.85vw, 74px);
+  --gap: 24px;
+  background: var(--ivory);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.club-about .frame { max-width: 1260px; width: 92%; margin: auto; }
+.club-about .ic, .club-about .wires {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.club-about .trace { width: 59px; height: auto; stroke-width: 2; color: var(--orange); }
+.club-about .line { width: 34px; height: auto; color: var(--orange); }
+.club-about h1, .club-about h2, .club-about h3, .club-about h4, .club-about p { margin: 0; }
+.club-about h1, .club-about h2, .club-about h3, .club-about h4 {
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -.045em;
+}
+.club-about h1 { font-size: clamp(36px, 4.19vw, 64px); letter-spacing: -.06em; line-height: 1.1; }
+.club-about h1 span { color: #e96100; }
+.club-about h2 { font-size: 42px; letter-spacing: -.053em; }
+.club-about h3 { font-size: 22px; letter-spacing: -.035em; }
+.club-about h4 { font-size: 21px; letter-spacing: -.034em; }
+.club-about h2 em { color: var(--orange); font-style: normal; }
+.club-about p { font-weight: 400; color: var(--tone); line-height: 1.62; text-wrap: pretty; }
+.club-about img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Ảnh mở đầu và đường mạch */
+.club-about .topstory {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(109deg, #fbf7f2 10%, #fff5e9 48%, #ffe9d0);
+}
+.club-about .pattern {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#f3b97f 1px, transparent 1.5px) 1px 1px/16px 16px;
+  mask-image: linear-gradient(99deg, transparent 28%, #0008 56%);
+  z-index: -2;
+}
+.club-about .topstory .frame {
+  display: flex;
+  align-items: center;
+  min-height: clamp(485px, 38.7vw, 640px);
+  padding: 46px 0;
+}
+.club-about .hero-copy { width: 46%; position: relative; z-index: 2; }
+.club-about .kicker {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--deep);
+  text-transform: uppercase;
+  letter-spacing: .105em;
+  line-height: 1.5;
+}
+.club-about .hero-copy .kicker { margin-bottom: 20px; }
+.club-about .hero-copy p { font-size: 17px; line-height: 1.64; max-width: 453px; margin-top: 20px; }
+.club-about .actions { display: flex; align-items: center; gap: 14px; margin-top: 28px; }
+.club-about .actions a, .club-about .treebtn {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  font-weight: 700;
+  border: 1px solid #c8b7a6;
+  background: #fffdf9a6;
+  border-radius: 100px;
+  font-size: 15px;
+  padding: 0 24px;
+  line-height: 1;
+  min-height: 51px;
+  letter-spacing: -.025em;
+}
+.club-about .actions a:first-child { background: var(--orange); border-color: var(--orange); }
+.club-about .hero-pic { position: absolute; right: 0; top: 0; width: 56.4%; height: 100%; isolation: isolate; }
+.club-about .shade, .club-about .hero-pic img {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(29.5% 0, 29.5% 18%, 13.2% 43.3%, 13.2% 67%, 0 87.5%, 0 100%, 100% 100%, 100% 0);
+}
+.club-about .shade { background: #ffcf9a; transform: translateX(-9px); }
+.club-about .hero-pic img { object-position: center 45%; }
+.club-about .wires { position: absolute; inset: 0; color: var(--orange); stroke-width: 2.25; width: 100%; height: 100%; }
+.club-about .wires circle { fill: var(--ivory); }
+.club-about .mobile-wire { display: none; }
+
+/* Hành trình */
+.club-about .pathway, .club-about .directory { padding-block: var(--flow); }
+.club-about .section-h, .club-about .grouptitle { display: flex; align-items: center; }
+.club-about .rule { position: relative; flex: 1; margin-left: 26px; height: 1px; background: #dcd1c6; }
+.club-about .rule::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -3px;
+  background: var(--orange);
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+}
+.club-about .timeline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin-top: 32px; }
+.club-about .date {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  color: #a43d00;
+  font-size: 16px;
+  letter-spacing: -.02em;
+  line-height: 1.4;
+}
+.club-about .date::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 0 4px #ffead5;
+  margin-left: 4px;
+}
+.club-about .date::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, #fba85e, #e7ddd0);
+}
+.club-about .timeline img { height: auto; aspect-ratio: 1.78; border-radius: 15px; margin: 20px 0 18px; }
+.club-about .timeline li:last-child img { object-position: 50% 63%; }
+.club-about .timeline p, .club-about .benefits p { margin-top: 8px; font-size: 15px; line-height: 1.6; }
+
+/* Góc thực hành */
+.club-about .work { background: linear-gradient(113deg, #fff5e9, #ffecd9); padding-block: var(--flow); }
+.club-about .work .frame {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  grid-template-rows: auto 1fr;
+  column-gap: 7%;
+  align-items: center;
+}
+.club-about .workhead { align-self: end; margin: 14px 0 24px; }
+.club-about .workhead h2 { margin-top: 12px; font-size: 46px; }
+.club-about .photos {
+  grid-area: 1/1/3/2;
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  grid-template-rows: 1.16fr 1fr;
+  gap: 12px;
+  aspect-ratio: 1.49;
+  min-height: 390px;
+  width: 100%;
+  min-width: 0;
+}
+.club-about .photos img { border-radius: 14px; min-width: 0; min-height: 0; }
+.club-about .hero-work { grid-row: span 2; object-position: 46% 55%; }
+.club-about .photos img:nth-child(2) { object-position: 50% 52%; }
+.club-about .steps { align-self: start; }
+.club-about .step { border-top: 1px solid #d9c6b5; padding: 14px 0; }
+.club-about .steptitle {
+  display: flex;
+  gap: 19px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  min-height: 44px;
+  padding-block: 6px;
+}
+.club-about .steptitle small { font-weight: 650; color: #a94305; font-size: 14px; letter-spacing: .04em; }
+.club-about .step .ic {
+  margin-left: auto;
+  border: 1px solid #cfbba8;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  padding: 5px;
+}
+.club-about .chosen .ic { background: var(--orange); border-color: var(--orange); }
+.club-about .steps p { font-size: 16px; max-width: 418px; margin: 3px 25px 8px 40px; }
+
+/* Sơ đồ và hồ sơ */
+.club-about .who { justify-content: space-between; }
+.club-about .treebtn { min-height: 46px; gap: 12px; padding-inline: 20px; background: white; }
+.club-about .treebtn .graph { color: #c65100; }
+.club-about .treebtn[aria-expanded="true"] { border-color: var(--orange); background: #fff3e7; }
+.club-about [aria-expanded="true"] .more { transform: rotate(180deg); }
+.club-about .grouptitle { margin: 36px 0 19px; }
+.club-about .grouptitle h3 { font-size: 26px; }
+.club-about .grouptitle .rule::before { display: none; }
+.club-about .grouptitle .rule { margin-left: 18px; }
+.club-about .grouptitle .trace { margin-left: -3px; position: relative; bottom: 2px; width: 52px; }
+.club-about .team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
+.club-about .person { overflow: hidden; border-radius: 16px; border: 1px solid #e2dacf; background: white; }
+.club-about .portrait { aspect-ratio: 1.405; overflow: hidden; background: #f9f5f0; }
+.club-about .portrait .studio-portrait {
+  height: 100%;
+  width: 100%;
+  aspect-ratio: auto;
+  object-position: 50% 20%;
+  font-size: clamp(30px, 4vw, 54px);
+}
+.club-about .person:focus { outline: 2px solid var(--color-burnt); outline-offset: 4px; }
+.club-about .person .details:focus-visible { outline-offset: 0; }
+.club-about .actions a:hover { background: var(--color-accent-hover); }
+.club-about :is(.details, .steptitle, .treebtn, .leaf):hover { color: var(--deep); }
+.club-about .leaf:hover { border-color: var(--orange); }
+.club-about .directory > section:first-of-type .person:nth-child(1) img {
+  object-position: 50% 19%;
+  transform: scale(1.12);
+  transform-origin: 46% 45%;
+}
+.club-about .directory > section:first-of-type .person:nth-child(2) img { object-position: 50% 6.5%; }
+.club-about .directory > section:first-of-type .person:nth-child(3) img {
+  object-position: 50% 26%;
+  transform: scale(1.51);
+  transform-origin: 50% 43%;
+}
+.club-about .directory > section:last-of-type .person:nth-child(1) img { object-position: 50% 8%; }
+.club-about .directory > section:last-of-type .person:nth-child(2) img { object-position: 50% 20%; }
+.club-about .directory > section:last-of-type .person:nth-child(3) img {
+  object-position: 50% 15%;
+  transform: scale(1.09);
+  transform-origin: 50% 44%;
+}
+.club-about .bio { padding: 19px 21px 13px; }
+.club-about .role { font-size: 15px; color: #63584e; line-height: 1.45; margin-top: 5px; }
+.club-about .details {
+  width: 100%;
+  font-size: 14px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 17px;
+  border-top: 1px solid #ece6df;
+  padding-top: 12px;
+}
+.club-about .details .ic, .club-about .leaf .ic {
+  width: 25px;
+  height: 25px;
+  padding: 3px;
+  border-radius: 50%;
+  color: #af4400;
+  background: #fff1e2;
+}
+.club-about .expanded { border-color: #efa766; }
+.club-about .expanded .details { color: var(--deep); }
+.club-about .expanded .details .ic { background: var(--orange); color: #201811; }
+.club-about ul.detail { list-style: disc; margin: 0 18px 19px 38px; color: var(--tone); font-size: 15px; }
+.club-about .detail li::marker { color: var(--orange); }
+.club-about .org:not([hidden]) {
+  margin-top: 25px;
+  padding: 25px 28px 30px;
+  border: 1px solid #e9dbcd;
+  background: #fdf8f1;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+.club-about .root {
+  padding: 10px 21px;
+  background: var(--orange);
+  border-radius: 30px;
+  display: flex;
+  align-items: center;
+  font-weight: 750;
+  gap: 10px;
+  position: relative;
+}
+.club-about .root::after, .club-about .branches > div::before {
+  content: "";
+  position: absolute;
+  background: #da984d;
+  height: 16px;
+  width: 1px;
+  left: 50%;
+  top: 100%;
+}
+.club-about .branches {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  position: relative;
+  margin-top: 16px;
+}
+.club-about .branches::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(25% - 6px);
+  right: calc(25% - 6px);
+  height: 1px;
+  background: #da984d;
+}
+.club-about .branches > div { position: relative; text-align: center; padding-top: 17px; }
+.club-about .branches > div::before { top: 0; }
+.club-about .branches strong { display: block; font-size: 17px; font-weight: 750; margin: 4px auto 13px; }
+.club-about .branches > div > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.club-about .leaf {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: white;
+  font-weight: 650;
+  gap: 9px;
+  line-height: 1.3;
+  font-size: 14px;
+  letter-spacing: -.03em;
+  padding: 12px 3px;
+  border-radius: 12px;
+  border: 1px solid #ecdfd2;
+}
+.club-about .leaf img { width: 54px; height: 54px; border-radius: 50%; object-position: 50% 22%; }
+
+/* Quyền lợi */
+.club-about .perks { background: var(--soft); padding: 55px 0 59px; }
+.club-about .perks h2 { font-size: 36px; }
+.club-about .benefits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin-top: 31px; }
+.club-about .benefits > div { display: flex; gap: 17px; }
+.club-about .benefits i {
+  display: grid;
+  place-items: center;
+  background: #ffead4;
+  color: #c75300;
+  width: 57px;
+  height: 57px;
+  border-radius: 17px;
+  flex: none;
+}
+.club-about .benefits .ic { width: 32px; height: 32px; stroke-width: 1.65; }
+.club-about .benefits h3 { font-size: 20px; }
+.club-about .benefits p { padding-right: 12px; }
+
+
+@media (min-width: 721px) and (max-width: 1099px) {
+  .club-about { --gap: 16px; }
+  .club-about .hero-pic { width: 53%; }
+  .club-about .hero-copy p { font-size: 16px; }
+  .club-about .actions { gap: 8px; flex-wrap: wrap; }
+  .club-about .actions a { font-size: 13px; min-height: 44px; padding: 0 12px; gap: 6px; }
+  .club-about .actions .ic { width: 16px; }
+  .club-about .work .frame { column-gap: 4%; grid-template-columns: 1fr 1fr; }
+  .club-about .workhead h2, .club-about h2 { font-size: 34px; }
+  .club-about .photos {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 310px;
+    grid-template-rows: 1.5fr 1fr;
+    grid-template-columns: 1fr 1fr;
+  }
+  .club-about .hero-work { grid-row: auto; grid-column: span 2; }
+  .club-about h3, .club-about h4 { font-size: 18px; }
+  .club-about .bio { padding-inline: 13px; }
+  .club-about .role { font-size: 14px; min-height: 2.9em; }
+  .club-about .branches > div > div { grid-template-columns: 1fr; }
+  .club-about .leaf { flex-direction: row; padding: 7px 12px; }
+  .club-about .leaf .ic { margin-left: auto; }
+  .club-about .benefits > div { flex-direction: column; }
+}
+
+@media (max-width: 720px) {
+  .club-about { --flow: 38px; --gap: 15px; }
+  .club-about .frame { width: calc(100% - 44px); }
+  .club-about h1 { font-size: clamp(35px, 10.55vw, 48px); letter-spacing: -.054em; line-height: 1.12; }
+  .club-about h2, .club-about .workhead h2, .club-about .perks h2 { font-size: 28px; }
+  .club-about h3 { font-size: 18px; }
+  .club-about .kicker { font-size: 10.5px; gap: 10px; letter-spacing: .087em; }
+  .club-about .kicker .trace { width: 44px; }
+  .club-about .hero-copy .kicker { margin-bottom: 13px; }
+  .club-about .topstory .frame { padding: 33px 0 0; min-height: 0; }
+  .club-about .topstory .pattern { mask-image: linear-gradient(112deg, transparent 38%, #0008); }
+  .club-about .hero-copy { width: 100%; }
+  .club-about .hero-copy p { font-size: 14.5px; line-height: 1.57; margin-top: 14px; }
+  .club-about .actions { gap: 9px; margin-top: 19px; }
+  .club-about .actions a { min-height: 44px; font-size: 13px; padding-inline: 15px; gap: 8px; }
+  .club-about .actions .ic { width: 17px; }
+  .club-about .hero-pic { position: relative; width: 100%; height: auto; aspect-ratio: 1.46; margin: 12px 0 0; }
+  .club-about .hero-pic img, .club-about .shade { clip-path: polygon(0 19%, 23% 19%, 35% 2%, 100% 2%, 100% 100%, 0 100%); }
+  .club-about .shade { transform: translateY(-4px); }
+  .club-about .wires g { display: none; }
+  .club-about .mobile-wire { display: block; stroke-width: 4; }
+  .club-about .line { width: 24px; }
+  .club-about .rule { margin-left: 13px; }
+  .club-about .timeline { margin-top: 21px; gap: 0; grid-template-columns: 1fr; }
+  .club-about .timeline li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 38% 1fr;
+    align-items: start;
+    gap: 9px 14px;
+    margin-left: 6px;
+    border-left: 1px solid #f6ba84;
+    padding: 0 0 22px 19px;
+  }
+  .club-about .timeline li:last-child { border-color: transparent; padding-bottom: 0; }
+  .club-about .date { grid-column: span 2; font-size: 13px; }
+  .club-about .date::before {
+    width: 8px;
+    height: 8px;
+    position: absolute;
+    left: -8.5px;
+    top: 5px;
+    box-shadow: 0 0 0 3px #ffead5;
+  }
+  .club-about .date::after { display: none; }
+  .club-about .timeline img { aspect-ratio: 1.14; margin: 0; border-radius: 10px; }
+  .club-about .timeline li:first-child img { object-position: 47% 50%; }
+  .club-about .timeline li:last-child img { object-position: center; }
+  .club-about .timeline p { font-size: 13px; margin-top: 6px; line-height: 1.48; }
+  .club-about .timeline h3 { font-size: 16px; line-height: 1.29; }
+  .club-about .work .frame { display: flex; flex-direction: column; align-items: stretch; }
+  .club-about .workhead { margin: 0 0 19px; align-self: start; }
+  .club-about .workhead h2 { margin-top: 8px; }
+  .club-about .photos { order: 1; min-height: 0; gap: 7px; aspect-ratio: 1.52; grid-template-rows: 1fr .96fr; }
+  .club-about .photos img { border-radius: 10px; }
+  .club-about .steps { order: 2; width: 100%; margin-top: 20px; }
+  .club-about .step { padding: 4px 0; }
+  .club-about .step:last-child { padding-bottom: 0; }
+  .club-about .steptitle { gap: 12px; }
+  .club-about .steptitle small { font-size: 12px; }
+  .club-about .steptitle .ic { width: 27px; height: 27px; }
+  .club-about .steps p { font-size: 14px; margin: 0 16px 0 30px; }
+  .club-about .who h2 { font-size: 26px; }
+  .club-about .treebtn { font-size: 12px; gap: 7px; padding: 0 12px; min-height: 39px; }
+  .club-about .treebtn .ic { width: 16px; height: 16px; }
+  .club-about .grouptitle { margin: 24px 0 14px; }
+  .club-about .grouptitle h3 { font-size: 20px; }
+  .club-about .grouptitle .trace { width: 39px; bottom: 1px; }
+  .club-about .team { gap: 12px; grid-template-columns: 1fr; }
+  .club-about .person { display: grid; grid-template-columns: 32% 1fr; align-items: stretch; border-radius: 13px; }
+  .club-about .portrait { position: relative; aspect-ratio: auto; min-height: 121px; }
+  .club-about .portrait .studio-portrait { position: absolute; inset: 0; }
+  .club-about .directory > section:first-of-type .person:nth-child(1) img {
+    transform: scale(1.32);
+    transform-origin: 47% 27%;
+  }
+  .club-about .directory > section:first-of-type .person:nth-child(3) img {
+    transform: scale(1.61);
+    transform-origin: 50% 33%;
+  }
+  .club-about .directory > section:last-of-type .person:nth-child(1) img { transform: scale(1.22); transform-origin: 50% 19%; }
+  .club-about .directory > section:last-of-type .person:nth-child(3) img { transform: scale(1.28); transform-origin: 50% 25%; }
+  .club-about .bio { display: flex; flex-direction: column; align-items: stretch; padding: 14px 14px 9px; }
+  .club-about h4 { font-size: 16px; line-height: 1.3; }
+  .club-about .role { font-size: 13px; margin: 4px 0 9px; line-height: 1.4; }
+  .club-about .details { margin-top: auto; padding-top: 8px; font-size: 13px; }
+  .club-about .details .ic { width: 23px; height: 23px; }
+  .club-about ul.detail { font-size: 13px; grid-column: span 2; margin: 12px 14px 14px 30px; }
+  .club-about .org:not([hidden]) { margin-top: 20px; padding: 15px 10px; border-radius: 13px; }
+  .club-about .branches { gap: 8px; }
+  .club-about .branches::before { left: calc(25% - 2px); right: calc(25% - 2px); }
+  .club-about .branches > div > div { grid-template-columns: 1fr; gap: 6px; }
+  .club-about .leaf {
+    font-size: 12px;
+    gap: 5px;
+    padding: 8px 12px 9px;
+    position: relative;
+    text-wrap: balance;
+    letter-spacing: -.01em;
+  }
+  .club-about .leaf img { width: 40px; height: 40px; }
+  .club-about .leaf .ic { position: absolute; right: 6px; top: 6px; width: 19px; height: 19px; }
+  .club-about .root { font-size: 14px; padding: 8px 16px; }
+  .club-about .branches strong { font-size: 14px; margin-bottom: 8px; }
+  .club-about .perks { padding: 32px 0 36px; }
+  .club-about .benefits { grid-template-columns: 1fr; margin-top: 22px; gap: 19px; }
+  .club-about .benefits > div { gap: 15px; }
+  .club-about .benefits h3 { font-size: 17px; }
+  .club-about .benefits i { width: 45px; height: 45px; border-radius: 14px; }
+  .club-about .benefits .ic { width: 27px; height: 27px; }
+  .club-about .benefits p { font-size: 14px; padding-right: 0; margin-top: 4px; line-height: 1.48; }
+}
+@media (max-width: 365px) {
+  .club-about .frame { width: calc(100% - 32px); }
+  .club-about .actions { gap: 6px; }
+  .club-about .actions a { padding-inline: 10px; gap: 4px; font-size: 12px; }
+  .club-about h2, .club-about .perks h2 { font-size: 24px; }
+  .club-about .who h2 { font-size: 22px; }
+  .club-about .treebtn { padding-inline: 9px; gap: 5px; }
+  .club-about .bio { padding-inline: 10px; }
+  .club-about .timeline li { padding-left: 14px; column-gap: 10px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .club-about .actions a, .club-about .leaf { transition: background-color .2s, border-color .2s; }
+  .club-about .wires path {
+    stroke-dasharray: 62 14 450 10;
+    animation: about-signal 3.8s ease-in-out;
+  }
+  .club-about .hero-work, .club-about .steps p, .club-about .org, .club-about .detail {
+    animation: about-reveal .28s ease-out;
+  }
+  .club-about .portrait img { transition: scale .35s ease-out; }
+  .club-about .person:is(:hover, :focus-within) img { scale: 1.04; }
+
+  @supports (animation-timeline: view()) {
+    .club-about .date::after, .club-about .timeline li::before {
+      transform-origin: left top;
+      animation: about-track linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+    @media (max-width: 720px) {
+      .club-about .timeline li { position: relative; border-left-color: #ebdccb; }
+      .club-about .timeline li:last-child { border-color: transparent; }
+      .club-about .timeline li:not(:last-child)::before {
+        content: "";
+        position: absolute;
+        width: 1px;
+        height: 100%;
+        left: -1px;
+        background: var(--orange);
+        animation-name: about-track-vertical;
+      }
+    }
+  }
+}
+@keyframes about-signal { from { stroke-dashoffset: 536; } }
+@keyframes about-reveal {
+  from { opacity: .6; translate: 0 4px; }
+}
+@keyframes about-track { from { scale: 0 1; } }
+@keyframes about-track-vertical { from { scale: 1 0; } }

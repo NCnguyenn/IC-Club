@@ -1,0 +1,28 @@
+// Sinh bởi npm run images:seed sau khi tải đủ ảnh.
+export const versions = {
+  "team": "32e080dd5aa7b31f",
+  "solder": "dfcbac18b6199938",
+  "track": "a0a1849f61e49575",
+  "model": "1d74aebc5fecd70f",
+  "lab": "ff0745d4f3ab330b",
+  "loader": "f04eee9e14e103be",
+  "knight": "e30f1a501978a684",
+  "prize": "e4bd6e8061cbff90",
+  "group": "89a412921d3501e6",
+  "competition": "628ea3a0ef97e9e5",
+  "hands": "1bbeb629c7630359",
+  "mentor": "2f937918164ca40d",
+  "graduation": "bc084b60bf7c6571",
+  "ceremony": "2991d39800ba70dc",
+  "teamOk": "4aace500c7d9823f",
+  "founders": "f38ecf00b5b6aaae",
+  "portrait-tran-van-nhuom": "de7ac7cc335e9d9e",
+  "portrait-tran-trung-hieu": "141214cbff28e395",
+  "portrait-phan-nguyen-phat": "35125ba3cae66b4d",
+  "luong-minh-khang": "754e794e6172ff70",
+  "portrait-luong-minh-khang": "c9a089d4cb743727",
+  "nguyen-phuoc-nghia": "fa90f23926559fa2",
+  "portrait-nguyen-phuoc-nghia": "466b5019e70fe727",
+  "tran-trieu-duy": "30d04ff4c82ff7b3",
+  "portrait-tran-trieu-duy": "b2e03c505ab860cb"
+};
