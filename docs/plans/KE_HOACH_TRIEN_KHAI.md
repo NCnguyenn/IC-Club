@@ -2174,6 +2174,45 @@ Chủ dự án duyệt tiếp tục 14B sau `e69001f`. Mục tiêu vẫn là p95
 | 2026-12-22 | LCP cục bộ `9f9e1ce` | 3 cặp × 2 trang × 2 thiết bị | Tải đầu công khai 236/1176 ms, đăng nhập 100/852 ms | Công khai 216/1096 ms, đăng nhập 112/896 ms. Tải lại lần lượt 152/360 và 56/312 ms | ≤ 2500 ms | PASS · `r4-local-desktop.log`, `r4-local-mobile.log`. CLS cao nhất 0,0104. |
 | 2026-12-22 | Cục bộ sau phản hồi xác thực mô phỏng và chuyển trang | 3 × 2 | 204/304 ms và 50/266 ms | 206/300 ms và 60/282 ms | ≤ 2000 và 500 ms | PASS trong mô phỏng. Chưa đo lần đăng nhập mới trên Preview. |
 | 2026-12-22 | Deploy Preview `9f9e1ce` | 2 lần | GitHub báo triển khai thành công | URL theo bản dựng trả JS cũ, URL PR lỗi kết nối lần đầu. Lần hai cả hai URL trả index-DAsHBlFw.js | index-CD5-DvMj.js | FAIL · `headers-9f9e1ce.log`, `r4-recheck-9f9e1ce.log`. Chưa dùng các lượt này để đo hiệu năng sau sửa. |
+| 2026-12-22 | Preview `b4e97aa` dùng mã `9f9e1ce` | URL bản dựng và PR #1 | Gói đợt 3 | Cả hai khớp JS, CSS, phông chữ và ảnh mẫu cục bộ | Kiểm tra đúng phiên bản | PASS · `headers-b4e97aa.log`. Guest nhận 401, no-store. Giữ CSP và giới hạn lưu đệm. |
+| 2026-12-22 | `/api/me` Preview với C đã đăng nhập | 20 lượt sau làm nóng | Trung vị 628 ms, p95 1288 ms | Trung vị 548 ms, p95 1751 ms | p95 ≤ 800 ms | FAIL · `r4-api.log`. 7/20 lượt vượt ngưỡng, tối đa 1802 ms. |
+| 2026-12-22 | `/api/club` Preview với C đã đăng nhập | 20 lượt sau làm nóng | Trung vị 1003 ms, p95 1536 ms | Trung vị 822 ms, p95 1628 ms | p95 ≤ 800 ms | FAIL · `r4-api.log`. 13/20 lượt vượt ngưỡng, tối đa 1714 ms. |
+| 2026-12-22 | Kiểm tra dữ liệu đi cùng phép đo API | 1 cặp làm nóng, 20 cặp chính | Mẫu dữ liệu đợt 3 | Đủ địa chỉ, điểm nhận, 6 hồ sơ, Mentor đứng đầu, có ảnh và trưng bày | Giữ dữ liệu và no-store | PASS · `r4-api.log`. Kiểm tra nội dung trong bộ nhớ sau khi đo, chỉ giữ số byte và thời lượng. |
+| 2026-12-22 | Đối chứng `/api/health` không đọc Neon | 20 lượt sau làm nóng | Chưa tách | Trung vị 373 ms, p95 725 ms, lớn nhất 1523 ms | Xác định biến động ngoài Neon | Đã đo · `r4-health.log`. Khác Function và thời điểm, không dùng phép trừ hai phân vị để suy ra thời gian truy vấn. |
+| 2026-12-22 | Mở trực tiếp `/tai-khoan` trên Preview 4G với Guest | 3 lần trước, 3 lần sau | Phát yêu cầu phiên sau khi JS chính tải xong 181/361/198 ms | Phát trước 4380/41/230 ms | 1 lần đọc phiên, không chờ JS chính | PASS về thứ tự tải · `r4-before-early.log`, `r4-early.log`. Trung vị tới khi có ô email tăng từ 5811 lên 7136 ms. Không suy ra API nhanh hơn từ thời điểm bắt đầu. |
+| 2026-12-22 | Mở Trang chủ khi đã có phiên C | 3 × 2 | Tiêu đề 987/803 ms, dữ liệu CLB 1968/1612 ms | Tiêu đề 1398/1350 ms, dữ liệu CLB 2911/2254 ms | Đo tách phiên và dữ liệu | Đã đo · `r4-nav.log`. Từ lúc nhận phiên tới tiêu đề 4/20 ms. Chưa phải thời gian từ đăng nhập mới. |
+| 2026-12-22 | Chuyển Trang chủ → Về CLB đã có dữ liệu | 3 × 2 | 17/89 ms | 16/117 ms, lớn nhất 48/131 ms | ≤ 500 ms | PASS · `r4-nav.log`. Cả sáu lượt giữ nguyên tài liệu. |
+| 2026-12-22 | Guest trực tuyến `b4e97aa` | 1 | Đã đối chiếu gói | 1/1 | Giữ HTTPS và chặn trang quản trị | PASS · `r4-guest.log`. |
+| 2026-12-22 | LCP Preview 4G, công khai / đăng nhập | 3 cặp mỗi trang | Tải đầu 2228/2128 ms, tải lại 564/484 ms | Tải đầu 4268/3964 ms, tải lại 1016/488 ms | ≤ 2500 ms | FAIL · `r4-preview-mobile.log`. 4/6 lần tải đầu và 1/6 lần tải lại vượt ngưỡng. Chậm nhất 6156 ms, tệp JS chính tải xong ở 5799 ms. CLS tối đa 0,0305. |
+| 2026-12-22 | LCP Preview 1366 px | 2/3 cặp mỗi trang | 1732/1420 ms | Bốn lần tải đầu đều trên 2500 ms, có lần tải lại tới 17760 ms | ≤ 2500 ms | FAIL · `r4-preview-desktop.log`. Lần tải lại 17760 ms mất 9205 ms chờ byte đầu HTML. Công cụ dừng với lỗi trước khi đủ mẫu. |
+| 2026-12-22 | INP Preview lần đầu | Chưa đủ | Mở trang | Quá hạn khi điều hướng | ≤ 200 ms | FAIL khi chạy phép đo · `r4-inp-preview.log`. Không có giá trị INP, không gán thời gian chờ trang cho lần bấm. |
+| 2026-12-22 | Lighthouse cục bộ, hiệu năng / khả năng tiếp cận | 3 lượt mỗi thiết bị | Hiệu năng 100 và 95 | Hiệu năng 100 và 96, Accessibility 100 | ≥ 90 máy tính và ≥ 85 điện thoại, Accessibility ≥ 90 | PASS · `r4-lh-local.log`. LCP theo mô phỏng riêng của Lighthouse là 687 và 2707 ms. |
+| 2026-12-22 | Lighthouse Preview, trang công khai | 3 lượt mỗi thiết bị | Hiệu năng 100 và 100 | Máy tính 98/100/78, điện thoại 99/91/87, Accessibility 100 cả sáu lượt | ≥ 90 máy tính và ≥ 85 điện thoại, Accessibility ≥ 90 | FAIL ở một lượt máy tính · `r4-lh-preview.log`. Trung vị hiệu năng 98 và 91. Trung vị LCP theo Lighthouse là 706 và 1819 ms. |
+| 2026-12-22 | Hồi quy toàn bộ Playwright sau triển khai | 212 | 211/212 trước khi đẩy mã | 212/212, gồm Guest trên Preview | Giữ đúng chức năng và bảo mật | PASS · `r4-final-e2e.log`. Mọi ca khác trong bộ này chạy cục bộ. |
+| 2026-12-22 | API phiên C đo riêng sau khi kết thúc Lighthouse và Playwright | 20 sau làm nóng | p95 1751 ms trong lượt đầu | Trung vị 595 ms, p95 1613 ms, cao nhất 1760 ms | p95 ≤ 800 ms | FAIL · `r4-solo-api.log`. 8/20 vượt ngưỡng. |
+| 2026-12-22 | API CLB đo riêng cùng phiên C | 20 sau làm nóng | p95 1628 ms trong lượt đầu | Trung vị 848 ms, p95 1120 ms, cao nhất 1154 ms | p95 ≤ 800 ms | FAIL · `r4-solo-api.log`. 17/20 vượt ngưỡng. Không gộp hai lượt để báo kết quả tốt hơn. |
+| 2026-12-22 | Chạy lại LCP máy tính Preview, công khai / đăng nhập | 3 cặp mỗi trang | Lần đầu thiếu mẫu | Trung vị tải đầu 1836/2304 ms, tải lại 1352/288 ms | ≤ 2500 ms | FAIL · `r4-repeat-preview-desktop.log`. Một lần tải đầu đăng nhập 3808 ms, 11/12 lượt còn lại trong ngưỡng. |
+| 2026-12-22 | Chạy lại INP máy tính trên Preview | 3 lượt × 2 trang | Công khai 480/8/8 ms đợt 3 | Công khai 8/80/8 ms, đăng nhập 8/8/8 ms | ≤ 200 ms | PASS trong mẫu phòng thử · `r4-repeat-inp-preview.log`. Kết quả cục bộ và Preview đều dưới ngưỡng ở bộ đủ mẫu trên máy tính. |
+| 2026-12-22 | Chạy lại INP điện thoại trên Preview | 5/6 lượt | Lần đầu lỗi tải | Công khai 32/16/16 ms, đăng nhập 56/16 ms | Đủ 6 lượt | FAIL · `r4-repeat-inp-preview.log`. Quá hạn ở bước đổi tab của lần đăng nhập thứ ba, không điền thay kết quả còn thiếu. |
+| 2026-12-22 | Chạy lại LCP 4G Preview, công khai / đăng nhập | 3 cặp mỗi trang | Tải đầu 4268/3964 ms | Tải đầu 1936/2760 ms, tải lại 832/548 ms | ≤ 2500 ms | FAIL · `r4-repeat-preview-mobile.log`. Một lượt tải đầu công khai và ba lượt đăng nhập vượt ngưỡng. CLS tối đa 0,0303. |
+| 2026-12-22 | Đo lại riêng INP 4G trên Preview | 3 lượt × 2 trang | Thiếu một mẫu | Công khai 40/16/16 ms, đăng nhập 40/16/24 ms | ≤ 200 ms | PASS trong mẫu phòng thử · `r4-inp-mobile.log`. Cùng thao tác menu, hỏi đáp và chuyển tab. |
+
+**Phân tích API khách hàng**
+
+| Thời lượng đo trên Preview, ms | Phiên trước → sau | CLB trước → sau |
+|---|---:|---:|
+| p95 chờ Neon Auth | 637 → 648 | 379 → 242 |
+| p95 đọc hồ sơ | 668 → 624 | 275 → 216 |
+| p95 đọc nội dung, ký ảnh và tạo JSON | — | 688 → 242 |
+| p95 phần còn lại | 924 → 1527 | 873 → 1171 |
+
+- Đọc riêng từng lượt như đợt 3. Không cộng các phân vị hoặc gán toàn bộ phần còn lại cho Netlify. Việc gộp truy vấn giúp giảm từ hai yêu cầu HTTP xuống một cho phần nội dung sau phân quyền. Mức thay đổi thời gian còn phụ thuộc đường truyền. Trước và sau sửa, số lượt API từ trình duyệt trong phép đo giữ nguyên.
+- Hai lượt chậm nhất của phiên và CLB là 1802 và 1714 ms. Ở các lượt tương ứng, phần ngoài mốc đo là 1564 và 1263 ms. Chưa có cơ sở để đạt p95 toàn lượt ≤ 800 ms chỉ bằng cách giảm thời gian truy vấn. Giữ ngưỡng đã duyệt.
+- Trên phiên C, lần đọc đầu là 2991 ms, cặp làm nóng 667/3840 ms. Chưa chứng minh Neon đang ngủ ở lần đầu. Phần đầu buổi đo API có trùng thời gian chạy Lighthouse cục bộ trên cùng máy.
+- Lần đo riêng không chạy đồng thời với Lighthouse và bộ E2E, lượt đọc phiên đầu 5823 ms và cặp làm nóng 570/3779 ms. p95 phần ngoài các mốc đo là 1141 ms cho phiên và 658 ms cho CLB. Riêng xử lý nội dung CLB có p95 244 ms. So với đợt 3 (949/1200 ms), p95 phiên tăng và p95 CLB giảm, cả hai vẫn vượt 800 ms. Chưa chứng minh cải thiện ổn định từ đầu tới cuối.
+- Lượt đọc bổ sung `r4-meter.log` trên nhánh Preview ghi nhận 34.193.408 B dữ liệu logic, bộ đếm truyền dữ liệu 125.209.148 B và `compute_time_seconds` 11.993 giây. Đây là số tích lũy, chưa phân tách riêng chi phí đợt 4. Netlify trả về loại tài khoản Free, chưa đọc được số credit còn lại. Không nâng gói hoặc bật thêm dịch vụ.
+- Giữ cả các lượt chậm, lỗi mạng và lần đo chưa đủ mẫu. Trên 4G, thời gian tới byte đầu HTML trang đăng nhập ở bộ đo lại có trung vị 1383 ms. Tốc độ tải ban đầu trên Preview còn dao động. Chưa có dữ liệu INP thực địa, chưa đo Google hoặc OTP mới.
+- **Kết luận đợt 4.** Giảm yêu cầu tới Neon sau phân quyền, đưa bước đọc phiên lên sớm trên đường dẫn nội bộ và đạt ngưỡng INP trong bộ đo máy tính. Hai API vẫn chưa đạt p95, tải đầu chưa ổn định. Nên đối chiếu trên một đường truyền khác với cùng bản dựng và ghi kèm thời gian nhận HTML, JS, API và thời lượng xử lý Function. Giữ nguyên ngưỡng, gói miễn phí và phạm vi Phase 14B.
 
 #### Hạn mức và việc còn mở
 
