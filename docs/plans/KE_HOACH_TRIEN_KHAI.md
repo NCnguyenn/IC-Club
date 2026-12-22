@@ -26,7 +26,7 @@
 | [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Đã kiểm thử | Chủ dự án yêu cầu chuyển sang Phase 12 (2026-12-20) |
 | [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Đã triển khai | Duyệt có điều kiện (2026-12-20) · [Kiểm tra bù tại Phase 14](#bo-sung-12) |
 | [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Đã triển khai trên Preview | Duyệt có điều kiện (2026-12-21) · [Kiểm tra bù tại Phase 14](#bo-sung-13) |
-| [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 | Đã triển khai Trang chủ nội bộ, Về CLB, Thành tích, Sản phẩm và Cửa hàng | Đã duyệt Trang chủ, Thành tích, Sản phẩm và các mockup Về CLB, Cửa hàng. Chờ duyệt kết quả Cửa hàng |
+| [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 | Đã triển khai Trang chủ nội bộ, Về CLB, Thành tích, Sản phẩm, Cửa hàng và Quản lý đơn hàng | Đã duyệt Trang chủ, Thành tích, Sản phẩm và các mockup Về CLB, Cửa hàng, Quản lý đơn hàng. Chờ duyệt kết quả Cửa hàng và Quản lý đơn hàng. Tạm gác Dashboard |
 | [Phase 14](#phase-14) | Sao lưu, phục hồi và duyệt bản P0 trên Preview | A01–A03, A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 15](#phase-15) | Phát hành P0 và xác nhận chạy ổn định | Hồi quy P0 và vận hành | Chưa bắt đầu | Chưa duyệt |
 
@@ -1615,6 +1615,15 @@ Chủ dự án duyệt mockup máy tính và điện thoại trong `BTEC-13B-Cua
 - [x] Tín hiệu trên mạch ở màn hình rộng, nâng thẻ và phóng nhẹ ảnh khi rê chuột, phản hồi tim và túi hàng, chuyển động khi lọc và mở chi tiết. Tôn trọng tùy chọn giảm chuyển động. Giữ nguyên header, liên hệ, cầu Cần Thơ và footer.
 - [ ] Chờ chủ dự án duyệt kết quả Cửa hàng. Các phiên thật sau đăng nhập chờ lượt nghiệm thu chung. Phase 13B còn mở.
 
+#### Quản lý đơn hàng · 2026-12-22
+
+Chủ dự án duyệt mockup G01 cho Admin chính và Phó Admin. Tạm gác Dashboard. Giữ luồng đơn hiện tại trong khi chờ khách hàng chốt yêu cầu. Ảnh duyệt nằm trong `BTEC-13B-Admin-02-Don-hang`, bằng chứng nằm trong `BTEC-13B-Admin-02-Don-hang-Verification` ngoài Git và `dist/`. Dùng dữ liệu minh họa, không tạo hay sửa đơn thật.
+
+- [x] Thanh bên, menu điện thoại, tìm kiếm, lọc trạng thái, 5 đơn mỗi trang. Chỉ Admin chính có lối vào danh sách khách. Giữ nguyên phân quyền và kiểm tra phiên.
+- [x] Chi tiết trên máy tính đặt sản phẩm bên trái và người nhận bên phải. Điện thoại ưu tiên liên hệ. Hiển thị số điện thoại từ đơn cho người có quyền. Xác nhận, hoàn thành, hủy và tải lại khi có xung đột theo Phase 10.
+- [x] Dấu gạch dưới chuyển theo bộ lọc, làm nổi đơn vừa cập nhật, hiệu ứng hộp thoại và giảm chuyển động. Danh sách giữ lịch 60 giây khi tab hiển thị. Chi tiết có Làm mới và tùy chọn chuông, không mở thêm lịch kiểm tra.
+- [ ] Chờ duyệt kết quả G01. Nghiệm thu phiên thật cùng các ca đã gom ở Phase 14. Chưa chuyển Phase.
+
 #### 4) Tiêu chí nghiệm thu
 
 Chạy typecheck, lint, build, Vitest và Playwright hồi quy. Kiểm tra Preview ở 320, 390, 768 và 1366 px cho Guest, Customer, Phó Admin và Admin chính. Đính kèm bằng chứng trước và sau, kiểm tra không tràn ngang, mất nút, mất tiêu điểm, lộ dữ liệu riêng hoặc sai nghiệp vụ, gồm ba điều kiện Mục 6.2. Chạy lại các luồng bị tác động trước khi chuyển sang nghiệm thu tổng thể.
@@ -1683,6 +1692,13 @@ Chạy typecheck, lint, build, Vitest và Playwright hồi quy. Kiểm tra Previ
 | 2026-12-21 | Cửa hàng · bố cục và chuyển động | Chrome với API mẫu ở 320, 390, 768, 1.366 và 1.440 px | PASS | `before.log`, `final.log`, `check.cjs`, `Thao-tac-1440.mp4`, `Thao-tac-390.mp4` | Không tràn ngang. HTML của header và footer trùng trước và sau ở từng kích thước. Đáy hàng đầu theo giá tăng ở 1.366 px từ 906 xuống 747 px, ở 390 px từ 901 xuống 629 px. |
 | 2026-12-21 | Cửa hàng · đối chiếu ảnh | Năm trạng thái × 1.440 và 390 px, Chrome tắt chuyển động | PASS | `compare.cjs`, `compare.json`, `final-*.png` | 10/10 cặp khớp kích thước. Trên toàn ảnh, 92,63–98,36% điểm ảnh lệch tối đa 10/255 mỗi kênh RGB, 64,62–91,23% trùng tuyệt đối. Có khác biệt do mô tả từ API, vùng lấy ảnh, biểu tượng và tiêu điểm. |
 | 2026-12-21 | Cửa hàng · Preview PR #1 | Guest thật và ba vai trò với API mẫu, năm độ rộng | PASS | `preview.cjs`, `preview.log`, `index-boOXpWBC.js`, `index-BxbDnpQg.css` | Guest chuyển sang đăng nhập trước khi đọc dữ liệu riêng, `GET /api/products` trả 401. 15 lượt kiểm tra cột, xem ảnh, số lượng, tạm tính và hỏi báo giá. Kiểm tra thêm bộ lọc yêu thích cho cả ba vai trò. Chưa xác nhận phiên đăng nhập thật. |
+| 2026-12-22 | Đơn hàng · RED | Playwright trước khi sửa menu và chi tiết | FAIL | `list-red.log`, `admin-orders.spec.ts`, `order-detail.spec.ts` | 2 ca thiếu menu quản trị. 4 ca bố cục chi tiết chưa đạt thứ tự và kích thước mong đợi. |
+| 2026-12-22 | Đơn hàng · tích hợp | Typecheck và các ca biên Playwright | FAIL | `type-1.log`, `long-1.log`, `probe.log`, `bell-red.log` | TypeScript chưa thu hẹp kiểu trang sau khi tách khung quản trị. Mũi tên chi tiết tràn ô 4 px ở 320 px. Hộp thoại chuông chưa nêu rõ thông báo đến lúc mở danh sách. |
+| 2026-12-22 | Đơn hàng · chi tiết và xung đột | Bổ sung kiểm tra vùng chạm và cảnh báo 409 | FAIL | `order-detail.spec.ts` | Ghi nhận vùng chạm dưới 44 px và cảnh báo trùng phía sau hộp thoại. Đã chỉnh và kiểm tra lại tiêu điểm khi đóng. |
+| 2026-12-22 | Đơn hàng · căn chỉnh ảnh | So ảnh với bản duyệt | FAIL | `after.log`, `after-07-Xung-dot-390.png` | Hộp thoại xung đột ở 390 px đạt 84,38% theo phép so màu. Sau đó phát hiện khoảng cách quanh thông báo đẩy dòng đơn đầu xuống 32 px trên ảnh đã lọc. |
+| 2026-12-22 | Đơn hàng · hồi quy | `npm run typecheck`, `lint`, `build`, `vitest`, `test:e2e` | PASS | `final-typecheck.log`, `final-lint.log`, `final-build.log`, `final-vitest.log`, `final-e2e.log`, `scan.log` | 357/357 Vitest và 184/184 Playwright. CSS chính 188.775 → 202.553 byte, JS chính 429.162 → 434.950 byte trước nén. Không thêm gói. Không phát hiện giá trị bí mật trong các tệp đã kiểm tra. |
+| 2026-12-22 | Đơn hàng · giao diện | Chrome với API mẫu và giảm chuyển động, 320, 390, 768, 1.366 và 1.440 px | PASS | `check.cjs`, `before.log`, `final.log`, `before-*.png`, `final-*.png` | Không tràn ngang. 10 trạng thái ở 1.366 và 390 px, thêm danh sách và chi tiết ở ba độ rộng còn lại. 26 cặp ảnh có 92,20–98,38% điểm ảnh lệch tối đa 10/255 mỗi kênh RGB. Đo trên toàn ảnh, tính phần lệch chiều cao là không khớp. Đây là so sánh kỹ thuật, còn chờ chủ dự án đánh giá. |
+| 2026-12-22 | Đơn hàng · Preview PR #1 lần đầu | Kiểm tra HTML, JS và CSS sau khi đẩy `f45e9a5` | FAIL | `deploy-first.log`, [lượt triển khai](https://app.netlify.com/projects/btec-ic-club/deploys/6b29e9aa977aa2589b3bbc6e) | GitHub và Netlify báo sẵn sàng. Cả URL PR và URL theo mã triển khai vẫn trả `index-boOXpWBC.js` và `index-BxbDnpQg.css` của bản trước. Chưa thấy khung quản trị mới. |
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
