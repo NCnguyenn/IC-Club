@@ -28,8 +28,8 @@
 | [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Đã triển khai trên Preview | Duyệt có điều kiện (2026-12-21) · [Kiểm tra bù tại Phase 14](#bo-sung-13) |
 | [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 và riêng G06 được duyệt làm sớm | Hoàn thành | Đã duyệt (2026-12-22) · [Kiểm tra tích hợp bằng phiên thật tại Phase 14](#kiem-thu-chung-14) |
 | [Phase 14](#phase-14) | Kiểm thử nghiệp vụ, bảo mật, sao lưu và phục hồi trên Preview | Toàn bộ P0, gồm G06 đã làm sớm | [Hoàn thành có điều kiện, còn việc trước phát hành](#chot-14) | Duyệt có điều kiện (2026-12-22) |
-| [Phase 14B](#phase-14b) | Tối ưu yêu cầu phi chức năng | Hiệu năng, trải nghiệm và hạn mức | Đang tối ưu, chưa đạt hết mục tiêu | Chưa duyệt |
-| [Phase 14C](#phase-14c) | Khách hàng dùng thử và nghiệm thu thay đổi | Phản hồi, quy trình nghiệp vụ và hồi quy P0 | Chưa bắt đầu | Chưa duyệt |
+| [Phase 14B](#phase-14b) | Tối ưu yêu cầu phi chức năng | Hiệu năng, trải nghiệm và hạn mức | Tạm đóng sau đợt 4, còn chỉ tiêu chưa đạt | Chủ dự án cho phép sang 14C (2026-12-22) |
+| [Phase 14C](#phase-14c) | Khách hàng dùng thử và nghiệm thu thay đổi | Phản hồi, quy trình nghiệp vụ và hồi quy P0 | Đang tiếp nhận phản hồi về Cửa hàng | Chờ chốt phạm vi 14C-01 |
 | [Phase 15](#phase-15) | Phát hành P0 và xác nhận chạy ổn định | Hồi quy P0 và vận hành | Chưa bắt đầu | Chưa duyệt |
 
 ### Cụm Phase P1 · Chỉ sau khi P0 ổn định và được duyệt
@@ -2219,9 +2219,36 @@ Chủ dự án duyệt tiếp tục 14B sau `e69001f`. Mục tiêu vẫn là p95
 - Neon CLI chỉ đọc nhánh Preview. Mẫu `meter.log` cho 34.193.408 B dữ liệu logic, bộ đếm truyền 77.275.844 B và `compute_time_seconds` 10.821 giây, tương đương khoảng 3,01 giờ theo bộ đếm. Các số này chưa tách riêng chi phí buổi thử, chưa đối soát CU-giờ tính phí, dung lượng Object Storage hay hạn mức cả tài khoản. Chưa đọc được số credits thật của Netlify. Giữ nguyên hai quy tắc giới hạn, không bật Realtime, không đổi Production.
 - INP đo bằng [web-vitals](https://github.com/GoogleChrome/web-vitals) 5.3.0 cài ngoài kho cho trình duyệt thử. Các số trong phòng thử chưa đại diện cho [phân vị 75 của người dùng thực](https://web.dev/articles/inp). Chưa có dữ liệu thực địa. Cần kiểm tra lại lần tương tác đầu trên thiết bị thật.
 - Gom kiểm tra đăng nhập A/B/C/D thật vào lượt chung đã lên lịch trước phát hành. Đo riêng thời gian Google, chờ email, nhập OTP và từ lúc xác thực thành công đến khi thao tác được trên đúng trang theo vai trò. Chưa có số đo các bước này trên Preview. Cần đo lại khi Neon thực sự thức dậy, phân tích phần chậm ở API, đối chiếu hạn mức và xác nhận gói đang phục vụ trên cả hai URL mỗi lần phát hành.
-- **Chưa đạt điều kiện nghiệm thu 14B.** Chưa mở 14C, chưa gộp PR #1. Giữ nguyên kiểm tra quyền và xóa dữ liệu riêng khi đổi phiên.
 
-**Điều kiện qua Phase.** Báo cáo trước và sau, đạt các tiêu chí đã thống nhất và không làm sai chức năng hoặc lộ dữ liệu. Dừng chờ duyệt trước Phase 14C.
+#### Tạm đóng Phase 14B ngày 22/12/2026
+
+Chủ dự án cho phép tạm dừng tối ưu sau bốn đợt và mở 14C để tiếp nhận phản hồi. **Chưa nghiệm thu toàn bộ 14B.** Giữ ngưỡng đã duyệt, mọi dòng FAIL và các mẫu thiếu ở trên. Quyết định này chưa cho phép phát hành hay gộp PR #1.
+
+**Điều kiện nghiệm thu còn hiệu lực.** Có báo cáo trước và sau, đạt các tiêu chí đã thống nhất, giữ đúng chức năng, kiểm tra quyền và xóa dữ liệu riêng khi đổi phiên.
+
+**Đã tối ưu trên mã ứng dụng đến `9f9e1ce`**
+
+- Tách mã theo trang, chọn WebP theo kích thước màn hình. Từ bản gốc đến đợt 4, JS tải đầu giảm từ 135,1 xuống 101,25 kB gzip, CSS từ 48,4 xuống 23,49 kB. Ảnh bìa JPEG 359.434 B có hai bản WebP 89.292 và 227.790 B.
+- Chỉ lưu đệm dài hạn tài nguyên tĩnh có mã phiên bản. Cho trình duyệt phát hiện ảnh và yêu cầu kiểm tra phiên sớm hơn, hoãn vẽ nội dung ngoài màn hình, điều hướng giữa các trang CLB có dữ liệu sẵn trong cùng phiên.
+- Dùng HTTP cho các lần đọc độc lập phù hợp, giữ Pool cho giao dịch. Với hai API đọc của khách đủ điều kiện, kiểm tra phiên và đọc hồ sơ song song, chỉ dùng kết quả khi cả hai hợp lệ. Gộp hai truy vấn nội dung CLB sau phân quyền vào một yêu cầu HTTP. p95 phần đọc nội dung, ký ảnh và tạo JSON giảm từ 688 xuống 242 ms trong phép so sánh đợt 4. API riêng vẫn dùng `no-store`.
+
+**Kết quả đối chiếu khi tạm đóng** · Các cặp thiết bị theo thứ tự máy tính / điện thoại. Số liệu lấy từ các lượt đã ghi ở trên, không cộng hoặc chọn lại mẫu để đổi kết luận.
+
+| Tiêu chí | Bằng chứng và kết quả | Kết luận |
+|---|---|---|
+| Hồi quy và bố cục | Typecheck, lint, build thành công. Vitest 399/399 gồm phục hồi, Playwright 212/212 sau lượt 211/212 lỗi mạng. 28/28 vùng ở 320/390/768/1366 px. `r4-green-*.log`, `r4-final-e2e.log`, `r4-layout.log` | Đạt trên bản đã thử. Chỉ ca Guest của bộ Playwright chạy trên Preview. |
+| Chuyển trang có dữ liệu ≤ 500 ms | Trang chủ → Về CLB trên Preview với C, trung vị từ 5317/5266 xuống 16/117 ms, lớn nhất đợt 4 là 48/131 ms. `before-nav.log`, `r4-nav.log` | Đạt trong 6 lượt cuối. |
+| CLS ≤ 0,1 và INP ≤ 200 ms | CLS tối đa ghi nhận trên Preview đợt 4 là 0,0305. INP lớn nhất của bộ đo lại đủ mẫu là 80/40 ms. `r4-repeat-inp-preview.log`, `r4-inp-mobile.log` | Đạt trong phòng thử. Chưa có INP thực địa. |
+| Sau xác thực ≤ 2 giây | 206/300 ms sau phản hồi xác thực giả lập cục bộ | Đạt trong mô phỏng. Chưa đo đăng nhập mới qua Google, OTP và mật khẩu trên Preview. |
+| LCP ≤ 2,5 giây | Đo lại trên Preview, trung vị tải đầu trang công khai 1836/1936 ms, đăng nhập 2304/2760 ms. 4/6 lần tải đầu 4G vượt ngưỡng, gồm cả 3 lần đăng nhập. `r4-repeat-preview-*.log` | Chưa đạt ổn định. |
+| API đọc ấm p95 ≤ 800 ms | Đo riêng 20 lượt mỗi API với C trên Preview. `/api/me` 1613 ms, `/api/club` 1120 ms. `r4-solo-api.log` | Cả hai chưa đạt. |
+| Lighthouse ≥ 90/85 và Accessibility ≥ 90 | Trang công khai Preview có trung vị hiệu năng 98/91, một lượt máy tính 78. Accessibility 100 cả 6 lượt. `r4-lh-preview.log` | Đạt về khả năng tiếp cận. Hiệu năng còn một lượt dưới ngưỡng. |
+
+**Cần đối chiếu cuối 14C trước khi xét phát hành**
+
+- [ ] Đo lại đúng bản dự kiến phát hành trên hai đường truyền, tách lượt ấm và lần Neon thức dậy có bằng chứng. Ghi LCP, INP, CLS, Lighthouse, p95 hai API và thời gian chờ HTML, JS, Function. Kiểm tra trên điện thoại thật.
+- [ ] Gộp đo sau đăng nhập thật vào một lượt A/B/C/D cùng các ca còn mở của Phase 14. Kiểm tra lại quyền, đổi phiên, dữ liệu riêng và khả năng phục hồi.
+- [ ] Đối soát mức dùng thực của Netlify và Neon gồm credits, CU-giờ, dung lượng và lưu lượng. Ghi rõ sai lệch còn lại để chủ dự án quyết định trước Phase 15.
 
 <a id="phase-14c"></a>
 
@@ -2234,7 +2261,30 @@ Chủ dự án duyệt tiếp tục 14B sau `e69001f`. Mục tiêu vẫn là p95
 
 | Mã | Vai trò, kịch bản và phản hồi | Ưu tiên | Quyết định và phạm vi | Commit | Kết quả và bằng chứng | Khách xác nhận |
 |---|---|---|---|---|---|---|
-| | | | | | | |
+| 14C-01 | Khách chọn sản phẩm trong Cửa hàng và gửi lời nhắn đặt mua. Ban Chủ nhiệm thấy đơn kèm lời nhắn. | Luồng mua hàng P0 | Tiếp nhận 2026-12-22. Không yêu cầu quét QR hoặc thanh toán trực tuyến. Chờ chốt cách trả lời và giao nhận. | — | Mới đối chiếu mã và hạn mức, chưa triển khai hoặc kiểm thử luồng mới. | Chờ xác nhận chi tiết |
+
+#### 14C-01 · Nhắn tin đặt hàng trong Cửa hàng
+
+**Nhu cầu đã nhận.** Hiện ảnh, mã sản phẩm, tên, thông tin và giá. Khách bấm sản phẩm rồi chủ động gửi tin cho Ban Chủ nhiệm. Đơn và lời nhắn xuất hiện cùng nhau ở Quản lý đơn hàng. Giữ riêng trang trưng bày Sản phẩm CLB. P0 hiện có phiếu đặt hàng PDF, chưa tích hợp thanh toán trực tuyến.
+
+**Đề xuất chờ duyệt**
+
+1. Mỗi lần gửi cho một sản phẩm, số lượng mặc định 1. Xem chi tiết chưa tạo đơn. Khi bấm **Nhắn tin đặt hàng**, máy chủ xác thực, đối chiếu mã, trạng thái hiển thị, giá và phiên bản giá. Nếu giá đổi, khách xác nhận lại. Hàng chưa có giá giữ luồng hỏi báo giá, không tạo đơn 0 đồng.
+2. Lưu đơn chờ xác nhận, dòng hàng theo giá lúc gửi và tin đầu trong cùng giao dịch. Gửi lại cùng yêu cầu sau lỗi mạng chỉ trả một mã `DH-…`. Mỗi tin tiếp theo gắn đúng đơn đó. Chốt thông tin nhận hàng sau khi trao đổi, trước khi xác nhận đơn.
+3. Admin chính và Phó Admin mở đơn để đọc và trả lời. Khách mở lại cuộc trao đổi của mình từ Tài khoản. Kiểm tra chủ đơn hoặc quyền xử lý ở từng lần đọc, gửi và đổi trạng thái. Không đưa nội dung riêng vào thông báo ngoài màn hình hoặc nhật ký.
+4. Nếu chỉ cần một lời nhắn một chiều, có thể dùng `orders.note` (tối đa 1.000 ký tự). Nếu cần trả lời trong web, đề xuất mở rộng `messages` trên Neon PostgreSQL. Mỗi tin thuộc đúng một đơn hoặc một phiếu, có người gửi lấy từ phiên, vai trò, thời điểm và nội dung văn bản tối đa 1.600 ký tự. Phân trang theo đơn, chống gửi lặp và hạn chế tần suất. Tin vẫn còn khi đóng trình duyệt hoặc đăng xuất. Cần thống nhất thời hạn lưu và cách xóa trước khi áp dụng.
+5. Tận dụng lượt đồng bộ Admin 60 giây khi tab hiển thị, có mạng và còn quyền. Chỉ lấy phần thay đổi, tải hội thoại khi mở đơn hoặc bấm **Làm mới**. Khách xem lại khi mở hoặc làm mới cuộc trao đổi. Không bật Realtime, không thêm dịch vụ nhắn tin hay tệp đính kèm.
+
+**Khả năng đáp ứng gói miễn phí.** Ví dụ 100 đơn × 10 tin × 500 byte UTF-8 ≈ 0,5 MB nội dung, chưa tính dòng đơn, siêu dữ liệu, chỉ mục và bản sao. [Neon Free](https://neon.com/docs/introduction/plans) công bố 1 GB PostgreSQL mỗi dự án, 100 CU-giờ và 5 GB truyền ra mỗi tháng cho mỗi dự án. [Netlify Free](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/how-credits-work/) có 300 credits/tháng dùng chung trong nhóm. Một tab kiểm tra mỗi phút, 8 giờ/ngày trong 30 ngày tạo 14.400 lượt kiểm tra. Tránh mở thêm vòng hỏi máy chủ cho từng đơn. Đo mức dùng chung với các tính năng khác trước khi kết luận chi phí.
+
+Ví dụ nếu cơ sở dữ liệu chạy liên tục ở 0,25 CU trong 8 giờ/ngày × 30 ngày thì dùng 60 CU-giờ. Nếu duy trì 24 giờ/ngày ở cùng mức thì dùng 180 CU-giờ, vượt hạn mức. Đây là giả định cho toàn bộ thời gian máy chủ chạy, không phải chi phí riêng của tin nhắn hay số đo dự án. Cần dừng đồng bộ khi tab ẩn, mất mạng hoặc phiên hết hiệu lực.
+
+**Điểm cần chốt trước khi đổi đặc tả và dựng mockup**
+
+- [ ] Lời nhắn một chiều hay hội thoại hai chiều theo đơn. Xác nhận quyền của Phó Admin và thời điểm đóng hội thoại.
+- [ ] Chốt thời điểm nhập thông tin giao nhận và cách xử lý hàng chưa có giá. Quyết định giữ hay thay giỏ hàng, mua ngay và PDF cho đơn mới. Bảo toàn đơn, phiếu, tin và dữ liệu cũ.
+- [ ] Hiện `orders` bắt buộc tên, điện thoại, cách nhận, địa chỉ. `messages.ticketId` bắt buộc trỏ tới phiếu. Nếu chốt nhập thông tin sau và trả lời hai chiều, cần duyệt thay đổi ràng buộc, API, thông báo, sao lưu và cách quay lui. Không điền dữ liệu giả. Đối chiếu mục 3.c–3.d, 4.2 và 6.3, cập nhật đặc tả rồi duyệt mockup máy tính và điện thoại trước khi viết giao diện.
+- [ ] Khi được duyệt, kiểm thử gửi lặp, lỗi giữa giao dịch, thay đổi giá hoặc ẩn hàng, phân quyền chéo C/D, quyền A/B, đổi phiên, chống spam, hiển thị an toàn nội dung, cập nhật khi tab ẩn/hiện, bảo toàn dữ liệu cũ và phục hồi.
 
 **Điều kiện qua Phase.** Khách hàng xác nhận các luồng cuối, toàn bộ kiểm tra bắt buộc đạt trên bản dự kiến phát hành và có phương án quay lui. Dừng và chờ chủ dự án duyệt Phase 14C cùng quyền phát hành riêng trước Phase 15.
 
