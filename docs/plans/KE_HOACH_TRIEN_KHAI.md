@@ -28,7 +28,7 @@
 | [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Đã triển khai trên Preview | Duyệt có điều kiện (2026-12-21) · [Kiểm tra bù tại Phase 14](#bo-sung-13) |
 | [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 và riêng G06 được duyệt làm sớm | Hoàn thành | Đã duyệt (2026-12-22) · [Kiểm tra tích hợp bằng phiên thật tại Phase 14](#kiem-thu-chung-14) |
 | [Phase 14](#phase-14) | Kiểm thử nghiệp vụ, bảo mật, sao lưu và phục hồi trên Preview | Toàn bộ P0, gồm G06 đã làm sớm | [Hoàn thành có điều kiện, còn việc trước phát hành](#chot-14) | Duyệt có điều kiện (2026-12-22) |
-| [Phase 14B](#phase-14b) | Tối ưu yêu cầu phi chức năng | Hiệu năng, trải nghiệm và hạn mức | Đang triển khai | Chưa duyệt |
+| [Phase 14B](#phase-14b) | Tối ưu yêu cầu phi chức năng | Hiệu năng, trải nghiệm và hạn mức | Đã tối ưu đợt 1, chưa đạt hết mục tiêu | Chưa duyệt |
 | [Phase 14C](#phase-14c) | Khách hàng dùng thử và nghiệm thu thay đổi | Phản hồi, quy trình nghiệp vụ và hồi quy P0 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 15](#phase-15) | Phát hành P0 và xác nhận chạy ổn định | Hồi quy P0 và vận hành | Chưa bắt đầu | Chưa duyệt |
 
@@ -2031,13 +2031,13 @@ Chủ dự án cho phép chuyển sang 14B có điều kiện. Quyết định n
 - [ ] Tách lần tải đầu, tải lại, lưu đệm, Neon vừa thức dậy và máy chủ đã sẵn sàng. Ghi riêng thời gian chờ Google, nhận OTP và thao tác nhập mã.
 - [ ] Đo từ khi xác thực xong đến màn hình đúng vai trò sử dụng được, chuyển trang, tải ảnh, API đọc và tương tác trên điện thoại lẫn máy tính. Ghi số mẫu và p95 khi đủ dữ liệu. Phân biệt số đo phòng thử và dữ liệu người dùng thực tế.
 - [ ] Rà soát gói JS, phông chữ, ảnh, truy vấn, số yêu cầu, công việc trùng lặp, lỗi mạng, phản hồi chậm và trạng thái chờ. Đối chiếu Netlify credits, Neon CU-giờ, lưu trữ và lưu lượng. Chỉ thử tải có kiểm soát trong ngân sách đã duyệt.
-- [ ] Tối ưu theo kết quả đo. Chạy lại kiểm thử chức năng và bảo mật bị tác động, kiểm tra quyền trước khi dùng cache và kiểm tra giảm chuyển động.
+- [x] Tối ưu theo kết quả đo. Chạy lại kiểm thử chức năng và bảo mật bị tác động, kiểm tra quyền trước khi dùng cache và kiểm tra giảm chuyển động.
 
 **Mục tiêu đã chốt.** LCP ≤ 2,5 giây, INP ≤ 200 ms, CLS ≤ 0,1, chuyển trang có dữ liệu sẵn ≤ 500 ms, API đọc khi đã sẵn sàng p95 ≤ 800 ms, sau xác thực ≤ 2 giây. Lighthouse Performance máy tính ≥ 90, điện thoại ≥ 85 và Accessibility ≥ 90. Không thay INP bằng điểm Lighthouse. Ghi rõ chỉ số chưa đủ dữ liệu.
 
 **Cách đo trước và sau**
 
-- Bản gốc `eecf519`. Chrome 1366 × 768 px dùng mạng máy thử và 390 × 844 px giả lập 4G, tải xuống 4 Mbps, tải lên 1,5 Mbps, trễ 80 ms, CPU chậm 4 lần. Tách bản dựng cục bộ nén gzip với API giả lập 100 ms và Deploy Preview PR #1. Mỗi URL Guest có 3 phiên trình duyệt độc lập cho mỗi cấu hình, mỗi phiên tải đầu rồi tải lại. Báo trung vị từng nhóm và CLS lớn nhất. Chạy Lighthouse riêng trên trang công khai 3 lượt cho mỗi cấu hình.
+- Bản gốc `eecf519`. Trong bảng kiểm thử, các cặp thiết bị theo thứ tự máy tính / điện thoại. Chrome 1366 × 768 px dùng mạng máy thử và 390 × 844 px giả lập 4G, tải xuống 4 Mbps, tải lên 1,5 Mbps, trễ 80 ms, CPU chậm 4 lần. Tách bản dựng cục bộ nén gzip với API giả lập 100 ms và Deploy Preview PR #1. Mỗi URL Guest có 3 phiên trình duyệt độc lập cho mỗi cấu hình, mỗi phiên tải đầu rồi tải lại. Báo trung vị từng nhóm và CLS lớn nhất. Chạy Lighthouse riêng trên trang công khai 3 lượt cho mỗi cấu hình.
 - Trên Preview, dùng phiên Customer C đã có, chỉ đọc. Đo riêng từ lúc API phiên phản hồi, thời gian chờ nội dung CLB và thời gian từ kích hoạt liên kết Trang chủ → Về CLB đến khung hình sau khi có tiêu đề mới. Đo API tuần tự sau một cặp làm nóng, 20 lần mỗi API, p95 lấy giá trị thứ 19 khi sắp tăng dần. Không suy ra Neon vừa thức dậy từ một lần đọc chậm.
 - Bằng chứng cục bộ trong thư mục `BTEC-Phase14B` cạnh `BTEC-Phase14-Verification`, ngoài Git. Không lưu nội dung phản hồi riêng hoặc thông tin đăng nhập trong bảng đo.
 
@@ -2049,6 +2049,47 @@ Chủ dự án cho phép chuyển sang 14B có điều kiện. Quyết định n
 | 2026-12-22 | Đọc lại sau khi đối chiếu đúng nhánh | 1 lần kiểm tra, 4 cặp đo riêng | Truy vấn đơn qua Pool 1040/134/135/128 ms | HTTP 154/36/37/36 ms | Đọc đúng dữ liệu | PASS · `compare.log`, `http-smoke3.log`. CLB và danh mục đều có dữ liệu. Đây là thời gian truy vấn từ máy thử, chưa phải p95 API. |
 | 2026-12-22 | Hồi quy `7b69dce` | 27 tệp Vitest và 205 ca E2E | 5 ca mới từng đỏ | 394/394 Vitest, 205/205 Playwright, phục hồi riêng 6/6 | Giữ nghiệp vụ và quyền | PASS · `nav-typecheck.log`, `nav-lint.log`, `nav-build.log`, `nav-vitest.log`, `nav-test.log`, `verify.log`. Bản sao phục hồi cục bộ có 15 bảng, 74 ảnh, 4 PDF, 8 phiếu. |
 | 2026-12-22 | Preview `7b69dce` | 2 URL | Netlify báo thành công, Guest 1/1 | Cả hai còn trả index-Bxfbe8qk.js của bản cũ | Trùng gói index-5ksjIV5n.js | FAIL · `preview-deploy.log`, `closing-bundle-7b69dce.log`. Chưa dùng bản này để kết luận hiệu năng sau tối ưu. |
+
+| 2026-12-22 | Preview `f1cc43c`, mã `7b69dce` | 2 URL + 1 E2E | Gói cũ | Cùng index-5ksjIV5n.js, trùng toàn bộ nội dung bản dựng | Đúng bản | PASS · `closing-bundle-f1cc43c.log`, `preview-f1cc43c.log`. Guest 1/1, không đọc được trang và API quản trị. Chưa xác định nguyên nhân bản triển khai trước trả mã cũ. |
+| 2026-12-22 | Gói ban đầu | 2 bản dựng | JS 135,1 kB, CSS 48,4 kB, JPEG 359.434 B | JS 100,1 kB, CSS 23,4 kB, WebP 89.292 B hoặc 227.790 B | JS gzip dưới 105.000 B, WebP dưới 105.000/255.000 B | PASS · `nav-build.log`, `tests/performance.test.ts`. Tải riêng phần quản trị, cửa hàng và phiếu theo trang. Giữ ảnh gốc. Phông hệ thống, không thêm phông tải qua mạng. |
+| 2026-12-22 | Lighthouse cục bộ, trang công khai | 3 × 2 mỗi bản | Hiệu năng 99/83 | 100/94 | 90/85 | PASS · `before-lh-local.log`, `after-lh-local.log`. Accessibility 100/100 ở cả hai bản. |
+| 2026-12-22 | Lighthouse Preview, trang công khai | 3 × 2 mỗi bản | Hiệu năng 100/90 | 99/99 | 90/85 | PASS · `before-lh-preview.log`, `after-lh-preview.log`. Accessibility 100/100 ở cả hai bản. |
+| 2026-12-22 | Cục bộ sau phản hồi xác thực mô phỏng → tiêu đề Trang chủ | 3 × 2 mỗi bản | 724/1175 ms | 206/344 ms | ≤ 2000 ms | PASS trong mô phỏng · `before-local-*.log`, `after-local-*.log`. Không có bước nhận mã thật. |
+| 2026-12-22 | C trên Preview, đủ dữ liệu rồi chuyển Trang chủ → Về CLB | 3 × 2 mỗi bản | 5317/5266 ms | 19/105 ms, tối đa 44/107 ms | ≤ 500 ms | PASS · `before-nav.log`, `after-nav.log`. Mốc cuối là hai khung hình sau khi có tiêu đề mới. Không tính thời gian tải mọi ảnh ngoài màn hình. |
+| 2026-12-22 | C trên Preview, mở lại Trang chủ khi đã có phiên | 3 × 2 mỗi bản | Tiêu đề 7229/5855 ms, dữ liệu CLB 7225/5841 ms | Tiêu đề 2113/2032 ms, dữ liệu CLB 4601/4351 ms | Theo dõi riêng | ĐÃ ĐO · Tiêu đề xuất hiện sau khi `/api/me` trả thành công 4/20 ms. Vẫn có thời gian chờ máy chủ. Chưa kết luận cho đăng nhập mới. |
+| 2026-12-22 | Preview C, p95 GET `/api/me` và `/api/club` | 20 mỗi API mỗi bản | 2299/3191 ms | 2167/2818 ms | Mỗi API ≤ 800 ms | FAIL · `before-api.log`, `after-api.log`. Trung vị 1851 → 759 ms và 2914 → 1106 ms. Lượt sau có bài đo Guest chạy cùng lúc. Cả hai API đều yêu cầu phiên và trả no-store. |
+| 2026-12-22 | Lượt API Preview riêng, cùng C, chỉ đọc | Thêm 20 cặp sau làm nóng | Mục tiêu mỗi API ≤ 800 ms | p95 phiên 1037 ms, CLB 1623 ms. Trung vị 721/994 ms | p95 ≤ 800 ms | FAIL · `solo-api.log`. Đã chờ các lượt Lighthouse và Guest kết thúc. Giữ cả hai đợt. |
+| 2026-12-22 | INP mô phỏng, Preview | 3 phiên × 2 trang × 2 thiết bị | Chưa đo INP gốc | Trang công khai 88/32 ms, đăng nhập 16/64 ms, lấy lớn nhất | ≤ 200 ms | PASS trong mẫu phòng thử · `inp-preview.log`. 4 đến 6 tương tác mỗi trang gồm menu, hỏi đáp và đổi tab đăng nhập. |
+| 2026-12-22 | INP mô phỏng, cục bộ | 2 đợt, mỗi đợt 12 lượt | Bấm ngay khi mở Chrome máy tính | Lượt đầu trang công khai 384 ms, lặp lại 344 ms | ≤ 200 ms | FAIL · `inp-local.log`, `inp-check.log`. Chẩn đoán `inp-delay.log` cho 352 ms, đợi xử lý 1–2 ms, xử lý sự kiện dưới 1 ms, chậm ở bước hiển thị. |
+| 2026-12-22 | Chẩn đoán hiển thị | 2 cấu hình phụ | Bấm ngay trên máy thử | Chờ 1,2 giây được 80 ms, tắt GPU trong lần chạy thử được 32 ms | Khoanh vùng | `delay-wait.log`, `delay-cpu.log`. Giữ nguyên ca FAIL khi bấm ngay. Không thay cấu hình của người dùng. Chưa đủ bằng chứng quy nguyên nhân cho GPU. |
+| 2026-12-22 | Xác thực mô phỏng cục bộ → Dashboard có danh sách đơn | 3 × 2 thiết bị × 2 vai trò | Chưa đo gốc | Admin chính 531/845 ms, Phó Admin 535/731 ms. Lớn nhất 1178 ms | ≤ 2000 ms | PASS với dữ liệu giả lập · `staff.log`. Chưa đo lại A/B thật. |
+| 2026-12-22 | Chạy đầy đủ kèm bản sao mã hóa cục bộ | 27 tệp | 394 ca thường | 395/395 khi có thêm ca phục hồi | Không hồi quy | PASS · `full-archive.log`. Đã quét 273 tệp Git, 86 tệp dist, 878 đối tượng nội dung lịch sử tới `7b69dce`, không phát hiện mẫu bí mật trong phạm vi bộ quét. |
+
+#### Chi tiết đo tốc độ tải
+
+Đơn vị thời gian là ms. Cặp số trong bảng này theo thứ tự **tải đầu / tải lại**. Cột dung lượng ghi số byte truyền khi tải đầu, gồm HTML và tài nguyên ghi nhận tại thời điểm lấy mẫu. Bằng chứng theo mẫu tên `{before,after}-{local,preview}-{desktop,mobile}.log`. Các hàng có 3 lượt cho mỗi loại tải ở mỗi bản. CLS là giá trị lớn nhất sau tối ưu.
+
+| Môi trường | Trang | LCP trước | LCP sau | Byte trước → sau | CLS | Đánh giá trung vị |
+|---|---|---|---|---|---|---|
+| Cục bộ 1366 | Công khai | 328 / 168 | 308 / 188 | 862.261 → 669.609 | 0 | Đạt |
+| Cục bộ 390 | Công khai | 2500 / 476 | 1312 / 460 | 862.261 → 531.111 | 0 | Đạt |
+| Cục bộ 1366 | Đăng nhập | 124 / 44 | 112 / 48 | 583.051 → 390.399 | 0,0104 | Đạt |
+| Cục bộ 390 | Đăng nhập | 1264 / 456 | 1032 / 408 | 223.317 → 162.309 | 0,0303 | Đạt |
+| Preview 1366 | Công khai | 2616 / 560 | 2468 / 584 | 913.864 → 724.315 | 0 | Sát ngưỡng |
+| Preview 390 | Công khai | 4432 / 836 | 2496 / 996 | 854.745 → 526.562 | 0 | Sát ngưỡng |
+| Preview 1366 | Đăng nhập | 1904 / 208 | 1808 / 256 | 575.242 → 385.862 | 0,0104 | Đạt |
+| Preview 390 | Đăng nhập | 2420 / 776 | 2068 / 716 | 215.613 → 157.793 | 0,0303 | Đạt |
+
+- Máy tính và điện thoại đều có 1/3 lượt tải đầu trang công khai trên Preview vượt mốc 2500 ms, lần lượt 2796 và 2644 ms. LCP tải lại trang này chậm thêm 24 và 160 ms, vẫn trong ngưỡng. Không dùng trung vị 3 lần để suy ra phân vị của người dùng thực. Lighthouse dùng cách mô phỏng riêng, LCP điện thoại trong báo cáo Lighthouse cục bộ là 3156 ms, Preview 2015 ms.
+- Preview có 9/8 tài nguyên theo Resource Timing ở trang công khai và 5/4 ở trang đăng nhập. Dữ liệu truyền khi tải lại tương ứng 3000/2700 B và 1800/1500 B. Không mở rộng bộ nhớ đệm dữ liệu riêng. Chỉ dùng dữ liệu đang hiển thị trong cùng phiên của bốn trang CLB. Kiểm tra lại phiên khi Quay lại giữa các trang, gỡ nội dung khi đổi phiên và giữ lịch cấp lại URL ảnh.
+- Lượt đầu gọi `/api/me` trong bài đo API giảm từ 6555 xuống 2702 ms. Chưa có bằng chứng compute đã ngủ trước lượt đó. Không chủ động dừng dịch vụ. Đã giữ Pool cho giao dịch, dùng [Neon HTTP](https://neon.com/docs/serverless/serverless-driver) cho các truy vấn đọc độc lập, vẫn kiểm tra phiên và quyền trong API. Cần tách thời gian mạng, xác thực, truy vấn và ký URL ảnh khi phân tích tiếp. [Netlify](https://docs.netlify.com/build/functions/configuration/) giới hạn tùy chọn vùng Functions theo gói. Chưa xác nhận vùng thực của dự án, chưa đổi cấu hình hoặc nâng gói.
+
+#### Hạn mức và việc còn mở
+
+- Neon CLI chỉ đọc nhánh Preview. Mẫu `meter.log` cho 34.193.408 B dữ liệu logic, bộ đếm truyền 77.275.844 B và `compute_time_seconds` 10.821 giây, tương đương khoảng 3,01 giờ theo bộ đếm. Các số này chưa tách riêng chi phí buổi thử, chưa đối soát CU-giờ tính phí, dung lượng Object Storage hay hạn mức cả tài khoản. Chưa đọc được số credits thật của Netlify. Giữ nguyên hai quy tắc giới hạn, không bật Realtime, không đổi Production.
+- INP đo bằng [web-vitals](https://github.com/GoogleChrome/web-vitals) 5.3.0 cài ngoài kho cho trình duyệt thử. Các số trong phòng thử chưa đại diện cho [phân vị 75 của người dùng thực](https://web.dev/articles/inp). Chưa có dữ liệu thực địa. Cần kiểm tra lại lần tương tác đầu trên thiết bị thật.
+- Gom kiểm tra đăng nhập A/B/C/D thật vào lượt chung đã lên lịch trước phát hành. Đo riêng thời gian Google, chờ email, nhập OTP và từ lúc xác thực thành công đến khi thao tác được trên đúng trang theo vai trò. Chưa có số đo các bước này trên Preview. Cần đo lại khi Neon thực sự thức dậy, phân tích phần chậm ở API, đối chiếu hạn mức và xác nhận gói đang phục vụ trên cả hai URL mỗi lần phát hành.
+- **Chưa đạt điều kiện nghiệm thu 14B.** Chưa mở 14C, chưa gộp PR #1. Giữ nguyên kiểm tra quyền và xóa dữ liệu riêng khi đổi phiên.
 
 **Điều kiện qua Phase.** Báo cáo trước và sau, đạt các tiêu chí đã thống nhất và không làm sai chức năng hoặc lộ dữ liệu. Dừng chờ duyệt trước Phase 14C.
 
