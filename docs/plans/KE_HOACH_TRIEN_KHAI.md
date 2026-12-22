@@ -26,7 +26,7 @@
 | [Phase 11](#phase-11) | Đặt làm riêng và tạo phiếu hỗ trợ | A01, A03, C02, E01, F01, F02 | Đã kiểm thử | Chủ dự án yêu cầu chuyển sang Phase 12 (2026-12-20) |
 | [Phase 12](#phase-12) | Trao đổi, trạng thái và xóa phiếu | E02, F03, G03 | Đã triển khai | Duyệt có điều kiện (2026-12-20) · [Kiểm tra bù tại Phase 14](#bo-sung-12) |
 | [Phase 13](#phase-13) | Làm mới, polling 60 giây và thông báo | G04, G01, G03 | Đã triển khai trên Preview | Duyệt có điều kiện (2026-12-21) · [Kiểm tra bù tại Phase 14](#bo-sung-13) |
-| [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 và riêng G06 được duyệt làm sớm | Đã triển khai Trang chủ nội bộ, Về CLB, Thành tích, Sản phẩm, Cửa hàng, Quản lý đơn hàng, Tổng quan và Quản lý sản phẩm | Đã duyệt Trang chủ, Thành tích, Sản phẩm và các mockup Về CLB, Cửa hàng, Quản lý đơn hàng, Tổng quan A, Quản lý sản phẩm. Chờ duyệt kết quả Cửa hàng, Quản lý đơn hàng, Tổng quan và Quản lý sản phẩm |
+| [Phase 13B](#phase-13b) | Rà soát và hoàn thiện giao diện P0 | A–G trong phạm vi P0 và riêng G06 được duyệt làm sớm | Đã triển khai Trang chủ nội bộ, Về CLB, Thành tích, Sản phẩm, Cửa hàng, Quản lý đơn hàng, Tổng quan, Quản lý sản phẩm, Quản lý phiếu và Danh sách khách hàng | Đã duyệt Trang chủ, Thành tích, Sản phẩm, Quản lý sản phẩm và các mockup Về CLB, Cửa hàng, Quản lý đơn hàng, Tổng quan A, Quản lý phiếu, Danh sách khách hàng. Chờ duyệt kết quả Cửa hàng, Quản lý đơn hàng, Tổng quan, Quản lý phiếu và Danh sách khách hàng |
 | [Phase 14](#phase-14) | Sao lưu, phục hồi và duyệt bản P0 trên Preview | A01–A03, A05 (phần P0), B01–B03, C01–C05, D01–D04, E01–E02, F01–F03, G01–G05 | Chưa bắt đầu | Chưa duyệt |
 | [Phase 15](#phase-15) | Phát hành P0 và xác nhận chạy ổn định | Hồi quy P0 và vận hành | Chưa bắt đầu | Chưa duyệt |
 
@@ -1640,7 +1640,16 @@ Chủ dự án duyệt bộ mẫu G02 máy tính và điện thoại trong `BTEC
 - [x] Dùng khung quản trị chung với G01 và G06, giữ menu theo vai trò, chuông tùy chọn và nút Làm mới. Danh sách 5 sản phẩm mỗi trang, có tìm kiếm, lọc danh mục, trạng thái và lối vào đã lọc từ Tổng quan. Điện thoại có menu thao tác từ cạnh dưới và khôi phục tiêu điểm sau khi đóng.
 - [x] Ảnh, trạng thái hiển thị, đếm ký tự, giá tùy chọn và xác nhận ẩn. Hàng mới mặc định ẩn. Khi làm mới biểu mẫu, chỉ đọc danh mục hoặc đối chiếu phiên bản đang sửa. Nếu có xung đột, giữ bản nháp để người dùng kiểm tra và chủ động lưu lại. Giữ nguyên API, lịch kiểm tra 60 giây và điều kiện kiểm tra quyền.
 - [x] Chỉ dùng dữ liệu mẫu để kiểm tra giao diện. Không ghi sản phẩm thật. Gợi ý tên sản phẩm dùng câu chung để giữ dữ liệu danh mục ngoài gói tĩnh. Khi nhiều trường cùng lỗi, hiển thị tất cả lỗi tại từng trường.
-- [ ] Chờ duyệt kết quả G02. Các ca phiên thật với hai quản trị viên gom cùng lượt Phase 14. Phase 13B vẫn mở.
+- [x] Chủ dự án duyệt kết quả G02 ngày 2026-12-22. Các ca phiên thật với hai quản trị viên gom cùng lượt Phase 14.
+
+#### Quản lý phiếu và Danh sách khách hàng · 2026-12-22
+
+Chủ dự án duyệt cả hai bộ mockup máy tính và điện thoại. Mã `610f2ba` trên `develop` cập nhật `/admin/phieu` và `/admin/khach-hang`. Lưu ảnh trước và sau, nhật ký và công cụ đối chiếu ở `BTEC-13B-Admin-04-05-Verification` ngoài Git và `dist/`.
+
+- [x] **G03** · Lọc theo loại, trạng thái và lượt chờ CLB trả lời. Xem trao đổi, yêu cầu đặt làm riêng, nhập phản hồi có bộ đếm và xử lý trạng thái. Trên màn hình hẹp có thể thu gọn thông tin phiếu. Chỉ Admin chính có thao tác xóa kèm xác nhận mã phiếu và hậu quả.
+- [x] **G04** · Dùng chung khung điều hướng, thông báo và Làm mới. Giữ lịch đồng bộ 60 giây khi tab hiện, có mạng và còn quyền. Giữ kiểm tra phiên, phiên bản phiếu và bản nháp khi có xung đột.
+- [x] **G05** · Chỉ Admin chính có danh sách 10 khách mỗi trang. Giữ ba trường họ tên, email, ngày đăng ký và kiểm tra ETag. Không đổi API, cơ sở dữ liệu hay quyền máy chủ.
+- [ ] Chờ chủ dự án xem kết quả G03 và G05. Giữ các ca phiên quản trị thật tại Phase 14. Phase 13B vẫn mở.
 
 #### 4) Tiêu chí nghiệm thu
 
@@ -1744,6 +1753,19 @@ Chạy typecheck, lint, build, Vitest và Playwright hồi quy. Kiểm tra Previ
 | 2026-12-22 | G02 · Preview lần hai | GET HTML, JS, CSS và API thật khi chưa đăng nhập sau `85499f0` | PASS | `preview-version-2.log`, [lượt triển khai](https://app.netlify.com/projects/btec-ic-club/deploys/6b29fdf11676226cde6d982d) | JS `index-Di4FgtIt.js` và CSS `index-DwaII6sS.css` trùng từng byte với bản build cục bộ. GET /api/admin-products trả 401, chỉ có trường lỗi, kèm no-store, nosniff và same-origin. |
 | 2026-12-22 | G02 · Chrome trên Preview | 4 vai trò × 5 độ rộng. So 32 ảnh chụp với mẫu duyệt | PASS | `preview.log`, `shot.cjs`, `BTEC-G02-Preview.zip` | 20/20 lượt đúng quyền hiển thị và không tràn ngang. Guest thật về đăng nhập. Customer, Phó Admin, Admin chính và dữ liệu sản phẩm dùng API mô phỏng. Độ khớp theo phép so điểm ảnh 91,36–98,78%. Sáu lần gửi ghi đều được chặn và mô phỏng trong trình duyệt. |
 | 2026-12-22 | G02 · nghiệm thu bằng phiên thật | Thêm, sửa, ẩn, hiện, xung đột giữa hai người và thu hồi quyền | Chưa chạy | Gom tại Phase 14 | Không thay dữ liệu Neon trong lượt làm mới giao diện này. |
+| 2026-12-22 | G03, G05 · kiểm thử trước khi sửa | Playwright hai trang quản trị | FAIL | `red.log` | 2/2 ca chưa đạt do thiếu điều hướng chung và trạng thái mục đang chọn. |
+| 2026-12-22 | G03, G05 · tích hợp | TypeScript và Playwright lần đầu | FAIL | `typecheck-1.log`, `green-1.log` | Bổ sung người dùng và ngữ cảnh đồng bộ cho kiểm thử dựng trang. Playwright đạt 46/47 do tổng khách xuất hiện ở tiêu đề và phân trang. Đã kiểm tra riêng từng vị trí. |
+| 2026-12-22 | G03 · điện thoại | Kiểm tra tiêu đề xác nhận xóa và nút gửi | FAIL | `layout-1.log`, `red-mobile.log` | CSS dùng chung làm ẩn tiêu đề hộp thoại và lệch nút gửi. Giới hạn phạm vi quy tắc tiêu đề, sửa lưới phản hồi. |
+| 2026-12-22 | G03, G05 · kiểm tra lại | Playwright sau khi sửa điện thoại | PASS | `green-2.log` | 47/47 ca. |
+| 2026-12-22 | G03 · máy tính bảng | Đối chiếu phần thông tin đặt làm riêng ở 768 px | FAIL | `layout-2.log`, `red-tablet.log`, `layout-3.log` | Khối thông tin mở rộng sai vị trí. Điều chỉnh lưới cho phần thu gọn và khoảng cách thông báo, chụp lại trong `layout-4.log`. |
+| 2026-12-22 | G05 · dữ liệu dài | Đo tràn ngang lần đầu | FAIL | `stress.log`, `diagnose.log` | Bộ đo tính cả tiêu đề bảng ẩn trực quan rộng 1 px ở 8 cỡ nhỏ. Trang không tràn. Sửa phép đo hàng hiển thị và kiểm tra riêng tiêu đề cột trong cây trợ năng. |
+| 2026-12-22 | G03, G05 · bố cục | 21 độ rộng từ 320 đến 1.920 px × 3 màn hình, tên, email và tiêu đề dài | PASS | `stress-final.log` | 63/63 bố cục. Có đủ ba tiêu đề cột, kiểm tra rê chuột và tùy chọn giảm chuyển động. |
+| 2026-12-22 | G03–G05 · hồi quy | `npm run typecheck`, `npm run lint`, `npm run build`, `npm run vitest`, `npm run test:e2e -- --workers=4` | PASS | `full-typecheck.log`, `full-lint.log`, `full-build.log`, `full-vitest.log`, `full-e2e.log` | Vitest 361/361 trong 23 tệp. Playwright 196/196. |
+| 2026-12-22 | G03, G05 · rà soát bí mật | Kiểm tra mẫu khóa trong bản build lần đầu | FAIL | `scan-review.log` | Sáu cảnh báo giả khớp chuỗi mã hóa trong thư viện do so tiền tố không phân biệt chữ hoa và thường. Đã rà soát định dạng, không ghi giá trị ra nhật ký. |
+| 2026-12-22 | G03, G05 · kiểm tra lại | Quét thay đổi và gói phát hành theo đúng định dạng, kiểm tra khoảng trắng | PASS | `scan.log`, `git diff --cached --check` | Không phát hiện mẫu bí mật trong thay đổi của 15 tệp và 55 tệp dist. |
+| 2026-12-22 | G03, G05 · Chrome cục bộ | Hai đường dẫn × 4 vai trò × 5 độ rộng với dữ liệu mẫu | PASS | `before.log`, `local.log`, `shot.cjs` | 40/40 lượt, không lỗi trang, không ghi dữ liệu. 36 ảnh khớp 90,79–99,06% theo phép đo điểm ảnh, tính cả chênh lệch chiều cao. |
+| 2026-12-22 | G03, G05 · Preview lần đầu | Kiểm tra tệp phát hành sau `610f2ba` | FAIL | `preview-version.log`, `preview-version-2.log` | Netlify báo thành công nhưng cả hai URL còn tải `index-Di4FgtIt.js` và `index-DwaII6sS.css` của G02. Một lần thử lại gặp lỗi mạng. Chưa dùng bản này để nghiệm thu. |
+| 2026-12-22 | G03–G05 · phiên quản trị thật | Hai quản trị viên cùng xử lý, thông báo, thay đổi quyền khi trang đang mở và kiểm tra dữ liệu khách | Chưa chạy | Gom tại Phase 14 | Dùng dữ liệu mẫu cho các màn hình đã đăng nhập trong đợt chỉnh giao diện. |
 
 #### 6) Điều kiện qua Phase (Stop Gate)
 
