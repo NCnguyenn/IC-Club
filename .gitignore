@@ -10,6 +10,7 @@ dist/
 *.sqlite-*
 *.db
 *.dump
+*.dpapi
 *.sql.gz
 backups/
 test-results/
