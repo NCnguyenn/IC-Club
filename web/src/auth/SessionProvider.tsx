@@ -218,11 +218,12 @@ export function SessionProvider() {
   if (session.state === "active") {
     const studio = <Studio key={session.user.id + ":" + session.user.role} user={session.user}
       page={session.page} onLogout={logout} onDenied={() => check("denied")} />;
-    if (!["dashboard", "adminProducts", "adminOrders", "shop", "custom", "support", "tickets", "adminRequests"].includes(session.page)) return studio;
+    const admin = ["dashboard", "adminProducts", "adminOrders", "adminRequests", "customers"].includes(session.page);
+    if (!admin && !["shop", "custom", "support", "tickets"].includes(session.page)) return studio;
     const key = session.user.id + ":" + session.user.role;
-    const activity = <Activity key={key} mode={suspended ? "hidden" : "visible"}>{studio}</Activity>;
-    if (session.page === "dashboard" || session.page === "adminOrders" || session.page === "adminProducts"
-      || (session.page === "adminRequests" && !new URLSearchParams(location.search).has("ma"))) {
+    const activity = session.page === "customers" ? studio :
+      <Activity key={key} mode={suspended ? "hidden" : "visible"}>{studio}</Activity>;
+    if (admin) {
       return <AdminSync key={key} account={session.user.id} suspended={suspended} retry={() => check("resume")}>
         {activity}
       </AdminSync>;

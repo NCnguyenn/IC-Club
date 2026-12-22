@@ -28,9 +28,10 @@ const anchorsByPage: Partial<Record<StudioProps["page"], string>> = {
 };
 
 export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
-  const managingShop = page === "adminProducts" || page === "adminOrders" || page === "dashboard";
-  const personal = page === "customers" || managingShop || page === "account" || page === "blocked"
-    || page === "tickets" || page === "adminRequests" || page === "custom" || page === "support";
+  const admin = page === "adminProducts" || page === "adminOrders" || page === "dashboard"
+    || page === "adminRequests" || page === "customers";
+  const personal = admin || page === "account" || page === "blocked"
+    || page === "tickets" || page === "custom" || page === "support";
   const [data, setData] = useState<ClubData>();
   const [failed, setFailed] = useState(false);
   const deny = useEffectEvent(onDenied);
@@ -77,14 +78,14 @@ export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
   if (page === "dashboard") return <Dashboard account={user} onDenied={onDenied} onLogout={onLogout} />;
   if (page === "adminOrders") return <Orders account={user} onDenied={onDenied} onLogout={onLogout} />;
   if (page === "adminProducts") return <Products account={user} onDenied={onDenied} onLogout={onLogout} />;
+  if (page === "adminRequests") return <Requests user={user} onDenied={onDenied} onLogout={onLogout} />;
+  if (page === "customers") return <Customers user={user} onDenied={onDenied} onLogout={onLogout} />;
 
   const content = () => {
     if (page === "custom") return <CustomRequest user={user} onDenied={onDenied} />;
     if (page === "support") return <Support user={user} onDenied={onDenied} />;
     if (page === "tickets") return <MyRequests user={user} onDenied={onDenied} />;
-    if (page === "adminRequests") return <Requests user={user} onDenied={onDenied} />;
     if (page === "shop") return <Shop user={user} pickupAddress={data?.pickupAddress} onDenied={onDenied} />;
-    if (page === "customers") return <Customers onDenied={onDenied} onLogout={onLogout} />;
     if (page === "account" || page === "blocked") return <Account user={user} blocked={page === "blocked"} onLogout={onLogout} />;
     if (failed) return (
       <div className="mx-auto max-w-lg px-5 py-20 text-center" role="alert">
@@ -98,7 +99,7 @@ export function Studio({ user, page, onLogout, onDenied }: StudioProps) {
 
   return (
     <div className="studio">
-      <Header page={managingShop ? "shop" : page} user={user} onLogout={onLogout} hasContact={!!data} />
+      <Header page={page} user={user} onLogout={onLogout} hasContact={!!data} />
       <main id="noi-dung" tabIndex={-1}>{content()}</main>
       <Footer data={data} />
     </div>

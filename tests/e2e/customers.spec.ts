@@ -70,6 +70,23 @@ for (const role of ["SUB_ADMIN", "CUSTOMER"] as const) {
   });
 }
 
+test("Danh bạ dùng menu quản trị, giữ thông tin và phân trang trên điện thoại", async ({page}) => {
+  await mockApi(page, "ADMIN");
+  await page.goto(path);
+  const current = page.getByRole("navigation", {name:"Quản lý",exact:true}).getByRole("link", {name:"Khách hàng"});
+  await expect(current).toHaveAttribute("aria-current","page");
+  await expect(page.getByText("Chỉ Admin chính")).toBeVisible();
+  await expect(page.getByRole("row").filter({hasText:customer.email})).toContainText("NÝ");
+  await page.setViewportSize({width:320,height:740});
+  await page.getByRole("button",{name:"Mở menu"}).click();
+  await expect(current).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button",{name:"Trang sau"}).click();
+  await expect(page.getByText("Khách cuối")).toBeVisible();
+  await expect(page.getByRole("navigation",{name:"Phân trang"})).toContainText("2 / 2");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
 test("Admin xem ba cột, giờ Việt Nam và chuyển trang trên các cỡ màn hình", async ({ page }) => {
   const state = await mockApi(page, "ADMIN");
   await page.goto("/tai-khoan");
@@ -80,7 +97,8 @@ test("Admin xem ba cột, giờ Việt Nam và chuyển trang trên các cỡ m�
   await expect(page.getByText("17/12/2026").first()).toBeVisible();
   await expect(page.getByRole("columnheader")).toHaveCount(3);
   await expect(page.getByRole("table")).not.toContainText(/Tư cách|Thành viên|MSSV|Chuyên ngành/);
-  await expect(page.getByText("11 khách hàng")).toBeVisible();
+  await expect(page.getByText("11 khách hàng", { exact: true })).toBeVisible();
+  await expect(page.getByRole("navigation", {name:"Phân trang"})).toContainText("Hiển thị 1–10 trong 11 khách hàng");
   for (const width of [320, 390, 768, 1366]) {
     await page.setViewportSize({ width, height: 800 });
     await expect(page.getByText(customer.email)).toBeVisible();

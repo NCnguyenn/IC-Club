@@ -4,6 +4,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import type { ClubMember } from "../shared/club";
 import { showcase } from "../server/showcase";
 import { Customers } from "../web/src/admin/Customers";
+import { AdminSync } from "../web/src/admin/AdminSync";
 import { customersPath, type AccountInfo } from "../web/src/auth/client";
 import { Account } from "../web/src/pages/Account";
 import { Footer, Header } from "../web/src/layout/Header";
@@ -75,7 +76,11 @@ test.each(["CUSTOMER", "SUB_ADMIN", "ADMIN"] as const)("Tài khoản %s có hai 
 });
 
 test("Danh sách có đường về trang chủ và tài khoản khi đang tải, không hiện số lượng", () => {
-  const html = render(h(Customers, { onDenied: () => {}, onLogout }));
+  vi.stubGlobal("location", { pathname: customersPath });
+  const html = render(h(AdminSync, {
+    account: user.id, suspended: null, retry: () => {},
+    children: h(Customers, { user: {...user,role:"ADMIN"}, onDenied: () => {}, onLogout }),
+  }));
   expect(html).toContain('href="/"');
   expect(html).toContain('href="/tai-khoan"');
   expect(html).toContain("Đang tải danh sách");

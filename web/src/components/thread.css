@@ -3,7 +3,7 @@
 .rq-heading .rq-btn { font-size: .92em; }
 .rq-thread { align-items: stretch; }
 .rq-thread > * { min-width: 0; }
-.rq-summary, .rq-editor { display: flex; flex-direction: column; gap: .8em; grid-column: 2; }
+.rq-summary { display: flex; flex-direction: column; gap: .8em; grid-column: 2; }
 .rq-summary h2:has(svg)::after { content: none; }
 .rq-summary h2 { font-size: 1.45em; }
 .rq-summary small { color: var(--color-burnt); font-size: .85em; font-weight: 700; text-transform: uppercase; }
@@ -14,8 +14,6 @@
 .rq-summary summary { font-weight: 700; cursor: pointer; padding-top: .85em; }
 .rq-summary details > div { padding-top: 1em; }
 .rq-summary :is(span,time) { display: flex; gap: .9em; align-items: center; margin-bottom: .8em; font-size: .94em; }
-.rq-editor .rq-danger { color: #a32016; }
-.rq-editor .rq-btn { width: 100%; }
 .rq-error, .rq-conversation [role=alert] { color: #a42013; }
 .rq-error { background: #fff0df; border-left: 3px solid; padding: .65em; margin-bottom: 1em; }
 .rq-conversation { grid-row: 1 / 3; grid-column: 1; display: flex; flex-direction: column; gap: var(--gap); }
@@ -34,31 +32,9 @@
 .rq-conversation form.stacked textarea, .rq-reopen { grid-column: 1 / -1; }
 .rq-conversation form button { grid-column: 2; }
 .rq-reopen { padding: .6em; display: flex; gap: .5em; align-items: center; font-weight: 700; font-size: .9em; border-radius: 6px; }
-.rq-remove { margin: auto; color: var(--color-ink); background: var(--color-surface); border-radius: 16px; padding: var(--pad); width: min(560px,100% - 32px); max-height: 90dvh; overflow-y: auto; }
-.rq-remove::backdrop { background: #1c1814a6; }
-.rq-remove > div { width: 4em; height: 4em; background: #ffe2df; border-radius: 50%; margin: auto; color: #ae2018; display: grid; place-items: center; }
-.rq-remove > div svg { width: 50%; height: 50%; }
-.rq-remove h2 { margin: .6em 0; text-align: center; font-size: 1.65em; }
-.rq-remove strong { font-size: 1.18em; }
-.rq-remove p { margin-top: .5em; }
-.rq-remove footer { display: grid; grid-template-columns: 1fr 1.12fr; gap: .8em; margin-top: 1.5em; }
-.rq-remove .rq-btn:focus { outline: 3px solid #1452b8; outline-offset: 1px; }
-.rq-remove .rq-btn:last-child { color: white; background: #ac1915; border-color: transparent; }
-.rq-remove .rq-btn:last-child:hover { background: #871710; color: white; }
-.rq-filters, .rq-tally { display: flex; gap: var(--gap); align-items: center; margin-bottom: 1em; }
-.rq-filters select { flex: 1; margin: 0; }
-.rq-tally small { margin-left: auto; color: var(--color-muted); }
-.rq-table { border-radius: 8px; overflow: hidden; background: var(--color-surface); }
-.rq-table > * { display: grid; gap: 1em; align-items: center; grid-template-columns: 14% minmax(0,1fr) 18% 11em 1em; padding: 1.15em; }
-.rq-table > div { background: #eee9e1; font-weight: 700; padding-block: .7em; }
-.rq-table a+a { border-top: var(--edge); }
-.rq-table a:hover strong { text-decoration: underline; }
-.rq-table small { display: block; color: var(--color-muted); }
-.rq-table time { font-size: .9em; }
-.rq-table .rq-new, .rq-list .rq-new { justify-self: start; font-size: .9em; }
-.rq-table a > span:last-child { font-size: 1.4em; }
+.rq-list .rq-new { justify-self: start; font-size: .9em; }
 @media (min-width: 901px) {
-  .rq-thread:not(:has(.rq-editor)) .rq-conversation { grid-row: 1; min-height: 540px; }
+  .rq-thread .rq-conversation { grid-row: 1; min-height: 540px; }
   .rq-heading:has(.rq-new) .rq-btn { order: -1; }
   .rq-heading:has(.rq-new) h1, .rq-heading .rq-new { order: -2; }
   .rq-summary summary { display:none; }
@@ -69,38 +45,20 @@
   .rq-thread .rq-conversation, .rq-thread > section { grid-area:auto; }
   .rq-heading > div:has(.rq-btn) { flex-wrap:wrap; }
   .rq-heading > div:has(.rq-new) h1 { width:100%; }
-  .rq-table > * { gap:.6em; grid-template-columns: 14% minmax(0,1fr) 16% 9.6em 1em; }
 }
 @media (max-width: 650px) {
   .rq-thread { --pad: 16px; }
-  .rq-thread:has(.rq-editor) .rq-summary { gap:.4em; }
-  .rq-thread:has(.rq-editor) .rq-summary summary { display:none; }
-  .rq-thread:has(.rq-editor) .rq-summary details > div { padding-top:.5em; }
-  .rq-thread:has(.rq-editor) .rq-summary :is(span,time) { margin-bottom:.25em; }
-  .rq-thread:has(.rq-editor) .rq-log { min-height:0; }
-  .rq-thread:has(.rq-editor) .rq-conversation { gap:.6em; }
-  .rq-summary, .rq-editor { gap:.6em; }
-  .rq-summary h2, .rq-editor h2 { font-size:1.25em; }
+  .rq-summary { gap:.6em; }
+  .rq-summary h2 { font-size:1.25em; }
   .rq-summary details > div { font-size:.96em; }
   .rq-summary summary { padding-block: .8em .2em; }
   .rq-conversation h2 { font-size:1.4em; }
-  .rq-conversation .rq-btn, .rq-remove .rq-btn { padding: .68em .75em; }
   .rq-conversation form.stacked { grid-template-columns:minmax(0,1fr); }
   .rq-conversation form.stacked button { grid-column:1; }
   .rq-conversation textarea { padding-inline:.5em; }
   .rq-bubble p { max-width:96%; padding:.6em; }
-  .rq-filters { flex-direction: column; gap:.65em; }
-  .rq-staff .rq-heading > div:not(:has(.rq-new)) button { width:100%; }
-  .rq-staff .rq-heading > div:not(:has(.rq-new)) .rq-lines { max-width:none; }
   .rq-heading .rq-btn { padding:.5em .75em; margin-left:auto; }
   .rq-heading > div:has(.rq-new) .rq-lines { display:none; }
-  .rq-table { background:none; overflow:visible; }
-  .rq-table > div { display:none; }
-  .rq-table > a { grid-template-columns:auto 1fr auto; background:var(--color-surface); margin-bottom:.8em; border:var(--edge); border-radius:8px; padding:.9em; }
-  .rq-table a div { grid-column:2/4; padding-left:.75em; border-left:var(--edge); }
-  .rq-table time { width:6em; }
-  .rq-table .rq-new { font-size:.8em; }
-  .rq-table a > span:last-child { justify-self:end; }
   .rq-list li a:has([data-status=IN_PROGRESS]), .rq-list li a:has([data-status=COMPLETED]) {
     grid-template-areas:"icon name arrow" "code date date" "status status status";
   }
@@ -109,7 +67,4 @@
 @media (max-width: 370px) {
   .rq-conversation form {grid-template-columns:minmax(0,1fr);}
   .rq-conversation form button {grid-column:1;}
-  .rq-remove footer { grid-template-columns:1fr; }
-  .rq-table > a { padding:.6em; gap:.55em; }
-  .rq-table .rq-new { font-size:.76em; }
 }

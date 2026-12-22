@@ -156,6 +156,42 @@ test("Mở lại phiếu, không gửi trùng kể cả khi mất phản hồi v
   await expect(page.locator("main")).toContainText("Đang trao đổi");
 });
 
+test("Khung quản trị phiếu giữ bộ lọc, thu gọn thông tin và bảo vệ thao tác xóa", async ({page})=>{
+  await setup(page,"SUB_ADMIN");
+  await page.goto(path);
+  const current=page.getByRole("navigation",{name:"Quản lý",exact:true}).getByRole("link",{name:"Quản lý phiếu"});
+  await expect(current).toHaveAttribute("aria-current","page");
+  await expect(page.locator('a[href="/admin/khach-hang"]')).toHaveCount(0);
+  await page.getByLabel("Loại phiếu").selectOption("CUSTOM");
+  await page.getByLabel("Trạng thái").selectOption("NEW");
+  await button(page,"Bỏ bộ lọc").click();
+  await expect(page.getByText("3 phiếu",{exact:true})).toBeVisible();
+  await page.getByText(rows[1].subject,{exact:true}).click();
+  await expect(page.getByRole("heading",{name:rows[1].subject})).toBeVisible();
+  const log=page.getByRole("log");
+  const email=page.getByText(account.email,{exact:true});
+  await expect(email).toBeVisible();
+  expect((await log.boundingBox())!.x).toBeLessThan((await email.boundingBox())!.x);
+  await page.setViewportSize({width:390,height:844});
+  await expect(email).not.toBeVisible();
+  await page.getByText("Thông tin và trạng thái",{exact:true}).click();
+  await expect(email).toBeVisible();
+  await page.setViewportSize({width:768,height:1024});
+  expect((await page.getByLabel("Trạng thái",{exact:true}).boundingBox())!.x).toBeGreaterThan((await email.boundingBox())!.x);
+  await page.setViewportSize({width:390,height:844});
+  await expect(button(page,"Xóa phiếu")).toHaveCount(0);
+  await page.getByRole("textbox",{name:"Tin nhắn"}).fill("Cảm ơn");
+  await expect(page.getByText("6 / 1.600")).toBeVisible();
+  const counter = await page.getByText("6 / 1.600").boundingBox();
+  const send = await button(page,"Gửi phản hồi").boundingBox();
+  expect(counter!.y).toBeGreaterThanOrEqual(send!.y);
+  expect(counter!.y + counter!.height).toBeLessThanOrEqual(send!.y + send!.height);
+  await button(page,"Mở menu").click();
+  await expect(current).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("textbox")).toHaveValue("Cảm ơn");
+});
+
 test("Phó Admin lọc, trả lời, đổi trạng thái và bị thu hồi quyền",async({page})=>{
   const s=await setup(page,"SUB_ADMIN");
   await page.goto("/tai-khoan");
@@ -196,6 +232,8 @@ test("Xóa đúng mã, hủy, xung đột phiên bản rồi xác nhận lại",
   await remove.click();
   await expect(dialog).toContainText("Xóa phiếu HT-0003?");
   await expect(dialog.getByRole("button",{name:"Hủy"})).toBeFocused();
+  await page.setViewportSize({width:390,height:844});
+  await expect(dialog.getByRole("heading",{name:"Xóa phiếu HT-0003?"})).toBeVisible();
   await capture(page,6);
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);

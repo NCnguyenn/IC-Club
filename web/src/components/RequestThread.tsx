@@ -1,13 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { ThreadMessage, ThreadTicket, TicketStatus } from "../../../shared/requests";
+import type { ThreadMessage, ThreadTicket } from "../../../shared/requests";
 import { adminRequestsPath, type ThreadAccess } from "../auth/client";
-import { CopyLink, Icon, statusNames, ticketDate, Title, type TicketProps } from "../pages/TicketParts";
+import { Avatar } from "../admin/AdminList";
+import { CopyLink, Icon, ticketDate, Title, type TicketProps } from "../pages/TicketParts";
 import { useThread } from "./useThread";
 import "./thread.css";
 
 type Thread = ReturnType<typeof useThread>;
 
-function Missing({ admin }: { admin:boolean }) {
+export function Missing({ admin }: { admin:boolean }) {
   return <div className="rq-message rq-missing" role="alert">
     <div aria-hidden="true"><i className="rq-lines"/><Icon name="lock"/><i className="rq-lines"/></div>
     <h1>Không thể mở phiếu<span aria-hidden="true">.</span></h1>
@@ -18,53 +19,7 @@ function Missing({ admin }: { admin:boolean }) {
   </div>;
 }
 
-function RemoveDialog({ ticket, busy, close, confirm }: {
-  ticket: ThreadTicket; busy: boolean; close: () => void; confirm: () => void;
-}) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  useLayoutEffect(()=>{
-    const current = dialog.current!;
-    current.showModal();
-    return () => current.close();
-  },[]);
-  return <dialog className="rq-remove" ref={dialog} onCancel={close}
-    aria-labelledby="remove-title" aria-describedby="remove-note">
-    <div><Icon name="trash"/></div>
-    <h2 id="remove-title">Xóa phiếu {ticket.code}?</h2>
-    <strong>{ticket.subject}</strong>
-    <p id="remove-note">Phiếu sẽ bị ẩn khỏi danh sách. Liên kết cũ sẽ ngừng hoạt động và không ai có thể gửi thêm tin nhắn.</p>
-    <footer>
-      <button className="rq-btn" onClick={close}>Hủy</button>
-      <button className="rq-btn" disabled={busy} onClick={confirm}><Icon name="trash"/>Xóa phiếu</button>
-    </footer>
-  </dialog>;
-}
-
-function StatusEditor({ticket, remove, thread}: {ticket:ThreadTicket; remove:boolean; thread:Thread}) {
-  const [choice, setChoice] = useState<TicketStatus>(ticket.status);
-  const [confirming, setConfirming] = useState(false);
-  const {busy,run}=thread;
-  return <section className="rq-card rq-editor">
-    <h2><Icon name="info"/>Trạng thái</h2>
-    <select aria-label="Trạng thái" value={choice} disabled={!!busy}
-      onChange={e=>setChoice(e.target.value as TicketStatus)}>
-      {ticket.status==="NEW" && <option value="NEW" disabled>Mới</option>}
-      <option value="IN_PROGRESS">{statusNames.IN_PROGRESS}</option>
-      <option value="COMPLETED">{statusNames.COMPLETED}</option>
-    </select>
-    <button className="rq-btn" disabled={!!busy || choice===ticket.status}
-      onClick={()=>void run({type:"status",version:ticket.version,status:choice})}>Cập nhật trạng thái</button>
-    {remove && <button className="rq-btn rq-danger" disabled={!!busy} onClick={()=>setConfirming(true)}>
-      <Icon name="trash"/>Xóa phiếu
-    </button>}
-    {remove && confirming && <RemoveDialog ticket={ticket} busy={!!busy} close={()=>setConfirming(false)} confirm={()=>{
-      setConfirming(false);
-      void run({type:"delete",version:ticket.version});
-    }}/>}
-  </section>;
-}
-
-function Info({ticket, access}: {ticket:ThreadTicket;access:ThreadAccess}) {
+function Info({ticket, tracking}: {ticket:ThreadTicket;tracking:string}) {
   const {subject,topic,quantity,description,reference,createdAt,name,email}=ticket;
   const custom=ticket.type==="CUSTOM";
   const product=topic==="Thông tin và giá sản phẩm";
@@ -79,30 +34,50 @@ function Info({ticket, access}: {ticket:ThreadTicket;access:ThreadAccess}) {
     <h2><Icon name={custom?"box":product?"tag":"chip"}/>{subject}</h2>
     <small>{topic ?? "Đặt làm riêng"}</small>
     {custom && <p>Số lượng <strong>{quantity}</strong></p>}
-    {!access.admin && <p>{description}</p>}
+    <p>{description}</p>
     {reference && <a href={reference} target="_blank" rel="noopener noreferrer">Xem mẫu ↗</a>}
-    <details open={access.admin || wide}>
+    <details open={wide}>
       <summary>Thông tin phiếu</summary>
       <div>
         <span><Icon name="user"/>{name}</span>
         <span><Icon name="file"/>{email}</span>
         <time dateTime={createdAt}><Icon name="clock"/>{ticketDate(createdAt)}</time>
-        {!access.admin && <CopyLink ticket={{code:ticket.code,key:access.tracking}}/>}
+        <CopyLink ticket={{code:ticket.code,key:tracking}}/>
       </div>
     </details>
   </section>;
 }
 
-function Message({message,admin,name}: {message:ThreadMessage;admin:boolean;name:string}) {
-  const outgoing=admin===message.staff;
+function Message({message,admin,name,previous}: {
+  message:ThreadMessage; admin:boolean; name:string; previous?:string;
+}) {
+  if (admin) {
+    const date = ticketDate(message.createdAt,false);
+    return <>
+      {(!previous || date !== ticketDate(previous,false)) &&
+        <div className="ticket-day">{new Date(message.createdAt).toLocaleDateString("vi-VN",{
+          timeZone:"Asia/Ho_Chi_Minh",day:"numeric",month:"long",year:"numeric",
+        })}</div>}
+      <div className={message.staff ? "ticket-bubble staff" : "ticket-bubble"}>
+        {message.staff ? <img src="/assets/btec-ic-logo.png" alt=""/> : <Avatar name={name}/>}
+        <div>
+          <small><strong>{message.staff ? "BTEC IC Club" : name}</strong>
+            <time dateTime={message.createdAt}>{ticketDate(message.createdAt).split(" · ")[0]}</time>
+          </small>
+          <p>{message.body}</p>
+        </div>
+      </div>
+    </>;
+  }
+  const outgoing=!message.staff;
   return <div className={outgoing?"rq-bubble outgoing":"rq-bubble"}>
-    <small><strong>{message.staff?"BTEC IC Club":admin?name:"Bạn"}</strong>
+    <small><strong>{message.staff?"BTEC IC Club":"Bạn"}</strong>
       {" · "}<time dateTime={message.createdAt}>{ticketDate(message.createdAt)}</time></small>
     <p>{message.body}</p>
   </div>;
 }
 
-function Conversation({thread,admin}: {thread:Thread;admin:boolean}) {
+export function Conversation({thread,admin}: {thread:Thread;admin:boolean}) {
   const {data,busy,draft,retry,send,setDraft,run}=thread;
   const {ticket,messages,hasOlder}=data!;
   const log = useRef<HTMLDivElement>(null);
@@ -129,23 +104,25 @@ function Conversation({thread,admin}: {thread:Thread;admin:boolean}) {
         id:0,staff:false,body:ticket.description,createdAt:ticket.createdAt,
       }}/>}
       {!admin && !messages.length && <p>CLB đã nhận phiếu của bạn.</p>}
-      {messages.map(message=><Message key={message.id} message={message} admin={admin} name={ticket.name}/>)}
+      {messages.map((message,i)=><Message key={message.id}
+        previous={i ? messages[i-1].createdAt : hasOlder ? undefined : ticket.createdAt} message={message} admin={admin} name={ticket.name}/>)}
     </div>
     <form className={admin || uncertain ? "stacked":""} onSubmit={e=>{e.preventDefault();send()}}>
       {!admin && complete && <p className="rq-reopen"><Icon name="check"/>Phiếu đã hoàn tất. Gửi tin mới để mở lại.</p>}
       <textarea aria-label="Tin nhắn" autoComplete="off" placeholder="Nhập tin nhắn…" maxLength={1600}
-        rows={admin?3:2} value={draft} onChange={e=>setDraft(e.target.value)} readOnly={!!retry}/>
-      {uncertain ? <p role="alert">Chưa gửi được tin nhắn.</p> : admin && ticket.status==="NEW"
-        ? <small>Phản hồi đầu tiên sẽ chuyển phiếu sang Đang trao đổi.</small> : null}
+        rows={2} value={draft} onChange={e=>setDraft(e.target.value)} readOnly={!!retry}/>
+      {uncertain ? <p role="alert">Chưa gửi được tin nhắn.</p> : admin && <small>{draft.length} / 1.600</small>}
       <button className="rq-btn hot" type="submit" disabled={!!busy || !draft.trim()}>
         <Icon name={uncertain?"refresh":"plane"}/>
         {busy==="send"?"Đang gửi…":uncertain?"Thử gửi lại":admin?"Gửi phản hồi":"Gửi tin"}
       </button>
     </form>
+    {admin && !uncertain && ticket.status==="NEW" &&
+      <small className="ticket-hint"><Icon name="info"/>Phản hồi đầu tiên sẽ chuyển phiếu sang Đang trao đổi.</small>}
   </section>;
 }
 
-function ThreadView({access,user,onDenied}: TicketProps & {access:ThreadAccess}) {
+function ThreadView({access,onDenied}: TicketProps & {access:ThreadAccess & {admin:false}}) {
   const thread=useThread(access,onDenied);
   const {data,missing,error,busy,run}=thread;
   if (missing) return <Missing admin={access.admin}/>;
@@ -155,20 +132,19 @@ function ThreadView({access,user,onDenied}: TicketProps & {access:ThreadAccess})
   if (!data) return error ? <div className="rq-message"><p role="alert">{error}</p>{refresh}</div>
     : <p className="rq-message" role="status">Đang tải phiếu…</p>;
   const { ticket }=data;
-  const back=access.admin ? <a href={adminRequestsPath}>← Quản lý phiếu</a> : <a href="/yeu-cau">← Yêu cầu của tôi</a>;
+  const back= <a href="/yeu-cau">← Yêu cầu của tôi</a>;
   return <>
     <Title back={back} badge={ticket.status} action={refresh}>Phiếu {ticket.code}</Title>
     {error && <p role="alert" className="rq-error">{error}</p>}
     <div className="rq-grid rq-thread">
-      <Info ticket={ticket} access={access}/>
+      <Info ticket={ticket} tracking={access.tracking}/>
       <Conversation thread={thread} admin={access.admin}/>
-      {access.admin && <StatusEditor key={ticket.version} ticket={ticket} remove={user.role==="ADMIN"} thread={thread}/>}
     </div>
   </>;
 }
 
-export function RequestThread({code,tracking,...props}:TicketProps & {code:string;tracking?:string}) {
+export function RequestThread({code,tracking,...props}:TicketProps & {code:string;tracking:string}) {
   const id=props.user.id;
-  const access:ThreadAccess=tracking===undefined ? {admin:true,id,code} : {admin:false,id,code,tracking};
+  const access:ThreadAccess={admin:false,id,code,tracking};
   return <ThreadView key={code+":"+tracking} {...props} access={access}/>;
 }
