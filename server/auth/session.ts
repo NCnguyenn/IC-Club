@@ -108,18 +108,16 @@ async function identity(request: Request, token: string) {
 type Identity = NonNullable<Awaited<ReturnType<typeof identity>>>;
 
 // Chỉ tạo hồ sơ từ lần xác thực mới, không tạo lại từ cookie cũ.
-async function profile(person: Identity, method: Proof["method"], create: boolean) {
-  const { db, close } = createDbClient(create ? process.env : "read");
+async function loginProfile(person: Identity, method: Proof["method"]) {
+  const { db, close } = createDbClient();
   try {
     const condition = eq(users.neonAuthId, person.uid);
-    if (create) {
-      const matches = await db.select({ uid: users.neonAuthId }).from(users)
-        .where(sql`lower(btrim(${users.email})) = ${person.email}`).limit(2);
-      if (matches.length > 1 || matches.some(row => row.uid !== person.uid)) return null;
-    }
+    const matches = await db.select({ uid: users.neonAuthId }).from(users)
+      .where(sql`lower(btrim(${users.email})) = ${person.email}`).limit(2);
+    if (matches.length > 1 || matches.some(row => row.uid !== person.uid)) return null;
     const lookup = async () => (await db.select(columns).from(users).where(condition))[0];
     let row = await lookup();
-    if (!row && create && method !== "password") {
+    if (!row && method !== "password") {
       const [inserted] = await db.insert(users).values({
         neonAuthId: person.uid, fullName: person.fullName, email: person.email,
         emailVerified: true, createdAt: person.createdAt,
@@ -127,7 +125,7 @@ async function profile(person: Identity, method: Proof["method"], create: boolea
       row = inserted ?? await lookup();
     }
     if (!row || row.email.trim().toLowerCase() !== person.email) return null;
-    if (create && row.role === "CUSTOMER" && method !== "password" && (!row.emailVerified || row.email !== person.email)) {
+    if (row.role === "CUSTOMER" && method !== "password" && (!row.emailVerified || row.email !== person.email)) {
       [row] = await db.update(users).set({ email: person.email, emailVerified: true, updatedAt: new Date() })
         .where(and(condition, eq(users.roleCode, "CUSTOMER"), eq(users.authVersion, row.authVersion))).returning(columns);
     }
@@ -151,7 +149,7 @@ export async function finishLogin(request: Request, upstream: Response, method: 
     }
     token = person.token;
     if (Date.now() >= deadline) return json({ error: "Giao dịch đã hết hạn." }, 401);
-    const row = await profile(person, method, true);
+    const row = await loginProfile(person, method);
     if (!row || !row.emailVerified || Date.now() >= Math.min(person.exp, deadline)) {
       return json({ error: "Không thể xác nhận hồ sơ." }, 401);
     }
@@ -169,23 +167,55 @@ export async function finishLogin(request: Request, upstream: Response, method: 
   return result;
 }
 
+async function readProfile(uid: string) {
+  const { db, close } = createDbClient("read");
+  try {
+    const [row] = await db.select(columns).from(users).where(eq(users.neonAuthId, uid));
+    return row;
+  } finally {
+    await close();
+  }
+}
+
 export async function currentSession(request: Request) {
   const proof = readProof(request);
   if (!proof) return null;
-  const person = await identity(request, proof.token);
-  if (!person || proof.uid !== person.uid) return null;
-  const row = await profile(person, proof.method, false);
-  if (!row || !row.emailVerified || row.authVersion !== proof.version || !matches(row.role, proof.method)) return null;
+  const url = new URL(request.url);
+  const measured = request.method === "GET" && (url.pathname === "/api/me" || url.pathname === "/api/club");
+  const start = performance.now();
+  let authMs = 0, profileMs = 0;
+  const verify = identity(request, proof.token).then(person => {
+    authMs = Math.round(performance.now() - start);
+    return person;
+  });
+  async function lookup(uid: string) {
+    const before = performance.now();
+    const row = await readProfile(uid);
+    profileMs = Math.round(performance.now() - before);
+    return row;
+  }
+
+  // Chỉ đọc sớm theo ID đã ký của khách. Phiên quản trị và thao tác ghi luôn xác thực trước.
+  const [person, row] = await Promise.all([
+    verify,
+    measured && proof.method !== "password" ? lookup(proof.uid)
+      : verify.then(person => person?.uid === proof.uid ? lookup(proof.uid) : null),
+  ]);
+  if (!person || proof.uid !== person.uid || !row || row.email.trim().toLowerCase() !== person.email
+    || !row.emailVerified || row.authVersion !== proof.version || !matches(row.role, proof.method)) return null;
   const { authVersion, ...user } = row;
   const exp = proof.method === "password" ? Math.min(proof.exp, person.exp) : person.exp;
   // Một lần đọc chậm không được kéo phiên qua hạn bằng chứng ban đầu.
   if (Date.now() >= Math.min(proof.exp, exp)) return null;
   const refreshCookie = exp !== proof.exp || person.token !== proof.token
     ? sessionCookie({ uid: person.uid, version: authVersion, method: proof.method, token: person.token, exp }) : undefined;
-  return { user, authVersion, expiresAt: new Date(exp).toISOString(), refreshCookie };
+  const timing = measured && url.origin === "https://deploy-preview-1--btec-ic-club.netlify.app"
+    ? `auth;dur=${authMs}, profile;dur=${profileMs}` : undefined;
+  return { user, authVersion, expiresAt: new Date(exp).toISOString(), refreshCookie, timing };
 }
 
-export function withSessionCookie(response: Response, session: { refreshCookie?: string }) {
+export function withSessionCookie(response: Response, session: { refreshCookie?: string; timing?: string }) {
+  if (session.timing && response.ok) response.headers.set("Server-Timing", session.timing);
   if (session.refreshCookie) response.headers.append("set-cookie", session.refreshCookie);
   return response;
 }

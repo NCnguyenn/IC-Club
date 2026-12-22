@@ -1,9 +1,10 @@
 import { Activity, Suspense, useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
-import { flushSync, preload } from "react-dom";
+import { flushSync } from "react-dom";
 import { Studio } from "../layout/Studio";
 import { AdminSync } from "../admin/AdminSync";
 import { AccountLayout } from "./AccountLayout";
-import { hero, heroSet, heroSizes, Landing } from "../pages/Landing";
+import { Landing } from "../pages/Landing";
+import { takeInitialSession } from "./start";
 import { Login } from "../pages/Login";
 import { adminOrdersPath, adminProductsPath, adminRequestsPath, api, contentPage, customersPath, dashboardPath, showAccount, showLogin, type AccountInfo, type Credentials } from "./client";
 
@@ -44,7 +45,7 @@ export function SessionProvider() {
     setSession({ state: "guest" });
   }, []);
 
-  const check = useCallback(async function checkSession(source: "local" | "broadcast" | "denied" | "resume" = "local") {
+  const check = useCallback(async function checkSession(source: "initial" | "local" | "broadcast" | "denied" | "resume" = "local") {
     if (leaving.current) return;
     const signal = begin();
     if (source !== "resume") setSession({ state: "checking" });
@@ -58,7 +59,8 @@ export function SessionProvider() {
     }
     if (waitForNetwork()) return;
     try {
-      const data = await api("/api/me", signal);
+      const initial = source === "initial" ? takeInitialSession(signal) : undefined;
+      const data = await (initial ?? api("/api/me", signal));
       if (signal.aborted) return;
       const expires = Date.parse(data?.expiresAt);
       if (!data || data.user?.emailVerified !== true || expires <= Date.now()) {
@@ -180,7 +182,7 @@ export function SessionProvider() {
     window.addEventListener("popstate", navigate);
     document.addEventListener("visibilitychange", visibility);
     // Chỉ kiểm tra phiên của lần gắn còn hiệu lực khi StrictMode gắn lại component.
-    const initial = window.setTimeout(check, 0);
+    const initial = window.setTimeout(() => check("initial"), 0);
     return () => {
       window.clearTimeout(initial);
       pending.current?.abort();
@@ -216,7 +218,6 @@ export function SessionProvider() {
 
   if (session.state === "landing") return <Landing />;
   if (session.state === "checking" && typeof location !== "undefined" && contentPage(location.pathname)) {
-    if (isHome() && !document.hidden) preload(hero, { as: "image", imageSrcSet: heroSet, imageSizes: heroSizes, fetchPriority: "high" });
     return <p id="noi-dung" role="status" className="p-8 text-center">BTEC IC Club · Đang kiểm tra phiên…</p>;
   }
   if (session.state === "active") {

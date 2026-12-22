@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { hero } from "../pages/Landing";
+import { hero } from "./start";
 const logo = "/assets/btec-ic-logo.png";
 
 export function AccountLayout({ children }: { children: ReactNode }) {

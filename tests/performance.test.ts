@@ -11,7 +11,7 @@ it("14B · Gói đầu không tải trình biên tập Admin và nghiệp vụ �
   const html = readFileSync(resolve(dist, "index.html"), "utf8");
   const entries = [...html.matchAll(/(?:src|href)="\/(assets\/[^"]+\.js)"/g)];
   expect(entries.length).toBeGreaterThan(0);
-  const scripts = entries.map(([, file]) => readFileSync(resolve(dist, file)));
+  const scripts = [...new Set(entries.map(([, file]) => file))].map(file => readFileSync(resolve(dist, file)));
   expect(scripts.reduce((size, file) => size + gzipSync(file).length, 0)).toBeLessThan(105_000);
   expect(scripts.some(file => file.includes("Đặt hàng thử") || file.includes("Lưu thay đổi"))).toBe(false);
 });

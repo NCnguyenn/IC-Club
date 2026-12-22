@@ -64,7 +64,10 @@ export default async function handle(request: Request) {
     if (access instanceof Response) return access;
     const { db, close } = createDbClient("read");
     try {
-      return withSessionCookie(json(await readClub(db)), access);
+      const start = performance.now();
+      const response = withSessionCookie(json(await readClub(db)), access);
+      if (access.timing) response.headers.append("Server-Timing", `club;dur=${Math.round(performance.now() - start)}`);
+      return response;
     } finally {
       await close();
     }

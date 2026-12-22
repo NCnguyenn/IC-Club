@@ -8,6 +8,14 @@ import { devApi } from "./scripts/dev-api.ts";
 export default defineConfig({
   root: fileURLToPath(new URL("./web", import.meta.url)),
   plugins: [react(), tailwindcss(), devApi(), {
+    name: "start-session",
+    apply: "build",
+    transformIndexHtml(_, { bundle }) {
+      const entry = Object.values(bundle ?? {}).find(file => file.type === "chunk" && file.name === "start");
+      if (!entry) throw Error("Thiếu mô-đun khởi động.");
+      return [{ tag: "script", attrs: { type: "module", async: true, src: "/" + entry.fileName }, injectTo: "head-prepend" }];
+    },
+  }, {
     name: "public-hero",
     apply: "build",
     async buildStart() {
@@ -41,5 +49,10 @@ export default defineConfig({
   build: {
     outDir: fileURLToPath(new URL("./dist", import.meta.url)),
     emptyOutDir: true,
+    rolldownOptions: {
+      output: {
+        codeSplitting: { groups: [{ name: "start", test: /[\\/]src[\\/]auth[\\/](start|client)\.ts$/ }] },
+      },
+    },
   },
 });

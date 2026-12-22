@@ -5,12 +5,10 @@ import scope from "../../../assets/landing/scope.jpg";
 import chip from "../../../assets/landing/chip.svg";
 import light from "../../../assets/landing/light.jpg";
 import bridge from "../../../assets/landing/bridge.svg";
+import { hero, heroSet, heroSizes } from "../auth/start";
 import "./landing.css";
 
 const logo = "/assets/btec-ic-logo.png";
-export const hero = import.meta.env.PROD ? "/assets/hero-1536.webp" : "/assets/hero.jpg";
-export const heroSet = import.meta.env.PROD ? "/assets/hero-800.webp 800w, /assets/hero-1536.webp 1536w" : undefined;
-export const heroSizes = "(max-width: 767px) 100vw, 75vw";
 
 const activities = [
   {

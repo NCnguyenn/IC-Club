@@ -373,6 +373,47 @@ describe("4B.3 — bằng chứng phiên", () => {
       clock.mockRestore();
     }
   });
+  it("14B.3 · Đọc song song hồ sơ khách có bằng chứng nhưng vẫn đợi Neon và đối chiếu email", async () => {
+    const id = randomUUID();
+    const identity = session(id, true);
+    await db.insert(schema.users).values({ neonAuthId:id, fullName:"A", email:"another@example.test", emailVerified:true });
+    let release!: () => void;
+    const waiting = new Promise<void>(resolve => { release = resolve; });
+    remote.mockImplementationOnce(async () => {
+      await waiting;
+      return Response.json(identity);
+    });
+    const read = vi.spyOn(db, "select");
+    const response = me(request("GET", undefined, signed(undefined, id)));
+    try {
+      await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(1), { timeout: 500 });
+    } finally {
+      release();
+      read.mockRestore();
+      expect((await response).status).toBe(401);
+    }
+  });
+
+  it("14B.3 · Chỉ đo thời lượng trên Preview sau khi xác thực, không đưa vào hồ sơ", async () => {
+    const id = randomUUID();
+    const identity = session(id, true);
+    await db.insert(schema.users).values({ neonAuthId:id, fullName:"A", email:identity.user.email, emailVerified:true });
+    const preview = "https://deploy-preview-1--btec-ic-club.netlify.app";
+    const req = (site = preview) => new Request(site + "/api/me", { headers: { cookie: signed(undefined, id) } });
+    for (const site of [origin, preview]) {
+      remote.mockResolvedValueOnce(Response.json(identity));
+      const response = await me(req(site));
+      expect(response.status).toBe(200);
+      expect(Object.keys(await response.json()).sort()).toEqual(["expiresAt", "user"]);
+      if (site !== preview) expect(response.headers.has("server-timing")).toBe(false);
+      else expect(response.headers.get("server-timing")).toMatch(/^auth;dur=\d+, profile;dur=\d+$/);
+    }
+    remote.mockResolvedValueOnce(Response.json(null, { status: 401 }));
+    const expired = await me(req());
+    expect(expired.status).toBe(401);
+    expect(expired.headers.has("server-timing")).toBe(false);
+  });
+
   it("chỉ gia hạn khi Neon xác nhận hạn mới", async () => {
     const id = randomUUID();
     const identity = session(id, true);
