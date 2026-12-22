@@ -268,6 +268,37 @@ describe("API danh sách khách và quyền Phó Admin", () => {
     expect(response.headers.has("etag")).toBe(false);
     expect(await response.json()).toEqual({ error: expect.any(String) });
   });
+  it.each(["grant", "list"] as const)("phiên hết hạn khi vào giao dịch %s", async operation => {
+    const tx = vi.spyOn(db, "transaction");
+    const now = Date.now();
+    const clock = vi.spyOn(Date, "now").mockImplementation(() => now + (tx.mock.calls.length ? 61_000 : 0));
+    try {
+      const res = operation === "grant" ? await roles(request(admin, "", grant)) : await customers(request(admin));
+      expect(tx).toHaveBeenCalled();
+      expect(res.status).toBe(401);
+      expect(res.headers.has("set-cookie")).toBe(false);
+      expect(await account(first)).toMatchObject({ roleCode:"CUSTOMER", authVersion:0 });
+    } finally {
+      clock.mockRestore();
+      tx.mockRestore();
+    }
+  });
+  it.each([false, true])("hết phiên giữa lúc kiểm tra và đọc danh sách khách (có ETag: %s)", async cached => {
+    const req = request(admin);
+    if (cached) req.headers.set("If-None-Match", (await customers(request(admin))).headers.get("etag")!);
+    const now = Date.now();
+    const clock = vi.spyOn(Date, "now");
+    try {
+      closeDb.mockImplementationOnce(async () => { clock.mockReturnValue(now + 61_000); });
+      const response = await customers(req);
+      expect(response.status).toBe(401);
+      expect(response.headers.has("etag")).toBe(false);
+      expect(response.headers.has("set-cookie")).toBe(false);
+      expect(await response.json()).toEqual({ error: expect.any(String) });
+    } finally {
+      clock.mockRestore();
+    }
+  });
   it("chuyển tiếp cookie được xoay ở cả 200, 304 và khi đổi quyền", async () => {
     const rotated = () => provider.mockResolvedValueOnce(session(admin, {
       "set-cookie": "__Secure-neon-auth.session_token=rotated; Path=/; HttpOnly; Secure",

@@ -33,7 +33,7 @@ export default async function handle(request: Request) {
     if (change instanceof Response) return withSessionCookie(change, access);
     if (!change) return respond("Yêu cầu đổi quyền không hợp lệ.", 400);
 
-    const result = await changeDeputyRole(access.user.id, access.authVersion, change);
+    const result = await changeDeputyRole(access.user.id, access.authVersion, access.expiresAt, change);
     if (result === "expired") return json({ error: "Vui lòng đăng nhập lại." }, 401);
     if (result === "forbidden") return respond("Bạn không có quyền thực hiện thao tác này.", 403);
     if (result === "missing") return respond("Không tìm thấy tài khoản.", 404);

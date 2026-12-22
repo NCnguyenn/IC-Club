@@ -22,7 +22,8 @@ const upload = vi.fn(async (id: string) => {
 vi.mock("../server/db/client", () => ({ createDbClient: () => ({db, close: async () => {}}) }));
 vi.mock("../server/auth/session", () => ({
   sameOrigin: (r: Request) => r.headers.get("origin") === new URL(r.url).origin,
-  currentSession: async () => role && { user: { role, id: actors[role] }, authVersion: 0 },
+  currentSession: async () => role && { user: { role, id: actors[role] }, authVersion: 0,
+    expiresAt: new Date(Date.now()+60_000).toISOString() },
   withSessionCookie: (r: Response) => r,
 }));
 vi.mock("../server/storage/product-upload", () => ({
@@ -185,6 +186,24 @@ it("thất bại sau khi tải lên phải rollback sản phẩm và dọn tệp
   expect(r.status).toBe(503);
   expect(await info("breadboard")).toMatchObject({price:89000,version:1,isVisible:true});
   expect(discard).toHaveBeenCalledOnce();
+});
+
+it("hết phiên trong khi tải ảnh thì dọn ảnh mới và không tạo sản phẩm", async () => {
+  const now = Date.now();
+  const clock = vi.spyOn(Date, "now").mockReturnValue(now);
+  const id = randomUUID();
+  upload.mockImplementationOnce(async () => {
+    clock.mockReturnValue(now + 60_000);
+    return {objectKey:id+"-new",thumbKey:id+"-small",discard};
+  });
+  try {
+    const response = await add({createId:id});
+    expect(response.status).toBe(401);
+    expect(discard).toHaveBeenCalledOnce();
+    expect(await db.select().from(schema.products).where(eq(schema.products.id,id))).toHaveLength(0);
+  } finally {
+    clock.mockRestore();
+  }
 });
 
 it("thu hồi quyền trong lúc tải ảnh chặn ghi và dọn ảnh", async () => {

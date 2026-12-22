@@ -100,7 +100,7 @@ async function exchange(request: Request, query: URLSearchParams, transaction: T
   const upstream = await neonAuth(request).call("/get-session?neon_auth_session_verifier=" + encodeURIComponent(verifier[0]),
     undefined, undefined, { ...middleware, cookie: challenge });
   if (!upstream.ok) return failure(target);
-  const login = await finishLogin(request, upstream, "google");
+  const login = await finishLogin(request, upstream, "google", { oauthExpiresAt: transaction.expires });
   if (!login.ok) return failure(target, login.status === 403);
   const response = redirect(target);
   for (const cookie of login.headers.getSetCookie()) response.headers.append("set-cookie", cookie);

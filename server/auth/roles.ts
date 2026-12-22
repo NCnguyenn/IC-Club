@@ -2,6 +2,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { createDbClient } from "../db/client";
 import { users } from "../db/schema";
 import { can } from "./permissions";
+import { assertSessionActive, ExpiredSession } from "./transaction";
 
 export type DeputyChange = { userId: string; action: "grant" | "revoke"; expectedUpdatedAt: string };
 
@@ -19,7 +20,7 @@ export const verifiedIdentity = and(
 );
 
 export async function changeDeputyRole(
-  actorId: string, actorVersion: number, { userId, action, expectedUpdatedAt }: DeputyChange,
+  actorId: string, actorVersion: number, expiresAt: string, { userId, action, expectedUpdatedAt }: DeputyChange,
 ) {
   if (actorId === userId) return "forbidden";
   const { db, close } = createDbClient();
@@ -33,6 +34,7 @@ export async function changeDeputyRole(
         .where(inArray(users.id, [actorId, userId])).orderBy(users.id).for("update");
       const actor = accounts.find(account => account.id === actorId);
       if (!actor?.emailVerified || actor.authVersion !== actorVersion) return "expired";
+      assertSessionActive(expiresAt);
       if (!can(actor.role, "deputy.change")) return "forbidden";
       const target = accounts.find(account => account.id === userId);
       if (!target) return "missing";
@@ -44,8 +46,12 @@ export async function changeDeputyRole(
       const updated = await tx.update(users).set({ roleCode, ...roleChangeFields })
         .where(and(eq(users.id, userId), action === "grant" ? verifiedIdentity : undefined))
         .returning({ id: users.id });
+      assertSessionActive(expiresAt);
       return updated.length === 1 ? "changed" : "forbidden";
     });
+  } catch (error) {
+    if (error instanceof ExpiredSession) return "expired";
+    throw error;
   } finally {
     await close();
   }

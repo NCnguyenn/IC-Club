@@ -131,7 +131,7 @@ it.each(["challenge", "challange"])("đổi verifier bằng đúng cookie Neon s
     "neon_auth_session_verifier=one%2Btime&tiep=//outside.test&accountType=CUSTOMER");
   expect(call).toHaveBeenLastCalledWith("/get-session?neon_auth_session_verifier=one%2Btime", undefined, undefined,
     { cookie: token, "x-neon-auth-middleware": "true" });
-  expect(finishLogin).toHaveBeenCalledWith(expect.any(Request), exchange, "google");
+  expect(finishLogin).toHaveBeenCalledWith(expect.any(Request), exchange, "google", {oauthExpiresAt:expect.any(Number)});
   expectClean(response, destination);
   expect(response.headers.getSetCookie()).toContain(session);
 });
@@ -150,7 +150,7 @@ it("không chuyển hướng ngoài, tới API hoặc tới trang đăng nhập 
     call.mockResolvedValueOnce(Response.json({}));
     finishLogin.mockResolvedValueOnce(Response.json({ success: true }, { headers: { "set-cookie": session } }));
     expectClean(await complete(callback, cookie), "/");
-    expect(finishLogin).toHaveBeenLastCalledWith(expect.any(Request), expect.any(Response), "google");
+    expect(finishLogin).toHaveBeenLastCalledWith(expect.any(Request), expect.any(Response), "google", {oauthExpiresAt:expect.any(Number)});
   }
 });
 
@@ -177,6 +177,18 @@ it("từ chối cookie giả, thiếu, khác giao dịch, hết hạn hoặc cal
   expectClean(await complete(callback, cookie), "/dang-nhap?loi=google");
   expect(call).toHaveBeenCalledTimes(2);
   expect(finishLogin).not.toHaveBeenCalled();
+});
+
+it("sau callback thành công, tải lại URL không còn cookie giao dịch không cấp phiên mới", async () => {
+  const { callback, cookie } = await begin("/");
+  call.mockResolvedValueOnce(Response.json({}));
+  finishLogin.mockResolvedValueOnce(Response.json({ success: true }, { headers: { "set-cookie": session } }));
+  expectClean(await complete(callback, cookie), "/");
+  const again = await complete(callback, session.split(";")[0]);
+  expectClean(again, "/dang-nhap?loi=google");
+  expect(again.headers.getSetCookie()).toHaveLength(1);
+  expect(call).toHaveBeenCalledTimes(2);
+  expect(finishLogin).toHaveBeenCalledTimes(1);
 });
 
 it("không cấp phiên khi Neon từ chối verifier đã dùng hoặc xảy ra lỗi mạng", async () => {

@@ -240,6 +240,33 @@ describe("4B.3 — bằng chứng phiên", () => {
     expect(remote.mock.calls.at(-1)?.[0]).toBe(upstream + "/sign-out");
     expect(await db.select().from(schema.users)).toHaveLength(0);
   });
+  it("không cấp phiên nếu giao dịch Google hết hạn trong lúc đổi verifier", async () => {
+    const clock = vi.spyOn(Date, "now");
+    const start = Date.now();
+    try {
+      clock.mockReturnValue(start);
+      const identity = session(randomUUID(), true);
+      remote.mockResolvedValueOnce(Response.json({ url: "https://accounts.google.com/o/oauth2/v2/auth" }, {
+        headers: { "set-cookie": "__Secure-neon-auth.session_challenge=temporary; Secure; HttpOnly" },
+      }));
+      const begin = await auth(request("GET", undefined, "", origin, "/api/auth-google"));
+      const cookie = readCookie(begin);
+      const callback = JSON.parse(String(remote.mock.calls[0][1]?.body)).callbackURL;
+      remote.mockImplementationOnce(async () => {
+        clock.mockReturnValue(start + 300_000);
+        return loginResponse(identity);
+      }).mockImplementation(async url => Response.json(String(url).endsWith("/sign-out") ? {success:true} : identity));
+      const result = await auth(new Request(callback + "&neon_auth_session_verifier=temporary", {headers:{cookie}}));
+      expect(result.status).toBe(303);
+      expect(result.headers.get("location")).toBe("/dang-nhap?loi=google");
+      expect(result.headers.getSetCookie()).toHaveLength(1);
+      expect(result.headers.get("set-cookie")).toMatch(/^__Host-btec-oauth-challenge=;.*Max-Age=0/);
+      expect(remote.mock.calls.at(-1)?.[0]).toBe(upstream + "/sign-out");
+      expect(await db.select().from(schema.users)).toHaveLength(0);
+    } finally {
+      clock.mockRestore();
+    }
+  });
   it("chặn Google cho quản trị, thu hồi phiên không cấp cookie", async () => {
     await makeStaff();
     const identity = session(staffId, true);
@@ -314,6 +341,38 @@ describe("4B.3 — bằng chứng phiên", () => {
     remote.mockResolvedValueOnce(Response.json(identity));
     expect((await me(request("GET", undefined, raw))).status).toBe(401);
   });
+  it.each([400, 401, 410, 429])("OTP bị Neon từ chối (%i) không tạo hồ sơ, cấp phiên hoặc đổi quyền", async status => {
+    await makeStaff();
+    const reset = { ...staff, action: "staff-reset-password", otp: verify.otp };
+    for (const input of [verify, reset]) {
+      remote.mockResolvedValueOnce(Response.json({ error: "Không trả chi tiết này cho trình duyệt" }, { status }));
+      const response = await auth(request("POST", input));
+      expect(response.status).toBe(401);
+      expect(response.headers.has("set-cookie")).toBe(false);
+      expect(await response.json()).toEqual({error:"Không thể xác thực. Hãy kiểm tra thông tin và lối đăng nhập."});
+    }
+    expect(remote).toHaveBeenCalledTimes(2);
+    expect(await db.select({version:schema.users.authVersion}).from(schema.users)).toEqual([{version:0}]);
+  });
+  it("không kéo dài phiên quản trị đã hết hạn trong khi chờ Neon trả lời", async () => {
+    await makeStaff();
+    const end = Date.now() + 1_000;
+    const cookie = signed(end, staffId, "password");
+    const identity = session(staffId, true);
+    identity.user.email = staff.email;
+    const clock = vi.spyOn(Date, "now");
+    try {
+      remote.mockImplementationOnce(async () => {
+        clock.mockReturnValue(end);
+        return Response.json(identity);
+      });
+      const response = await me(request("GET", undefined, cookie));
+      expect(response.status).toBe(401);
+      expect(response.headers.has("set-cookie")).toBe(false);
+    } finally {
+      clock.mockRestore();
+    }
+  });
   it("chỉ gia hạn khi Neon xác nhận hạn mới", async () => {
     const id = randomUUID();
     const identity = session(id, true);
@@ -321,6 +380,47 @@ describe("4B.3 — bằng chứng phiên", () => {
     remote.mockResolvedValueOnce(Response.json(identity));
     const r = await me(request("GET", undefined, signed(Date.now()+5000, id)));
     expect(r.headers.get("set-cookie")).toContain("Max-Age=");
+  });
+  it("mô phỏng 7 ngày: giữ hạn ban đầu, xoay theo Neon rồi từ chối cả hai cookie ở đúng hạn", async () => {
+    const id = randomUUID();
+    const start = Date.now();
+    const week = 604_800_000;
+    const clock = vi.spyOn(Date, "now").mockReturnValue(start);
+    try {
+      const initial = session(id, true, start + week);
+      initial.user.email = verify.email;
+      loginMock(initial);
+      const login = await auth(request("POST", verify));
+      expect(login.headers.get("set-cookie")).toContain("Max-Age=604800");
+      const first = readCookie(login);
+      clock.mockReturnValue(start + week - 60_000);
+      remote.mockResolvedValueOnce(Response.json(initial));
+      const same = await me(request("GET", undefined, first));
+      expect(same.status).toBe(200);
+      expect(same.headers.has("set-cookie")).toBe(false);
+
+      const renewed = session(id, true, Date.now() + week);
+      renewed.user.email = verify.email;
+      remote.mockResolvedValueOnce(Response.json(renewed, {
+        headers:{"set-cookie":"__Secure-neon-auth.session_token=rotated; Secure; HttpOnly"},
+      }));
+      const fresh = await me(request("GET", undefined, first));
+      expect(fresh.headers.get("set-cookie")).toContain("Max-Age=604800");
+      const next = readCookie(fresh);
+      expect(next === first).toBe(false);
+      clock.mockReturnValue(start + week);
+      remote.mockClear();
+      expect((await me(request("GET", undefined, first))).status).toBe(401);
+      expect(remote).not.toHaveBeenCalled();
+      remote.mockResolvedValueOnce(Response.json(renewed));
+      expect((await me(request("GET", undefined, next))).status).toBe(200);
+      expect(new Headers(remote.mock.calls[0][1]?.headers).get("cookie")?.endsWith("=rotated")).toBe(true);
+      clock.mockReturnValue(Date.parse(renewed.session.expiresAt));
+      expect((await me(request("GET", undefined, next))).status).toBe(401);
+      expect(remote).toHaveBeenCalledTimes(1);
+    } finally {
+      clock.mockRestore();
+    }
   });
   it.each([200, 401, 403, 503])("đăng xuất với mã Neon %s", async status => {
     remote.mockResolvedValueOnce(Response.json({ success: status===200 }, {status}));

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { can } from "../auth/permissions";
+import { assertSessionActive, ExpiredSession } from "../auth/transaction";
 import type { AppDatabase } from "../db/client";
 import { categories, productImages, products, users } from "../db/schema";
 import { json, readBody } from "../http";
@@ -9,7 +10,7 @@ import { slug } from "./read";
 
 type Content = Pick<typeof products.$inferInsert, "name" | "categoryId" | "summary" | "details"> & {price:number | null};
 type Change = { id:string; version:number | null; isVisible:boolean; content?:Content; file?:File };
-type Actor = { user:{ id:string }; authVersion:number };
+type Actor = { user:{ id:string }; authVersion:number; expiresAt:string };
 const maxImage = 2 * 1024 * 1024;
 const badCategory = () => json({error:"Chọn danh mục đang hiển thị.", field:"categoryId"}, 400);
 const conflict = () => json({error:"Sản phẩm đã thay đổi. Hãy đối chiếu bản mới trước khi lưu."}, 409);
@@ -91,6 +92,7 @@ export async function saveProduct(db: AppDatabase, actor: Actor, change: Change)
       const [current] = await tx.select({ role:users.roleCode, authVersion:users.authVersion, verified:users.emailVerified })
         .from(users).where(eq(users.id, actor.user.id)).for("share");
       if (!current?.verified || current.authVersion !== actor.authVersion) return json({error:"Vui lòng đăng nhập lại."},401);
+      assertSessionActive(actor.expiresAt);
       if (!can(current.role, "products.manage") || (uploaded && !can(current.role, "productImages.manage"))) {
         return json({error:"Bạn không có quyền sửa sản phẩm."},403);
       }
@@ -124,6 +126,7 @@ export async function saveProduct(db: AppDatabase, actor: Actor, change: Change)
           .where(and(eq(productImages.productId,id),eq(productImages.isPrimary,true))).returning({id:productImages.id});
         if (!replaced.length) await tx.insert(productImages).values({ ...image, id:randomUUID(), productId:id });
       }
+      assertSessionActive(actor.expiresAt);
       committing = true;
       return json(saved, version === null ? 201 : 200);
     });
@@ -132,6 +135,7 @@ export async function saveProduct(db: AppDatabase, actor: Actor, change: Change)
   } catch (error) {
     // Khi COMMIT chưa rõ kết quả, truy vấn khác vẫn có thể thấy bản cũ. Giữ ảnh để đối soát.
     if (uploaded && !committing) await uploaded.discard();
+    if (error instanceof ExpiredSession) return json({error:"Vui lòng đăng nhập lại."},401);
     if (uploaded && committing) console.warn("Cần đối soát ảnh sản phẩm sau lỗi xác nhận giao dịch.");
     throw error;
   }

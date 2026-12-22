@@ -6,14 +6,17 @@ import { type currentSession, withSessionCookie } from "./session";
 
 type Session = NonNullable<Awaited<ReturnType<typeof currentSession>>>;
 export type Actor = Pick<Session["user"], "id" | "role">;
-class ExpiredSession extends Error {}
+export class ExpiredSession extends Error {}
+
+export function assertSessionActive(expiresAt: string) {
+  if (!(Date.parse(expiresAt) > Date.now())) throw new ExpiredSession();
+}
 
 export async function accountTransaction(
   access: Session,
   mode: "share" | "update" | "list",
   run: (tx: AppDatabase, actor: Actor) => Promise<Response>,
 ) {
-  const expiresAt = Date.parse(access.expiresAt);
   const { db, close } = createDbClient();
   try {
     const attempt = () => db.transaction(async tx => {
@@ -22,10 +25,11 @@ export async function accountTransaction(
         eq(users.id, access.user.id), eq(users.roleCode, access.user.role),
         eq(users.authVersion, access.authVersion), eq(users.emailVerified, true),
       )).for(mode === "update" ? "update" : "share");
-      if (!actor || !(expiresAt > Date.now())) throw new ExpiredSession();
+      if (!actor) throw new ExpiredSession();
+      assertSessionActive(access.expiresAt);
       const response = await run(tx, actor);
       // Hết phiên khi chờ khóa nghiệp vụ hoặc ghi mốc thì hoàn tác cả giao dịch.
-      if (Date.now() >= expiresAt) throw new ExpiredSession();
+      assertSessionActive(access.expiresAt);
       return response;
     }, mode === "list" ? { isolationLevel: "repeatable read" } : undefined);
     const result = await attempt().catch((error: unknown) => {

@@ -66,7 +66,7 @@ beforeEach(async () => {
 });
 
 it("120.000 → 160.000 chưa tạo đơn trước khi duyệt, bấm hai lần chỉ chốt một đơn", async () => {
-  const updated = await saveProduct(db, { user: deputy, authVersion: 0 }, {
+  const updated = await saveProduct(db, { user: deputy, authVersion: 0, expiresAt: new Date(Date.now()+60_000).toISOString() }, {
     id: item.productId, isVisible: true, version: 1,
     content: { name: "Bo mạch", price: 160000, categoryId: "boards", summary: "Mẫu", details: "Mẫu" },
   });

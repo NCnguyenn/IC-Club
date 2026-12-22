@@ -138,17 +138,23 @@ async function profile(person: Identity, method: Proof["method"], create: boolea
 }
 
 export async function finishLogin(request: Request, upstream: Response, method: Proof["method"],
-  expected?: { email: string; uid?: string; version?: number }) {
+  checks?: { email: string; uid?: string; version?: number } | { oauthExpiresAt: number }) {
   let token = upstreamToken(upstream);
   if (!token) return json({ error: "Không thể xác nhận phiên." }, 502);
+  const expected = checks && "email" in checks ? checks : undefined;
+  const deadline = checks && "oauthExpiresAt" in checks ? checks.oauthExpiresAt : Infinity;
   async function issue(original: string) {
+    if (Date.now() >= deadline) return json({ error: "Giao dịch đã hết hạn." }, 401);
     const person = await identity(request, original);
     if (!person || (expected && (person.email !== expected.email || (expected.uid && person.uid !== expected.uid)))) {
       return json({ error: "Không thể xác nhận danh tính." }, 401);
     }
     token = person.token;
+    if (Date.now() >= deadline) return json({ error: "Giao dịch đã hết hạn." }, 401);
     const row = await profile(person, method, true);
-    if (!row || !row.emailVerified) return json({ error: "Không thể xác nhận hồ sơ." }, 401);
+    if (!row || !row.emailVerified || Date.now() >= Math.min(person.exp, deadline)) {
+      return json({ error: "Không thể xác nhận hồ sơ." }, 401);
+    }
     if (!matches(row.role, method) || (expected?.version !== undefined && row.authVersion !== expected.version)) {
       return json({ error: "Phương thức đăng nhập không phù hợp." }, 403);
     }
@@ -172,6 +178,8 @@ export async function currentSession(request: Request) {
   if (!row || !row.emailVerified || row.authVersion !== proof.version || !matches(row.role, proof.method)) return null;
   const { authVersion, ...user } = row;
   const exp = proof.method === "password" ? Math.min(proof.exp, person.exp) : person.exp;
+  // Một lần đọc chậm không được kéo phiên qua hạn bằng chứng ban đầu.
+  if (Date.now() >= Math.min(proof.exp, exp)) return null;
   const refreshCookie = exp !== proof.exp || person.token !== proof.token
     ? sessionCookie({ uid: person.uid, version: authVersion, method: proof.method, token: person.token, exp }) : undefined;
   return { user, authVersion, expiresAt: new Date(exp).toISOString(), refreshCookie };
