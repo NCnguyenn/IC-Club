@@ -13,6 +13,7 @@
     "vitest": "vitest run",
     "test:e2e": "playwright test",
     "backup:preview": "node --env-file=.env --import tsx scripts/backup.ts",
+    "backup:cycle": "powershell.exe -NoProfile -NonInteractive -File scripts/backup-preview.ps1",
     "backup:verify": "vitest run tests/p0-restore.test.ts --reporter=verbose",
     "admin:init": "tsx scripts/initial-admin.ts",
     "db:generate": "drizzle-kit generate",

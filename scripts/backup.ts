@@ -172,6 +172,7 @@ async function backup() {
   mkdirSync(folder(), { recursive: true });
   writeFileSync(join(folder(), name), encrypted, { flag: "wx" });
   console.info({ name, bytes: encrypted.length, tables: db.audit.tables, images: Object.keys(images).length });
+  console.info("BTEC_ARCHIVE=" + name);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
